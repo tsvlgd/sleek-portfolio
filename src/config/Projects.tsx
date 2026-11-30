@@ -1,5 +1,9 @@
 export type ProjectStatus = 'live' | 'active' | 'building' | 'wip';
 
+/** Home page groups, in the order they appear. */
+export const projectCategories = ['AI Engineering', 'Full Stack'] as const;
+export type ProjectCategory = (typeof projectCategories)[number];
+
 export interface Project {
   slug: string;
   title: string;
@@ -16,6 +20,8 @@ export interface Project {
   live?: string;
   /** Surfaces the project on the home page. */
   featured: boolean;
+  /** The home page group a featured project is listed under. */
+  category?: ProjectCategory;
   /** Gives the project a case study route at /projects/<slug>. */
   details: boolean;
 }
@@ -34,22 +40,6 @@ export interface Project {
  */
 export const projects: Project[] = [
   {
-    slug: 'veda-ai',
-    title: 'VedaAI',
-    tagline: 'Marking assessments from a photo of a paper',
-    description:
-      'A teacher photographs a question paper and a handwritten answer sheet. VedaAI reads both, matches every answer to its question, and returns the result as a review workspace where each mark sits on top of the original page. Deployed and in use.',
-    period: '2026',
-    role: 'Full stack',
-    stack: ['TypeScript', 'Next.js', 'Vision models', 'Structured output'],
-    highlight: 'Falls back to a second provider when the first one goes down',
-    status: 'live',
-    github: 'https://github.com/tsvlgd/veda-ai',
-    live: 'https://veda-ai-eagu.onrender.com',
-    featured: true,
-    details: true,
-  },
-  {
     slug: 'coding-agent-harness',
     title: 'AI Coding Agent',
     tagline: 'A coding agent that runs from your terminal',
@@ -62,38 +52,57 @@ export const projects: Project[] = [
     status: 'active',
     github: 'https://github.com/tsvlgd/coding-agent',
     featured: true,
+    category: 'AI Engineering',
     details: true,
   },
   {
-    slug: 'osint-engine',
-    title: 'OSINT Engine',
-    tagline: 'Turns a name into a finished intelligence report',
+    slug: 'glance-agent',
+    title: 'GlanceAgent',
+    tagline: 'See what your coding agents are doing, from the top bar',
     description:
-      'Give it a person or a company and it does the searching: social discovery, domain and infrastructure checks, corporate records, then writes up what it found as Markdown, JSON or a formatted PDF. Installs as a command line tool, and the sources behind each step are swappable.',
+      'A GNOME Shell extension that shows the live status of Claude Code and OpenCode sessions. One glance tells you whether an agent is working, waiting for approval or finished, instead of cycling through terminal windows.',
     period: '2026',
     role: 'Author',
-    stack: ['Python', 'asyncio', 'Pydantic', 'CLI', 'PDF reports'],
-    highlight: 'Ships as a command line tool, not a notebook',
-    status: 'live',
-    github: 'https://github.com/tsvlgd/osint-engine',
-    live: 'https://osint-prototype.streamlit.app/',
+    stack: ['JavaScript', 'GNOME Shell', 'Developer tools'],
+    highlight: 'Five states per agent, from idle to error',
+    status: 'active',
+    github: 'https://github.com/tsvlgd/ai-activity-monitor',
+    live: 'https://tsvlgd.github.io/ai-activity-monitor/',
     featured: true,
-    details: true,
+    category: 'AI Engineering',
+    details: false,
   },
   {
-    slug: 'flyrank-backend',
-    title: 'FlyRank Backend',
-    tagline: 'The task API behind the FlyRank platform',
+    slug: 'ctxtree',
+    title: 'ctxtree',
+    tagline: 'One memory tree for every coding agent',
     description:
-      'The service I built during my internship: async throughout, with pooled database connections, migrations that run on startup, search and filtering handled in the database rather than in memory, and a readiness probe that fails loudly when either datastore is unhappy. Authentication and rate limiting landed in the final stretch.',
+      'A shared, git tracked memory tree for Claude Code, OpenCode, Codex and Antigravity. Each agent reads the same project context and writes back to it, so switching tools no longer means relearning the project from scratch.',
     period: '2026',
-    role: 'Backend Engineer Intern',
-    stack: ['Python', 'FastAPI', 'PostgreSQL', 'Redis', 'Alembic', 'Docker'],
-    highlight: '13 integration tests passing against a real database',
+    role: 'Author',
+    stack: ['Node.js', 'CLI', 'Agent memory'],
+    highlight: 'One loader, one save standard, every agent',
     status: 'active',
-    github: 'https://github.com/tsvlgd/flyrank-backend',
+    github: 'https://github.com/tsvlgd/ctxtree',
     featured: true,
-    details: true,
+    category: 'AI Engineering',
+    details: false,
+  },
+  {
+    slug: 'testproof',
+    title: 'TestProof',
+    tagline: 'Finds the bugs your tests would miss',
+    description:
+      'A command line tool that runs mutation testing on the lines a pull request changed, then writes the tests that would have caught the mutants. It scopes the run to the diff, so a full mutation suite does not have to run on every change.',
+    period: '2026',
+    role: 'Author',
+    stack: ['Python', 'CLI', 'Mutation testing'],
+    highlight: 'Diff scoped, so it fits in review',
+    status: 'active',
+    github: 'https://github.com/tsvlgd/testproof',
+    featured: true,
+    category: 'AI Engineering',
+    details: false,
   },
   {
     slug: 'rl-code-review-agent',
@@ -109,6 +118,72 @@ export const projects: Project[] = [
     github: 'https://github.com/tsvlgd/rl-agent',
     live: 'https://huggingface.co/spaces/imsavvylegend/rl-code-review-agent',
     featured: true,
+    category: 'AI Engineering',
+    details: true,
+  },
+  {
+    slug: 'veda-ai',
+    title: 'VedaAI',
+    tagline: 'Marking assessments from a photo of a paper',
+    description:
+      'A teacher photographs a question paper and a handwritten answer sheet. VedaAI reads both, matches every answer to its question, and returns the result as a review workspace where each mark sits on top of the original page. Deployed and in use.',
+    period: '2026',
+    role: 'Full stack',
+    stack: ['TypeScript', 'Next.js', 'Vision models', 'Structured output'],
+    highlight: 'Falls back to a second provider when the first one goes down',
+    status: 'live',
+    github: 'https://github.com/tsvlgd/veda-ai',
+    live: 'https://veda-ai-eagu.onrender.com',
+    featured: true,
+    category: 'Full Stack',
+    details: true,
+  },
+  {
+    slug: 'coupon-api',
+    title: 'Coupon API',
+    tagline: 'Discount coupons, served with a test for every error case',
+    description:
+      'A REST API in Node, Express and TypeScript that creates, lists and applies discount coupons. Request validation, clear error responses and one error handler, plus a React page served by the same process. Storage sits behind one interface, so it runs on MongoDB or in memory with zero setup.',
+    period: '2026',
+    role: 'Author',
+    stack: ['TypeScript', 'Node.js', 'Express', 'MongoDB', 'Jest'],
+    highlight: 'Jest and Supertest across every error path',
+    status: 'active',
+    github: 'https://github.com/tsvlgd/coupon-api',
+    featured: true,
+    category: 'Full Stack',
+    details: false,
+  },
+  {
+    slug: 'osint-engine',
+    title: 'OSINT Engine',
+    tagline: 'Turns a name into a finished intelligence report',
+    description:
+      'Give it a person or a company and it does the searching: social discovery, domain and infrastructure checks, corporate records, then writes up what it found as Markdown, JSON or a formatted PDF. Installs as a command line tool, and the sources behind each step are swappable.',
+    period: '2026',
+    role: 'Author',
+    stack: ['Python', 'asyncio', 'Pydantic', 'CLI', 'PDF reports'],
+    highlight: 'Ships as a command line tool, not a notebook',
+    status: 'live',
+    github: 'https://github.com/tsvlgd/osint-engine',
+    live: 'https://osint-prototype.streamlit.app/',
+    featured: true,
+    category: 'Full Stack',
+    details: true,
+  },
+  {
+    slug: 'flyrank-backend',
+    title: 'FlyRank Backend',
+    tagline: 'The task API behind the FlyRank platform',
+    description:
+      'The service I built during my internship: async throughout, with pooled database connections, migrations that run on startup, search and filtering handled in the database rather than in memory, and a readiness probe that fails loudly when either datastore is unhappy. Authentication and rate limiting landed in the final stretch.',
+    period: '2026',
+    role: 'Backend Engineer Intern',
+    stack: ['Python', 'FastAPI', 'PostgreSQL', 'Redis', 'Alembic', 'Docker'],
+    highlight: '13 integration tests passing against a real database',
+    status: 'active',
+    github: 'https://github.com/tsvlgd/flyrank-backend',
+    featured: false,
     details: true,
   },
   {
@@ -124,69 +199,8 @@ export const projects: Project[] = [
     status: 'live',
     github: 'https://github.com/tsvlgd/fullstack-ML',
     live: 'https://huggingface.co/spaces/imsavvylegend/TelcoChurn-ML-Demo',
-    featured: true,
+    featured: false,
     details: true,
-  },
-  {
-    slug: 'coupon-api',
-    title: 'Coupon API',
-    tagline: 'Discount coupons, served with a test for every error case',
-    description:
-      'A REST API in Node, Express and TypeScript that creates, lists and applies discount coupons. Request validation, clear error responses and one error handler, plus a React page served by the same process. Storage sits behind one interface, so it runs on MongoDB or in memory with zero setup.',
-    period: '2026',
-    role: 'Author',
-    stack: ['TypeScript', 'Node.js', 'Express', 'MongoDB', 'Jest'],
-    highlight: 'Jest and Supertest across every error path',
-    status: 'active',
-    github: 'https://github.com/tsvlgd/coupon-api',
-    featured: false,
-    details: false,
-  },
-  {
-    slug: 'glance-agent',
-    title: 'GlanceAgent',
-    tagline: 'See what your coding agents are doing, from the top bar',
-    description:
-      'A GNOME Shell extension that shows the live status of Claude Code and OpenCode sessions. One glance tells you whether an agent is working, waiting for approval or finished, instead of cycling through terminal windows.',
-    period: '2026',
-    role: 'Author',
-    stack: ['JavaScript', 'GNOME Shell', 'Developer tools'],
-    highlight: 'Five states per agent, from idle to error',
-    status: 'active',
-    github: 'https://github.com/tsvlgd/ai-activity-monitor',
-    live: 'https://tsvlgd.github.io/ai-activity-monitor/',
-    featured: false,
-    details: false,
-  },
-  {
-    slug: 'ctxtree',
-    title: 'ctxtree',
-    tagline: 'One memory tree for every coding agent',
-    description:
-      'A shared, git tracked memory tree for Claude Code, OpenCode, Codex and Antigravity. Each agent reads the same project context and writes back to it, so switching tools no longer means relearning the project from scratch.',
-    period: '2026',
-    role: 'Author',
-    stack: ['Node.js', 'CLI', 'Agent memory'],
-    highlight: 'One loader, one save standard, every agent',
-    status: 'active',
-    github: 'https://github.com/tsvlgd/ctxtree',
-    featured: false,
-    details: false,
-  },
-  {
-    slug: 'testproof',
-    title: 'TestProof',
-    tagline: 'Finds the bugs your tests would miss',
-    description:
-      'A command line tool that runs mutation testing on the lines a pull request changed, then writes the tests that would have caught the mutants. It scopes the run to the diff, so a full mutation suite does not have to run on every change.',
-    period: '2026',
-    role: 'Author',
-    stack: ['Python', 'CLI', 'Mutation testing'],
-    highlight: 'Diff scoped, so it fits in review',
-    status: 'active',
-    github: 'https://github.com/tsvlgd/testproof',
-    featured: false,
-    details: false,
   },
   {
     slug: 'agentic-patterns',

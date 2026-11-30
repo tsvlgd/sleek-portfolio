@@ -49,9 +49,11 @@ export function Stack() {
         return (
           <li
             key={tech.name}
-            className="border-border/70 text-muted-foreground flex items-center gap-2 rounded-full border px-3 py-1.5 font-mono text-[11px]"
+            className="group border-border/70 text-muted-foreground hover:border-border hover:text-foreground flex items-center gap-2 rounded-full border px-3 py-1.5 font-mono text-[11px] transition-[color,border-color,translate] duration-200 ease-out hover:-translate-y-0.5"
           >
-            <Icon />
+            <span className="flex size-4 shrink-0 items-center justify-center transition-transform duration-200 ease-out group-hover:scale-115 [&_svg]:size-full">
+              <Icon />
+            </span>
             {tech.name}
           </li>
         );

@@ -38,15 +38,15 @@ export function Work() {
                 the light behind the content rather than over it. */}
             <div className="relative flex flex-col gap-1 sm:flex-row sm:items-start sm:justify-between sm:gap-8">
               <div className="min-w-0">
-                <div className="flex flex-wrap items-center gap-2">
+                <div className="flex flex-wrap items-center gap-3">
                   {experience.logo ? (
                     <Image
                       src={experience.logo}
                       alt=""
                       aria-hidden="true"
-                      width={28}
-                      height={28}
-                      className="border-border size-7 shrink-0 rounded-md border object-contain p-1"
+                      width={36}
+                      height={36}
+                      className="border-border bg-background size-9 shrink-0 rounded-md border object-contain p-1.5 transition-transform duration-200 ease-out group-focus-within:scale-110 group-focus-within:-rotate-3 group-hover:scale-110 group-hover:-rotate-3"
                     />
                   ) : null}
                   <h3 className="font-semibold">{experience.company}</h3>

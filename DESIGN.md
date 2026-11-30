@@ -26,8 +26,9 @@ coloured to look busy.
 3. **Only `transform`, `opacity` and `color` animate.** Nothing that affects
    layout.
 4. **Every animation respects `prefers-reduced-motion`.**
-5. **Scroll reveal fires once.** The observer disconnects after the element is in
-   view. No re-trigger on scroll up.
+5. **Scroll reveal is small and two way.** Rows ease in from below when
+   scrolling down and from above when scrolling up, a 14px drift and nothing
+   bigger. Leaving is never delayed; only entry staggers.
 6. **No hover only information.** Anything revealed on hover is also visible on
    touch or reachable by keyboard.
 7. **One content axis.** Every page, section, header and footer is `max-w-3xl`
@@ -131,8 +132,9 @@ appears on hover is not a discovery mechanism.
 
 ### Stack
 
-Six groups on one hairline grid, labels in sans, items as mono chips. No icon
-tiles: an icon per group turned a typographic page into a component gallery.
+One wrapped row of mono chips, each with its tool icon at a fixed 16px set by
+the chip, not by the icon file. Single colour marks use `currentColor` so they
+follow the theme. A chip lifts 2px on hover; nothing is revealed by it.
 
 ### Header
 
@@ -154,13 +156,13 @@ never holds a second copy.
 
 ## Motion
 
-| Interaction    | Technique                                                | Cost |
-| -------------- | -------------------------------------------------------- | ---- |
-| Section reveal | one shot IntersectionObserver, `fade-in-up` 20px / 350ms | CSS  |
-| Stagger        | `--i`, `animation-delay: calc(var(--i) * 60ms)`          | CSS  |
-| Nav label      | 180ms translate and opacity inside an overflow mask      | CSS  |
-| Row expand     | `grid-rows-[0fr]` to `[1fr]`, 300ms                      | CSS  |
-| Caret          | opacity blink                                            | CSS  |
+| Interaction    | Technique                                                 | Cost |
+| -------------- | --------------------------------------------------------- | ---- |
+| Section reveal | IntersectionObserver per row, 14px transition both ways   | CSS  |
+| Stagger        | `--i`, `transition-delay: calc(var(--i) * 60ms)` on entry | CSS  |
+| Nav label      | 180ms translate and opacity inside an overflow mask       | CSS  |
+| Row expand     | `grid-rows-[0fr]` to `[1fr]`, 300ms                       | CSS  |
+| Caret          | opacity blink                                             | CSS  |
 
 Native scrolling only. No Lenis, no virtual scroll, no rAF loop competing with
 the page. Anchor jumps use `scroll-behavior: smooth`.
