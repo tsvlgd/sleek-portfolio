@@ -25,25 +25,34 @@ export interface Experience {
   github?: string;
   technologies: Technology[];
   isCurrent: boolean;
+  logo?: string;
 }
 
-/**
- * Sourced from the resume PDF (Oct 2026).
- *
- * Bullets describe outcomes, not machinery. The concrete numbers are what make
- * the work legible to someone who cannot read the code.
- */
 export const experiences: Experience[] = [
   {
-    company: 'FlyRank AI',
-    position: 'Backend Engineer',
-    location: 'Remote',
-    startDate: 'Jul 2026',
+    company: 'Stealth Startup',
+    position: 'Developer Intern',
+    location: 'Delhi, India',
+    startDate: 'Nov 2026',
     endDate: 'Present',
+    description: ['Product engineering with TypeScript and React.'],
+    technologies: [
+      { name: 'TypeScript', icon: <TypeScript /> },
+      { name: 'React', icon: <ReactIcon /> },
+    ],
+    isCurrent: true,
+    logo: '/companies/stealth.jpeg',
+  },
+  {
+    company: 'FlyRank AI',
+    position: 'Backend Engineer Intern',
+    location: 'Chicago, Illinois, United States (Remote)',
+    startDate: 'Jul 2026',
+    endDate: 'Oct 2026',
     description: [
-      'Ship the platform API daily, on FastAPI with PostgreSQL and Redis, with migrations that run themselves and a health check that covers both datastores.',
-      'Containerised the whole stack and wrote the test suite that proves it works: 13 passing integration tests on an isolated database.',
-      'Currently adding authentication, protected routes and rate limiting.',
+      'Shipped async REST APIs in near daily commits with FastAPI, PostgreSQL and Redis: connection pooling, Alembic migrations, request validation, search and filter endpoints, and a health check that covers both datastores.',
+      'Containerised the stack with Docker Compose, with migrations on startup, and wrote the integration suite: 13 tests passing against an isolated database. Fixed a duplicate insert race with a database level constraint.',
+      'Added JWT authentication through an identity provider, protected routes, and Redis backed rate limiting.',
     ],
     technologies: [
       { name: 'Python', icon: <Python /> },
@@ -56,53 +65,67 @@ export const experiences: Experience[] = [
       },
       { name: 'Docker', icon: <Docker /> },
     ],
-    isCurrent: true,
+    isCurrent: false,
+    logo: '/companies/flyrank.png',
   },
   {
     company: 'AiGeeks',
     position: 'Software Engineer Intern',
-    location: 'Remote',
+    location: 'Dubai, United Arab Emirates (Remote)',
     startDate: 'May 2026',
     endDate: 'Jul 2026',
     description: [
-      'Built ingestion services for an intelligence platform, fast enough and deduplicated so repeat queries stay cheap.',
-      'Designed the five layer reconnaissance pipeline behind it, from passive discovery through to threat intelligence, with validated output at every stage.',
-      'Prototyped the agentic layer that reasons over the results, and set up the deployment pipeline that ships it.',
+      'Built low latency, deduplicated ingestion services for username, phone, email, website and domain targets on the Intelfetch platform, plus frontend and API integration across the stack.',
+      'Architected a five layer reconnaissance pipeline: passive discovery, active resolution, web surface probing and threat intelligence, with Zod validated output at every stage.',
+      'Designed an initial agentic orchestration layer on native Anthropic tool use, where the model only selects registered tools and deterministic execution rules remove hallucinated output.',
+      'Led the architectural foundation and deployment of the end to end CI/CD infrastructure.',
     ],
     technologies: [
       { name: 'TypeScript', icon: <TypeScript /> },
-      { name: 'React', icon: <ReactIcon /> },
       { name: 'Python', icon: <Python /> },
+      {
+        name: 'Anthropic tool use',
+        icon: <span className="text-[10px] font-semibold">AI</span>,
+      },
+      {
+        name: 'Node.js',
+        href: 'https://nodejs.org',
+        icon: <span className="text-[10px] font-semibold">JS</span>,
+      },
       { name: 'PostgreSQL', icon: <PostgreSQL /> },
       { name: 'MongoDB', icon: <MongoDB /> },
       { name: 'Docker', icon: <Docker /> },
     ],
     isCurrent: false,
+    logo: '/companies/aigeeks.png',
   },
   {
     company: 'KultureHire',
     position: 'Data Analyst Intern',
-    location: 'Remote',
+    location: 'Vellore, Tamil Nadu, India (Remote)',
     startDate: 'Mar 2025',
     endDate: 'Jul 2025',
     description: [
-      'Automated the data cleaning and reporting that the team ran by hand.',
-      'Turned large candidate datasets into performance metrics the product side could act on.',
+      'Built automated data cleaning and ETL pipelines, and derived performance metrics from large candidate datasets to improve product SLAs.',
     ],
     technologies: [
       { name: 'Python', icon: <Python /> },
+      {
+        name: 'SQL',
+        icon: <span className="text-[10px] font-semibold">SQL</span>,
+      },
       { name: 'PostgreSQL', icon: <PostgreSQL /> },
     ],
     isCurrent: false,
+    logo: '/companies/kulturehire.png',
   },
 ];
 
-/** Education, from the resume. */
 export const education = [
   {
     school: 'St. Andrews Institute of Technology & Management',
     location: 'Gurgaon / MDU Rohtak',
     degree: 'B.Tech, Computer Science (Data Science)',
-    period: '2023 to 2027',
+    period: 'Jul 2023 to Jul 2027',
   },
 ];

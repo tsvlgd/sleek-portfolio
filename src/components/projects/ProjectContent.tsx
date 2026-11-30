@@ -12,7 +12,7 @@ import { ProjectComponents } from './ProjectComponents';
  */
 export function ProjectContent({ content }: { content: string }) {
   return (
-    <div className="prose prose-neutral dark:prose-invert prose-headings:tracking-tight prose-p:text-[15px] prose-p:leading-7 prose-li:text-[15px] prose-li:leading-7 prose-code:text-[13px] prose-pre:rounded-lg mt-10 max-w-none">
+    <div className="prose prose-neutral dark:prose-invert prose-headings:tracking-tight prose-h2:text-xl prose-h3:text-base prose-p:text-[15px] prose-p:leading-7 prose-li:text-[15px] prose-li:leading-7 prose-a:text-brand prose-a:no-underline hover:prose-a:underline prose-code:text-[13px] prose-pre:rounded-lg mt-10 max-w-none">
       <MDXRemote
         source={content}
         components={ProjectComponents}

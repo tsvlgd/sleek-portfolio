@@ -1,3 +1,4 @@
+import { StatusLabel } from '@/components/common/StatusLabel';
 import { ProjectContent } from '@/components/projects/ProjectContent';
 import { generateMetadata as getMetadata } from '@/config/Meta';
 import { projects } from '@/config/Projects';
@@ -51,10 +52,10 @@ export default async function ProjectCaseStudyPage({ params }: PageProps) {
   const next = detailed[index + 1];
 
   return (
-    <article className="mx-auto w-full max-w-3xl px-4 pt-6 pb-16 sm:pt-9 sm:pb-20">
+    <article className="mx-auto w-full max-w-3xl px-4 pt-7 pb-16 sm:pt-11 sm:pb-20">
       <Link
         href="/projects"
-        className="text-muted-foreground hover:text-accent font-mono text-xs transition-colors"
+        className="text-muted-foreground hover:text-brand font-mono text-xs transition-colors"
       >
         ← all projects
       </Link>
@@ -71,25 +72,27 @@ export default async function ProjectCaseStudyPage({ params }: PageProps) {
 
         <dl className="border-border mt-6 grid grid-cols-2 gap-x-6 gap-y-3 border-y py-5 font-mono text-xs sm:grid-cols-4">
           <div>
-            <dt className="text-muted-foreground/60 tracking-[0.14em] uppercase">
+            <dt className="text-muted-foreground/70 tracking-[0.14em] uppercase">
               Period
             </dt>
             <dd className="text-foreground mt-1">{project.period}</dd>
           </div>
           <div>
-            <dt className="text-muted-foreground/60 tracking-[0.14em] uppercase">
+            <dt className="text-muted-foreground/70 tracking-[0.14em] uppercase">
               Role
             </dt>
             <dd className="text-foreground mt-1">{project.role}</dd>
           </div>
           <div>
-            <dt className="text-muted-foreground/60 tracking-[0.14em] uppercase">
+            <dt className="text-muted-foreground/70 tracking-[0.14em] uppercase">
               Status
             </dt>
-            <dd className="text-foreground mt-1">{project.status}</dd>
+            <dd className="text-foreground mt-1">
+              <StatusLabel status={project.status} />
+            </dd>
           </div>
           <div>
-            <dt className="text-muted-foreground/60 tracking-[0.14em] uppercase">
+            <dt className="text-muted-foreground/70 tracking-[0.14em] uppercase">
               Links
             </dt>
             <dd className="mt-1 flex gap-3">
@@ -98,7 +101,7 @@ export default async function ProjectCaseStudyPage({ params }: PageProps) {
                   href={project.github}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="hover:text-accent"
+                  className="hover:text-brand"
                 >
                   GitHub
                 </a>
@@ -108,7 +111,7 @@ export default async function ProjectCaseStudyPage({ params }: PageProps) {
                   href={project.live}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="hover:text-accent"
+                  className="hover:text-brand"
                 >
                   Live
                 </a>
@@ -124,7 +127,7 @@ export default async function ProjectCaseStudyPage({ params }: PageProps) {
         {previous ? (
           <Link href={`/projects/${previous.slug}`} className="group">
             <span className="micro-label">← previous</span>
-            <span className="text-foreground group-hover:text-accent mt-1 block text-sm font-medium transition-colors">
+            <span className="text-foreground group-hover:text-brand mt-1 block text-sm font-medium transition-colors">
               {previous.title}
             </span>
           </Link>
@@ -134,7 +137,7 @@ export default async function ProjectCaseStudyPage({ params }: PageProps) {
         {next ? (
           <Link href={`/projects/${next.slug}`} className="group sm:text-right">
             <span className="micro-label">next →</span>
-            <span className="text-foreground group-hover:text-accent mt-1 block text-sm font-medium transition-colors">
+            <span className="text-foreground group-hover:text-brand mt-1 block text-sm font-medium transition-colors">
               {next.title}
             </span>
           </Link>

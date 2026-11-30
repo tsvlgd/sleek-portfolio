@@ -50,15 +50,14 @@ type PdfDoc = {
 };
 
 /**
- * Opens at half size.
+ * Opens at fit to width.
  *
- * A letter page at 100% is 612 px wide and taller than the viewport, so the
- * visitor landed on a scrollbar inside a page that was already a scroll. Half
- * size is the whole sheet at a glance, at every width, and reading is one click
- * of zoom away rather than the first thing standing between the visitor and the
- * content.
+ * A fixed 50% left the sheet floating in a grey panel with more empty space
+ * than page. Fit to width fills the frame on every screen without forcing the
+ * visitor to zoom before they can read the first line, and zoom is still one
+ * click away when they want a closer look.
  */
-const DEFAULT_SCALE = 0.5;
+const DEFAULT_SCALE = 0.75;
 
 const MIN_SCALE = 0.25;
 const MAX_SCALE = 3;
@@ -69,6 +68,7 @@ export function ResumeViewer({ src, title }: { src: string; title: string }) {
   const [scale, setScale] = useState(DEFAULT_SCALE);
   const [error, setError] = useState<string | null>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const frameRef = useRef<HTMLDivElement>(null);
   const renderTask = useRef<{ cancel?: () => void } | null>(null);
 
   // Load the document once. The worker is a static asset served from /public,
@@ -93,6 +93,35 @@ export function ResumeViewer({ src, title }: { src: string; title: string }) {
       cancelled = true;
     };
   }, [src]);
+
+  // Fit the sheet to the frame width. The frame is the source of truth, so a
+  // resize re-fits, and the flyout opens at a readable size on a phone instead
+  // of a postage stamp.
+  useEffect(() => {
+    if (!doc) return;
+    const frame = frameRef.current;
+    if (!frame) return;
+
+    let cancelled = false;
+
+    const fit = async () => {
+      const pdfPage = await doc.getPage(page);
+      if (cancelled) return;
+      const pageWidth = pdfPage.getViewport({ scale: 1 }).width;
+      const available = frame.clientWidth - 32;
+      if (available <= 0) return;
+      setScale(Math.min(MAX_SCALE, Math.max(MIN_SCALE, available / pageWidth)));
+    };
+
+    void fit();
+    const observer = new ResizeObserver(() => void fit());
+    observer.observe(frame);
+
+    return () => {
+      cancelled = true;
+      observer.disconnect();
+    };
+  }, [doc, page]);
 
   // Rasterise the current page at the current scale.
   useEffect(() => {
@@ -236,7 +265,10 @@ export function ResumeViewer({ src, title }: { src: string; title: string }) {
       </div>
 
       {/* Canvas */}
-      <div className="bg-muted/30 relative flex justify-center overflow-auto p-4">
+      <div
+        ref={frameRef}
+        className="bg-muted/30 relative flex justify-center overflow-auto p-4"
+      >
         {doc ? (
           <canvas
             ref={canvasRef}

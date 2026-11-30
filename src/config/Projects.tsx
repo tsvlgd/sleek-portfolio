@@ -21,11 +21,13 @@ export interface Project {
 }
 
 /**
- * The catalogue.
+ * The catalogue, synced with the resume at `src/data/resume/main.tex`.
  *
  * Rules this list follows:
  *  - Only work that is publicly verifiable, or work marked in progress with no
  *    public link. Never a fork presented as original.
+ *  - `live` means the thing is deployed and usable. A public repository with no
+ *    deployment is `active`. Do not label a repository as live.
  *  - Taglines and descriptions speak in product terms. What the thing does for
  *    a person, not which library does it internally.
  *  - Order is conviction, not chronology.
@@ -49,15 +51,16 @@ export const projects: Project[] = [
   },
   {
     slug: 'coding-agent-harness',
-    title: 'Claude Code Harness',
+    title: 'AI Coding Agent',
     tagline: 'A coding agent that runs from your terminal',
     description:
-      'An agent runtime built from scratch and shipped as versioned releases. It plans, calls tools, edits files and runs commands in a loop until the job is done, with one interface over more than one model provider. The gateway and the terminal client are separate, so it can be driven from anywhere.',
-    period: '2026, in progress',
+      'A terminal native coding agent built from scratch. It plans, calls tools, edits files and runs commands in a loop until the job is done, with one interface over more than one model provider. Every tool call passes through approval rules, and sessions can be saved and resumed.',
+    period: '2026',
     role: 'Author',
-    stack: ['Python', 'FastAPI', 'Tool calling', 'Groq', 'OpenAI'],
-    highlight: 'Versioned releases, v0.4 complete',
-    status: 'building',
+    stack: ['Python', 'Tool calling', 'MCP', 'Groq', 'OpenAI'],
+    highlight: 'Tool registry with approval gates, 29 tests',
+    status: 'active',
+    github: 'https://github.com/tsvlgd/coding-agent',
     featured: true,
     details: true,
   },
@@ -80,11 +83,11 @@ export const projects: Project[] = [
   {
     slug: 'flyrank-backend',
     title: 'FlyRank Backend',
-    tagline: 'The service I am building at FlyRank',
+    tagline: 'The task API behind the FlyRank platform',
     description:
-      'The task API behind the platform I work on. Async throughout, with pooled database connections, migrations that run on startup, search and filtering handled in the database rather than in memory, and a readiness probe that fails loudly when either datastore is unhappy. Authentication and rate limiting are the next layer.',
+      'The service I built during my internship: async throughout, with pooled database connections, migrations that run on startup, search and filtering handled in the database rather than in memory, and a readiness probe that fails loudly when either datastore is unhappy. Authentication and rate limiting landed in the final stretch.',
     period: '2026',
-    role: 'Backend Engineer',
+    role: 'Backend Engineer Intern',
     stack: ['Python', 'FastAPI', 'PostgreSQL', 'Redis', 'Alembic', 'Docker'],
     highlight: '13 integration tests passing against a real database',
     status: 'active',
@@ -125,6 +128,67 @@ export const projects: Project[] = [
     details: true,
   },
   {
+    slug: 'coupon-api',
+    title: 'Coupon API',
+    tagline: 'Discount coupons, served with a test for every error case',
+    description:
+      'A REST API in Node, Express and TypeScript that creates, lists and applies discount coupons. Request validation, clear error responses and one error handler, plus a React page served by the same process. Storage sits behind one interface, so it runs on MongoDB or in memory with zero setup.',
+    period: '2026',
+    role: 'Author',
+    stack: ['TypeScript', 'Node.js', 'Express', 'MongoDB', 'Jest'],
+    highlight: 'Jest and Supertest across every error path',
+    status: 'active',
+    github: 'https://github.com/tsvlgd/coupon-api',
+    featured: false,
+    details: false,
+  },
+  {
+    slug: 'glance-agent',
+    title: 'GlanceAgent',
+    tagline: 'See what your coding agents are doing, from the top bar',
+    description:
+      'A GNOME Shell extension that shows the live status of Claude Code and OpenCode sessions. One glance tells you whether an agent is working, waiting for approval or finished, instead of cycling through terminal windows.',
+    period: '2026',
+    role: 'Author',
+    stack: ['JavaScript', 'GNOME Shell', 'Developer tools'],
+    highlight: 'Five states per agent, from idle to error',
+    status: 'active',
+    github: 'https://github.com/tsvlgd/ai-activity-monitor',
+    live: 'https://tsvlgd.github.io/ai-activity-monitor/',
+    featured: false,
+    details: false,
+  },
+  {
+    slug: 'ctxtree',
+    title: 'ctxtree',
+    tagline: 'One memory tree for every coding agent',
+    description:
+      'A shared, git tracked memory tree for Claude Code, OpenCode, Codex and Antigravity. Each agent reads the same project context and writes back to it, so switching tools no longer means relearning the project from scratch.',
+    period: '2026',
+    role: 'Author',
+    stack: ['Node.js', 'CLI', 'Agent memory'],
+    highlight: 'One loader, one save standard, every agent',
+    status: 'active',
+    github: 'https://github.com/tsvlgd/ctxtree',
+    featured: false,
+    details: false,
+  },
+  {
+    slug: 'testproof',
+    title: 'TestProof',
+    tagline: 'Finds the bugs your tests would miss',
+    description:
+      'A command line tool that runs mutation testing on the lines a pull request changed, then writes the tests that would have caught the mutants. It scopes the run to the diff, so a full mutation suite does not have to run on every change.',
+    period: '2026',
+    role: 'Author',
+    stack: ['Python', 'CLI', 'Mutation testing'],
+    highlight: 'Diff scoped, so it fits in review',
+    status: 'active',
+    github: 'https://github.com/tsvlgd/testproof',
+    featured: false,
+    details: false,
+  },
+  {
     slug: 'agentic-patterns',
     title: 'Agentic Patterns',
     tagline: 'The four agent patterns, no framework in the way',
@@ -134,7 +198,7 @@ export const projects: Project[] = [
     role: 'Author',
     stack: ['Python', 'Groq', 'Agents'],
     highlight: 'Deliberately framework free',
-    status: 'live',
+    status: 'active',
     github: 'https://github.com/tsvlgd/agentic-patterns',
     featured: false,
     details: true,
@@ -149,7 +213,7 @@ export const projects: Project[] = [
     role: 'Author',
     stack: ['Python', 'PyTorch', 'Transformers'],
     highlight: 'About 10M parameters, trained from zero',
-    status: 'live',
+    status: 'active',
     github: 'https://github.com/tsvlgd/gpt-from-scratch',
     featured: false,
     details: false,
@@ -164,7 +228,7 @@ export const projects: Project[] = [
     role: 'Author',
     stack: ['Python', 'Autograd'],
     highlight: 'Installable, not just a notebook',
-    status: 'live',
+    status: 'active',
     github: 'https://github.com/tsvlgd/micrograd',
     featured: false,
     details: false,
@@ -179,14 +243,9 @@ export const projects: Project[] = [
     role: 'Author',
     stack: ['Python', 'NumPy', 'Jupyter'],
     highlight: '188 commits, 17 stars',
-    status: 'live',
+    status: 'active',
     github: 'https://github.com/tsvlgd/MLE',
     featured: false,
     details: false,
   },
 ];
-
-/** Home page shows this many projects before linking to the full catalogue. */
-export const FEATURED_LIMIT = 4;
-
-export const featuredProjects = projects.filter((project) => project.featured);

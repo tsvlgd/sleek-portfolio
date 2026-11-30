@@ -27,9 +27,9 @@ const contactFormSchema = z.object({
 type ContactFormValues = z.infer<typeof contactFormSchema>;
 
 const fieldClass =
-  'w-full rounded-lg border border-input bg-transparent px-3 py-2.5 text-[15px] ' +
+  'w-full min-h-11 rounded-lg border border-input bg-transparent px-3 py-2.5 text-[15px] ' +
   'transition-colors placeholder:text-muted-foreground/60 ' +
-  'focus-visible:border-accent/60 focus-visible:outline-none';
+  'focus-visible:border-brand/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40';
 
 export default function ContactForm() {
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -95,7 +95,7 @@ export default function ContactForm() {
         <div className="space-y-2">
           <label
             htmlFor="contact-name"
-            className="micro-label block normal-case"
+            className="text-foreground block text-sm font-medium"
           >
             {contactConfig.form.labels.name}
           </label>
@@ -115,7 +115,7 @@ export default function ContactForm() {
         <div className="space-y-2">
           <label
             htmlFor="contact-email"
-            className="micro-label block normal-case"
+            className="text-foreground block text-sm font-medium"
           >
             {contactConfig.form.labels.email}
           </label>
@@ -137,7 +137,7 @@ export default function ContactForm() {
       <div className="space-y-2">
         <label
           htmlFor="contact-message"
-          className="micro-label block normal-case"
+          className="text-foreground block text-sm font-medium"
         >
           {contactConfig.form.labels.message}
         </label>
@@ -157,7 +157,7 @@ export default function ContactForm() {
       <button
         type="submit"
         disabled={isSubmitting}
-        className="group bg-primary text-primary-foreground inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-medium transition-transform hover:-translate-y-0.5 disabled:pointer-events-none disabled:opacity-50"
+        className="group bg-primary text-primary-foreground inline-flex min-h-11 items-center gap-2 rounded-full px-5 py-2.5 text-sm font-medium transition-transform hover:-translate-y-0.5 disabled:pointer-events-none disabled:opacity-50"
       >
         {isSubmitting ? (
           <>

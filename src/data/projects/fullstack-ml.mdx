@@ -1,6 +1,6 @@
 ---
 title: 'Full Stack ML'
-description: 'An end-to-end churn prediction system: Great Expectations validation, feature engineering, XGBoost with class-imbalance handling, MLflow tracking, a FastAPI inference service and a Gradio UI.'
+description: 'An end to end churn prediction system: Great Expectations validation, feature engineering, XGBoost with class-imbalance handling, MLflow tracking, a FastAPI inference service and a Gradio UI.'
 tagline: 'From raw data to a served, tracked model'
 period: '2026'
 role: 'Author'
@@ -34,7 +34,7 @@ FastAPI service with a Gradio front end and a container pipeline behind it.
 `scripts/run_pipeline.py` runs the stages sequentially: load, validate,
 preprocess, engineer features, split, train, evaluate.
 
-Validation runs first, through Great Expectations. It is not a smoke test — it
+Validation runs first, through Great Expectations. It is not a smoke test: it
 asserts that required columns exist, that categorical fields hold only expected
 values (`gender` in `Male`/`Female`, `Contract` in the three real contract
 types), and that numeric ranges are sane. If any expectation fails the run stops
@@ -42,8 +42,8 @@ and the failed expectations are written to an MLflow artifact.
 
 Feature engineering splits categorical columns by cardinality. Two-value columns
 get deterministic binary encoding with hardcoded `Yes`/`No` and
-`Male`/`Female` maps; everything else falls to one-hot encoding. Anything above
-two categories is left to one-hot, which is the only part of the pipeline where
+`Male`/`Female` maps; everything else falls to one hot encoding. Anything above
+two categories is left to one hot, which is the only part of the pipeline where
 the column set can change shape.
 
 Training is XGBoost with imbalance handled explicitly. The split is stratified,
@@ -66,11 +66,11 @@ underlying estimator's serialisation format.
 Deployment is GitHub Actions → Docker build → DockerHub → ECS, with the load
 balancer health check hitting the API root.
 
-## What made it non-trivial
+## What made it non trivial
 
 - Training/serving skew. If the serving pipeline derives its columns even
   slightly differently, every prediction is wrong in a way no metric will show.
-- Validated data still needs validation recorded — the pass/fail flag is logged as
+- Validated data still needs validation recorded: the pass/fail flag is logged as
   `data_quality_pass` so a regression is visible across runs.
 - Class imbalance plus a fixed threshold compounds: the model and the decision
   boundary both have to be tuned or the majority class wins by default.

@@ -23,14 +23,14 @@ export const metadata: Metadata = {
  */
 export default function ResumePage() {
   return (
-    <div className="mx-auto w-full max-w-3xl px-4 pt-6 pb-16 sm:pt-9 sm:pb-20">
+    <div className="mx-auto w-full max-w-3xl px-4 pt-7 pb-16 sm:pt-11 sm:pb-20">
       <h1 className="text-foreground text-2xl font-bold tracking-tight sm:text-3xl">
         Resume
       </h1>
       <p className="text-muted-foreground mt-3 max-w-xl text-[15px] leading-7">
-        One page, covering the agent runtimes and backend systems behind them.
-        Generated from LaTeX on every change to the source, so it never goes out
-        of date.
+        One page, covering agent runtimes, backend systems and the product work
+        around them. Generated from LaTeX on every change to the source, so it
+        never goes out of date.
       </p>
 
       <div className="mt-8">
@@ -72,7 +72,7 @@ export default function ResumePage() {
               href="https://github.com/tsvlgd/ResumeVersions"
               target="_blank"
               rel="noopener noreferrer"
-              className="text-accent hover:underline"
+              className="text-brand hover:underline"
             >
               ResumeVersions
             </a>
@@ -84,13 +84,13 @@ export default function ResumePage() {
 
       <p className="text-muted-foreground mt-8 text-[15px] leading-7">
         The fastest way to reach me is{' '}
-        <a href={`mailto:${heroEmail}`} className="text-accent hover:underline">
+        <a href={`mailto:${heroEmail}`} className="text-brand hover:underline">
           email
         </a>
         . A longer account of the work lives on the{' '}
         <HostLink
           href="/work-experience"
-          className="text-accent hover:underline"
+          className="text-brand hover:underline"
         >
           work page
         </HostLink>

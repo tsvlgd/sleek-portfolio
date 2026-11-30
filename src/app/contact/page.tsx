@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 
 export default function ContactPage() {
   return (
-    <div className="mx-auto w-full max-w-3xl px-4 pt-6 pb-16 sm:pt-9 sm:pb-20">
+    <div className="mx-auto w-full max-w-3xl px-4 pt-7 pb-16 sm:pt-11 sm:pb-20">
       <h1 className="text-foreground text-2xl font-bold tracking-tight sm:text-3xl">
         {contactConfig.title}
       </h1>
@@ -26,7 +26,7 @@ export default function ContactPage() {
             href={link.href}
             target={link.href.startsWith('http') ? '_blank' : undefined}
             rel="noopener noreferrer"
-            className="text-muted-foreground hover:text-accent hover:border-accent/40 border-border flex size-9 items-center justify-center rounded-lg border transition-colors [&>svg]:size-4"
+            className="text-muted-foreground hover:text-brand hover:border-brand/40 border-border flex size-11 items-center justify-center rounded-full border transition-colors sm:size-10 [&>svg]:size-4"
             aria-label={link.name}
           >
             {link.icon}

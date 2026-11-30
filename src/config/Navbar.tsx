@@ -35,10 +35,12 @@ export const navbarConfig = {
    * `HostLink`, so it never points at the host the visitor is standing on.
    */
   navItems: [
-    { label: 'Work', href: '/work-experience' },
-    { label: 'Projects', href: '/projects' },
+    { label: 'Experience', href: '/#experience' },
+    { label: 'Projects', href: '/#projects' },
+    { label: 'Stack', href: '/#stack' },
+    { label: 'GitHub', href: '/#github' },
+    { label: 'Contact', href: '/#contact' },
     { label: 'Resume', href: RESUME_ROUTE },
-    { label: 'Contact', href: '/contact' },
   ] as NavItem[],
 };
 

@@ -17,6 +17,7 @@
   --color-destructive: var(--destructive);
   --color-accent-foreground: var(--accent-foreground);
   --color-accent: var(--accent);
+  --color-brand: var(--brand);
   --color-muted-foreground: var(--muted-foreground);
   --color-muted: var(--muted);
   --color-secondary-foreground: var(--secondary-foreground);
@@ -35,19 +36,20 @@
 }
 
 /*
- * Monochrome by intent.
+ * Ink and paper, with one brand hue.
  *
- * Light is warm white on near black. Dark is warm black on near white. There
- * is no brand hue: the accent inverts with the theme, so a filled control is
- * always the maximum contrast against its own surface, and colour is never
- * carrying meaning that a label should be carrying instead.
+ * Light is warm white on near black. Dark is warm black on near white. The
+ * surface system is monochrome: `--accent` is a neutral hover surface for the
+ * component library, never a colour. `--brand` is the one hue on the site, and
+ * it is budgeted to section numerals, link hovers and focus rings. It is not a
+ * third colour between ink and paper, it is a mark on top of them.
  *
- * Surfaces are glass rather than fills. Translucency plus a blur is what makes
- * the page feel layered while scrolling instead of flat, and it is the one
- * place a backdrop filter is worth its cost: a small, bounded panel.
+ * Surfaces are flat tints, not glass. A permanent backdrop filter on the sticky
+ * header costs a compositor layer and a continuous readback for a look a tinted
+ * background gets without any paint cost.
  */
 :root {
-  --radius: 0.75rem;
+  --radius: 0.5rem;
 
   --background: oklch(0.99 0 0);
   --foreground: oklch(0.16 0 0);
@@ -68,9 +70,12 @@
   --accent: oklch(0.16 0 0);
   --accent-foreground: oklch(0.99 0 0);
 
+  /* 朱, the one hue. Darkened until it clears 4.5:1 on the paper surface. */
+  --brand: oklch(0.48 0.16 35);
+
   --border: oklch(0.16 0 0 / 0.11);
   --input: oklch(0.16 0 0 / 0.13);
-  --ring: oklch(0.16 0 0 / 0.45);
+  --ring: oklch(0.48 0.16 35 / 0.55);
   --destructive: oklch(0.55 0.2 27);
 }
 
@@ -94,9 +99,12 @@
   --accent: oklch(0.97 0 0);
   --accent-foreground: oklch(0.135 0 0);
 
+  /* 琥珀, the same hue raised until it reads on near black. */
+  --brand: oklch(0.78 0.12 70);
+
   --border: oklch(1 0 0 / 0.11);
   --input: oklch(1 0 0 / 0.14);
-  --ring: oklch(1 0 0 / 0.5);
+  --ring: oklch(0.78 0.12 70 / 0.55);
   --destructive: oklch(0.65 0.19 25);
 }
 
@@ -131,35 +139,28 @@
  * everything behind it, which is the most expensive thing on the page.
  */
 .glass {
-  background: color-mix(in oklab, var(--background) 72%, transparent);
-  backdrop-filter: blur(20px) saturate(160%);
-  -webkit-backdrop-filter: blur(20px) saturate(160%);
+  background: color-mix(in oklab, var(--background) 92%, transparent);
   border: 1px solid var(--border);
 }
 
 .glass-strong {
-  background: color-mix(in oklab, var(--background) 86%, transparent);
-  backdrop-filter: blur(28px) saturate(180%);
-  -webkit-backdrop-filter: blur(28px) saturate(180%);
+  background: color-mix(in oklab, var(--background) 97%, transparent);
   border: 1px solid var(--border);
 }
 
 .glass-button {
-  background: color-mix(in oklab, var(--background) 60%, transparent);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+  background: color-mix(in oklab, var(--background) 80%, transparent);
   border: 1px solid var(--border);
 }
 
 /*
- * The sticky header needs far more opacity than a panel does. It sits over the
- * densest text on the page and spans the full viewport, so at the 72% of
- * `.glass` the project rows and chips behind it stay readable and collide with
- * the nav. 94% keeps the blur and the glass edge while making the seam
- * invisible.
+ * The sticky header needs more opacity than a panel does. It sits over the
+ * densest text on the page and spans the full viewport, so at 92% the project
+ * rows behind it stay readable and collide with the nav. 97% keeps the tint and
+ * makes the seam invisible without a backdrop filter.
  */
 [data-site-chrome] {
-  background: color-mix(in oklab, var(--background) 94%, transparent);
+  background: color-mix(in oklab, var(--background) 97%, transparent);
 }
 
 /* Cursor spotlight. The position is a CSS variable written from one shared rAF,
@@ -367,17 +368,13 @@
   font-size: 0.6875rem;
   line-height: 1rem;
   text-transform: uppercase;
-  letter-spacing: 0.16em;
+  letter-spacing: 0.14em;
   color: var(--muted-foreground);
 }
 
 .micro-label-jp {
   font-family: 'Hiragino Sans', 'Yu Gothic', 'Noto Sans JP', Meiryo, sans-serif;
   letter-spacing: 0.22em;
-}
-
-.text-secondary {
-  color: var(--muted-foreground);
 }
 
 /* ── Controls ────────────────────────────────────────────────────────── */

@@ -6,8 +6,6 @@ export const heroConfig = {
   // Background keyed out with a connected component fill, so the portrait sits
   // on the page background instead of inside a grey rectangle.
   avatar: '/assets/me2-cutout.png',
-  location: 'New Delhi, IN',
-  timezone: 'Asia/Kolkata',
   email: heroEmail,
 
   /**
@@ -16,8 +14,6 @@ export const heroConfig = {
    */
   statement:
     'I build AI products that people actually use, and the systems that keep them reliable.',
-
-  where: 'FlyRank AI / Backend Engineer',
 
   links: [
     {

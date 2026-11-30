@@ -40,7 +40,7 @@ export const ThemeToggleButton = ({
       <button
         type="button"
         className={cn(
-          'text-muted-foreground hover:bg-muted hover:text-foreground flex size-8 items-center justify-center rounded-md transition-colors',
+          'text-muted-foreground hover:bg-muted hover:text-foreground flex size-10 items-center justify-center rounded-full transition-colors sm:size-9',
           className,
         )}
         aria-label="Toggle theme"
@@ -55,7 +55,7 @@ export const ThemeToggleButton = ({
     <button
       type="button"
       className={cn(
-        'text-muted-foreground hover:bg-muted hover:text-foreground flex size-8 items-center justify-center rounded-md transition-colors',
+        'text-muted-foreground hover:bg-muted hover:text-foreground flex size-10 items-center justify-center rounded-full transition-colors sm:size-9',
         className,
       )}
       onClick={toggleTheme}

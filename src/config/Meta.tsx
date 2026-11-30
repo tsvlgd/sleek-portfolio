@@ -45,7 +45,7 @@ export const siteConfig = {
 export const pageMetadata: Record<string, PageMeta> = {
   '/': {
     title: siteConfig.title,
-    description: `${about.description} Async Python services, agent runtimes and full-stack AI products.`,
+    description: `${about.description} Async Python services, agent runtimes and full stack AI products.`,
     ogImage: '/meta/hero.png',
     twitterCard: 'summary_large_image',
   },
@@ -53,7 +53,7 @@ export const pageMetadata: Record<string, PageMeta> = {
   '/projects': {
     title: 'Projects · Mehfooj Alam',
     description:
-      'Selected work: vision-LLM assessment extraction, async OSINT pipelines, agent runtimes, RL environments and end-to-end ML systems.',
+      'Selected work: vision model assessment extraction, async intelligence pipelines, agent runtimes, RL environments and production ML systems.',
     ogImage: '/meta/projects.png',
     twitterCard: 'summary_large_image',
   },
@@ -61,7 +61,7 @@ export const pageMetadata: Record<string, PageMeta> = {
   '/work-experience': {
     title: 'Work · Mehfooj Alam',
     description:
-      'Backend and AI engineering across production platforms, intelligence systems and data pipelines.',
+      'AI engineering and product work across agent systems, intelligence platforms and backend services.',
     ogImage: '/meta/work.png',
     twitterCard: 'summary_large_image',
   },

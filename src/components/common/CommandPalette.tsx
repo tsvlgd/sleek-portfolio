@@ -107,7 +107,7 @@ export function CommandPalette({
       <button
         aria-label="Close command palette"
         onClick={() => onOpenChange(false)}
-        className="bg-foreground/20 absolute inset-0 backdrop-blur-[2px]"
+        className="bg-foreground/25 absolute inset-0"
       />
       <Command
         label="Command palette"
@@ -132,7 +132,7 @@ export function CommandPalette({
                 key={entry.label}
                 value={entry.label}
                 onSelect={entry.perform}
-                className="data-selected:bg-muted data-selected:text-accent flex cursor-pointer items-center justify-between rounded-md px-3 py-2 text-sm"
+                className="data-selected:bg-muted data-selected:text-foreground flex cursor-pointer items-center justify-between rounded-md px-3 py-2 text-sm"
               >
                 <span>{entry.label}</span>
                 <span className="text-muted-foreground font-mono text-[10px] tracking-[0.14em] uppercase">

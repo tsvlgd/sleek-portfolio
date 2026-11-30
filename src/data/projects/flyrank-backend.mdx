@@ -1,9 +1,9 @@
 ---
 title: 'FlyRank Backend'
-description: 'The async task API I build at FlyRank AI: FastAPI handlers over psycopg with connection pooling, Alembic migrations on container boot, and a dual-dependency readiness probe.'
-tagline: 'Async task API — the system behind the current role'
+description: 'The async task API I built during my internship at FlyRank AI: FastAPI handlers over psycopg with connection pooling, Alembic migrations on container boot, and a readiness probe that covers both datastores.'
+tagline: 'The async task API behind the FlyRank platform'
 period: '2026'
-role: 'Backend engineering trainee'
+role: 'Backend Engineer Intern'
 stack: ['Python', 'FastAPI', 'PostgreSQL', 'Redis', 'Alembic', 'Docker']
 status: 'active'
 github: 'https://github.com/tsvlgd/flyrank-backend'
@@ -24,7 +24,7 @@ isPublished: true
 ## Overview
 
 A task management REST API built as the primary work of my backend engineering
-trainee role at FlyRank AI. It covers CRUD, SQL-level search, filter and
+internship at FlyRank AI. It covers CRUD, SQL-level search, filter and
 aggregation, and it is deliberately built the way production services are:
 asynchronous end to end, with schema versioning, health probing and integration
 tests that run against a real database.
@@ -54,9 +54,9 @@ downgraded to `None` if the ping fails rather than blocking boot.
 
 Tests use pytest with HTTPX against a separate `tasks_test` database. The
 fixture runs Alembic programmatically before the session and truncates the table
-between tests, so there is no shared-state flakiness.
+between tests, so there is no shared state flakiness.
 
-## What made it non-trivial
+## What made it hard
 
 - `open=False` plus an awaited `open()` looks redundant and is not: it makes pool
   startup explicit and keeps the ordering between migrations, seeding and the
@@ -70,10 +70,10 @@ between tests, so there is no shared-state flakiness.
 
 - The readiness probe is the cheapest useful piece of infrastructure in the
   stack. Covering two dependencies instead of one caught real ordering problems.
-- Migrations on boot removed a category of "works locally, 500s in staging" bugs
+- Migrations on boot removed a category of "works locally, fails in staging" bugs
   that no amount of application code would have.
 - Pydantic validators plus database constraints beat either one alone: validation
   returns a useful 400, the constraint is the actual guarantee.
-- Auth is next. The plan is Supabase as the identity provider with JWT
-  verification as a FastAPI dependency, plus Redis rate limiting — deliberately
-  not rolling our own cryptography.
+- Authentication landed before the internship ended: JWT verification through an
+  identity provider as a FastAPI dependency, plus Redis backed rate limiting,
+  rather than rolling our own cryptography.

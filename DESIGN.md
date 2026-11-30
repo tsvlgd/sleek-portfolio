@@ -1,253 +1,215 @@
-# Design System — mehfooj.dev
+# Design system: mehfooj.dev
 
-## Concept: 墨紙 (_sumi-kami_) — "ink on paper, inside a terminal"
+Binding, not advisory. Every UI change is checked against this file, and a change
+that contradicts it either updates this file in the same commit or does not ship.
 
-A portfolio for a backend/AI engineer who thinks in terminals. The surface is
-Japanese-minimal: warm paper, sumi ink, hairline rules, generous 間 (ma) negative
-space. The _material_ is technical: monospace metadata, section numerals,
-hairline tick marks, a single restrained accent that behaves like a terminal
-caret rather than a brand colour.
+## Concept: ink on paper
 
-Two things this is deliberately **not**: not a SaaS dashboard, and not a
-"hacker terminal" pastiche (no green-on-black, no Matrix rain, no fake
-`~/user@host` cosplay). The terminal shows up as _typography and rhythm_,
-not as a costume.
+A portfolio for an AI engineer who reads terminals. The surface is a document:
+warm white paper in light mode, warm black in dark mode, hairline rules, generous
+negative space, and monospace only where the content is metadata.
 
-Reference discipline: borrow **technique** from ramx.in and deepakmodi.dev.
-Never copy their content, copy, or markup.
+The material is technical without costume. No green on black, no Matrix rain, no
+fake `~/user@host` shell. The terminal shows up as typography and rhythm.
 
----
+One hue is allowed. Everything else is ink, paper and alpha. The hue is a mark,
+not a brand colour: a section numeral, a link hover, a focus ring. Nothing is
+coloured to look busy.
 
-## Non-negotiables
+## Non negotiables
 
-1. **No animation library.** Not framer-motion, not GSAP. `motion` stays
-   uninstalled/unused. Everything animates via CSS transitions and one-shot
-   IntersectionObserver reveals. (ramx.in ships ~200 bytes of CSS and reads as
-   fully animated; a motion library would cost 30–40 KB gzip to do less.)
-2. **No infinite animation on large painted areas.** No spinning conic
-   gradients, no full-width infinite blurs. Transform/opacity only.
-3. **`backdrop-filter` is never mounted on a permanent fixed overlay.** It
-   forces a composited layer + continuous readback. A plain gradient gets 90%
-   of the look for 0% of the paint cost.
-4. **Smooth scroll is desktop-only and tuned.** Native momentum on touch.
-5. **Fonts are woff2, subset to latin, and preloaded only where rendered.**
-6. **Every animation respects `prefers-reduced-motion`.**
-7. **Scroll-reveal fires once.** No re-trigger on scroll-up, no observer left
-   alive after the fold.
-
----
+1. **No animation library.** No framer motion, no GSAP. CSS transitions, one
+   shared reveal observer, and nothing else.
+2. **`backdrop-filter` is never used on a fixed overlay.** The sticky header is a
+   flat tinted surface. A permanent blur forces a composited layer and a
+   continuous readback for a look a tint gets for free.
+3. **Only `transform`, `opacity` and `color` animate.** Nothing that affects
+   layout.
+4. **Every animation respects `prefers-reduced-motion`.**
+5. **Scroll reveal fires once.** The observer disconnects after the element is in
+   view. No re-trigger on scroll up.
+6. **No hover only information.** Anything revealed on hover is also visible on
+   touch or reachable by keyboard.
+7. **One content axis.** Every page, section, header and footer is `max-w-3xl`
+   with `px-4`. No second width.
 
 ## Colour
 
-All tokens in `src/app/globals.css` via `@theme inline`. One token set, two
-themes — same names, no variant-specific component classes.
+Tokens live in `src/app/globals.css` under `@theme inline`. Same names in both
+themes, no per theme component classes.
 
-| Token                  | Light (default) — 生成り       | Dark (default toggle) — 墨    | Usage                                                       |
-| ---------------------- | ------------------------------ | ----------------------------- | ----------------------------------------------------------- |
-| `--background`         | `oklch(0.972 0.006 85)`        | `oklch(0.158 0.006 60)`       | Page canvas. Never pure `#fff`/`#000`                       |
-| `--foreground`         | `oklch(0.19 0.008 60)`         | `oklch(0.93 0.008 85)`        | Sumi ink                                                    |
-| `--card`               | `oklch(1 0 0 / 0.55)`          | `oklch(1 1 0 / 0.035)`        | Translucent paper panel                                     |
-| `--muted`              | `oklch(0.945 0.006 85)`        | `oklch(0.215 0.006 60)`       | Subtle surfaces                                             |
-| `--muted-foreground`   | `oklch(0.505 0.01 70)`         | `oklch(0.68 0.008 80)`        | Supporting copy                                             |
-| `--border`             | `oklch(0.19 0.008 60 / 0.12)`  | `oklch(1 0 0 / 0.10)`         | Hairlines, **derived from ink alpha**                       |
-| `--input`              | `oklch(0.19 0.008 60 / 0.14)`  | `oklch(1 0 0 / 0.14)`         |                                                             |
-| `--primary`            | `oklch(0.22 0.01 60)`          | `oklch(0.93 0.008 85)`        | **Inverts between themes**                                  |
-| `--primary-foreground` | `oklch(0.985 0.004 85)`        | `oklch(0.16 0.006 60)`        |                                                             |
-| `--accent`             | `oklch(0.545 0.155 32)` 朱     | `oklch(0.78 0.125 70)` 琥珀   | **Sparing.** Hover, active, caret, one focal point per view |
-| `--ring`               | `oklch(0.545 0.155 32 / 0.55)` | `oklch(0.78 0.125 70 / 0.55)` | Focus rings                                                 |
-| `--destructive`        | `oklch(0.58 0.21 27)`          | `oklch(0.68 0.19 25)`         |                                                             |
-| `--radius`             | `0.5rem`                       |                               | Tightened, not pill-round                                   |
+| Token                | Light                    | Dark                       | Usage                                           |
+| -------------------- | ------------------------ | -------------------------- | ----------------------------------------------- |
+| `--background`       | `oklch(0.99 0 0)`        | `oklch(0.135 0 0)`         | Page canvas, never pure white or black          |
+| `--foreground`       | `oklch(0.16 0 0)`        | `oklch(0.97 0 0)`          | Ink                                             |
+| `--muted-foreground` | `oklch(0.52 0 0)`        | `oklch(0.66 0 0)`          | Supporting copy                                 |
+| `--border`           | `oklch(0.16 0 0 / 0.11)` | `oklch(1 0 0 / 0.11)`      | Hairlines, derived from ink alpha               |
+| `--card`             | `oklch(1 0 0 / 0.62)`    | `oklch(1 0 0 / 0.045)`     | Bordered regions, not filled cards              |
+| `--accent`           | `oklch(0.16 0 0)`        | `oklch(0.97 0 0)`          | Neutral hover surface for the component library |
+| `--brand`            | `oklch(0.48 0.16 35)` 朱 | `oklch(0.78 0.12 70)` 琥珀 | The one hue: numerals, link hover, focus ring   |
+| `--ring`             | brand at 55%             | brand at 55%               | Focus rings                                     |
+| `--radius`           | `0.5rem`                 |                            | Tight, not pill round. Pills use `rounded-full` |
 
 Rules:
 
-- **Accent budget: ≤2 accent elements per viewport.** If a view feels busy,
-  the accent is overused — demote something to `muted-foreground`.
-- **`--primary` inverts** so every `hover:text-primary` reads correctly in both
-  themes without a variant class.
-- Alpha borders (`/ 0.12`) over solid greys — makes surfaces read as layered
-  paper rather than outlined boxes.
-- Depth uses **inset** highlight, never drop shadow:
-  `box-shadow: inset 0 1px 2px rgb(0 0 0 / 0.04)`. Inset does not expand paint
-  area, so it costs nothing on scroll.
-
----
+- **Brand budget: two elements per viewport.** A section numeral plus one hover
+  or one focus ring. If a view feels colourful, demote something to
+  `muted-foreground`.
+- **Green is status only.** A live or current dot. Never decorative.
+- **`--accent` is a surface token, not the brand hue.** shadcn components use it
+  for hover backgrounds; do not repoint it at `--brand`.
+- Depth is a hairline and a translucent tint. No drop shadows on page surfaces.
 
 ## Typography
 
-| Role                                  | Family           | Loading                                                            |
-| ------------------------------------- | ---------------- | ------------------------------------------------------------------ |
-| UI / body / headings                  | Inter (variable) | `next/font/google`, `subsets: ['latin']`, `display: 'swap'`        |
-| Code, metadata, numerals              | JetBrains Mono   | `next/font/google`, `subsets: ['latin']`                           |
-| Japanese glyphs (a handful of labels) | **system stack** | `"Hiragino Sans", "Yu Gothic", "Noto Sans JP", Meiryo, sans-serif` |
+| Role                   | Family         | Size                                              |
+| ---------------------- | -------------- | ------------------------------------------------- |
+| Page title `h1`        | Inter          | `text-2xl`, `sm:text-3xl`, bold, `tracking-tight` |
+| Section heading `h2`   | Inter          | `text-xl`, `sm:text-2xl`, semibold                |
+| Card or row title `h3` | Inter          | `text-base`, semibold                             |
+| Body                   | Inter          | `text-[15px]`, `leading-7`                        |
+| Supporting copy        | Inter          | `text-sm`                                         |
+| Metadata               | JetBrains Mono | `text-xs` or `text-[11px]`                        |
+| Section label          | JetBrains Mono | `.micro-label`: 11px, uppercase, `0.14em`         |
+| Japanese labels        | system stack   | never a webfont                                   |
 
-- **Never ship a `.ttf`.** The current `public/fonts/HankenGrotesk-Variable.ttf`
-  (128 KB) + Italic (136 KB) are removed; `format('truetype')` with no
-  `unicode-range` means every visitor downloads 264 KB to read one column.
-  Two latin-subset woff2 files replace it.
-- **Japanese labels use the system stack — zero bytes.** A downloaded JP webfont
-  would be megabytes to render six characters. If a Japanese label needs to
-  match the Latin type optically, tune `letter-spacing`, not the font.
-- Every family needs a **metric-adjusted fallback**
-  (`ascent-override`/`descent-override`/`size-adjust`) so the swap causes no CLS.
-- Type scale is deliberately restrained — this is a document, not a landing page:
+- Half sizes (`text-[15px]`, `text-[13px]`, `text-[11px]`) are deliberate. Do not
+  round them to the nearest Tailwind step; the document reads lighter at these
+  sizes.
+- `micro-label` is the only uppercase register. Form labels, buttons and nav use
+  sentence case.
+- Body copy never exceeds `max-w-xl`. A 56rem line of 15px text is unreadable.
 
-| Element                | Size                                                   |
-| ---------------------- | ------------------------------------------------------ |
-| Hero statement         | `text-3xl` → `text-5xl`, `tracking-tight`, max 2 lines |
-| Hero terminal panel    | `text-[13px]` mono                                     |
-| Page title (`h1`)      | `text-2xl` → `text-3xl`                                |
-| Section label          | `text-xs` mono, uppercase, `tracking-[0.14em]`         |
-| Section heading (`h2`) | `text-xl` → `text-2xl`                                 |
-| Card / item title      | `text-base`                                            |
-| Body                   | `text-[15px]`, `leading-7`                             |
-| Metadata               | `text-xs` mono                                         |
+## Layout and rhythm
 
----
-
-## Layout
-
-**One axis for everything: `max-w-3xl` (56rem).** Sections, pages, header and
-footer all share it.
-
-An earlier version let catalogue sections break out to a wider container. The
-result was two left edges on the same page and section labels that no longer
-lined up with each other. One axis reads as deliberate. 56rem also fits the
-GitHub contribution grid (53 columns) without a horizontal scrollbar.
-
-Vertical rhythm between sections: `pt-12 pb-16` → `sm:pt-16 sm:pb-24`. Inside a
-section: `space-y-3`. Sections are separated by **whitespace and a hairline**,
-never by cards, gradients, or heavy dividers.
-
-The GitHub grid is the one element wider than a phone screen. Contain it with
-`overflow-x-auto` on the grid wrapper — never let it widen the page, because a
-document-level horizontal scrollbar is the classic mobile bug.
-
-### Section label (the signature element)
-
-Every section opens with a mono micro-label: a numeral, a hairline, and an
-optional Japanese word. This is the one place the design introduces a new
-register — used nowhere else, so it lands.
-
-```tsx
-<p className="text-muted-foreground font-mono text-xs tracking-[0.14em] uppercase">
-  01 — work<span className="text-accent">.</span>
-</p>
-```
-
----
+- Content axis: `mx-auto w-full max-w-3xl px-4`.
+- Page top: `pt-7 sm:pt-11`. This clears the 56px sticky header and matches the
+  home hero, so every page starts at the same height.
+- Section rhythm: `py-10 sm:py-14`. Sections are separated by space and one
+  hairline, never by cards, gradients or heavy dividers.
+- Page bottom: `pb-16 sm:pb-20`. Footer adds `pt-4 pb-14` and its own top rule.
+- Section labels: numeral, a 16px hairline, then the label. Never a dash
+  character.
+- The GitHub contribution grid is the one element wider than a phone. Keep it in
+  an `overflow-x-auto` wrapper so it never widens the document.
 
 ## Components
 
-### Surfaces
+### Actions
 
-No default shadcn card look. Panels are translucent with hairline borders and
-inset highlight. Prefer a bordered region over a filled box.
+Three styles, defined once in `src/components/common/ActionLink.tsx`:
 
-### Project rows
+- **Primary**: ink fill, paper text, `rounded-full`, one per view, `min-h-11`.
+- **Secondary**: hairline border, transparent fill, brand on hover.
+- **Text**: quiet inline link, underline on hover, brand on hover.
 
-A catalogue row, not a card grid: hairline top border, hover reveals the
-accent and expands detail with `grid-rows-[0fr]` → `[1fr]` (animates to
-auto-height with zero JS measurement). Row metadata is mono.
+Do not invent a fourth. Bare `Code` and `Live` links on project rows are text
+actions and share the metadata register.
 
-Cursor-follow preview is **desktop, `pointer: fine` only**, portalled to
-`body`, boundary-aware, transform-positioned (never `left/top`), rAF lerp, and
-torn down on `mouseleave`. Must be skipped entirely when `prefers-reduced-motion`.
+### Status
 
-### Terminal panel (hero)
+One component, `src/components/common/StatusLabel.tsx`. Live and current use a
+green dot. Active uses the brand dot. Building pulses. Wip is hollow. The label
+carries the meaning; the dot reinforces it. Never render a raw lowercase status
+value.
 
-- `font-mono text-[13px]`, hairline border, translucent `--card`, `rounded-lg`.
-- **Static content by default.** A single blinking caret is the only always-on
-  animation (`caret-blink`, opacity only, 1.2s).
-- Content is a short, truthful status block (currently building / stack /
-  focus). It is not a fake shell and never fake-types content.
-- No per-character typing animation on load, no rAF loop, no `will-change`.
+### Section label
 
-### Mascot
+```tsx
+<SectionLabel index="02" label="Experience" jp="経歴" />
+```
 
-One ambient companion, bottom corner, `pointer-events: none` unless it is
-explicitly interactive. Honours `prefers-reduced-motion` by not starting.
-Must never overlap nav, text, or the footer CTA.
+Renders the numeral in brand, a hairline rule, the label in mono uppercase, and
+an optional Japanese word in the system stack. Used nowhere else.
 
-### Buttons
+### Rows, not cards
 
-- Primary: ink fill, paper text, `rounded-full`, `hover:-translate-y-0.5`.
-- Secondary: hairline border, transparent fill, accent on hover.
-- Physical depth is _not_ used (no neo-brutalist bevel) — it fights the paper
-  concept and adds `box-shadow` paint area.
+Work and project entries are hairline separated rows. A row may have a hover
+spotlight and a collapsed stack on a fine pointer, but the stack must be visible
+on touch and when focused. The title is the case study link; an arrow that only
+appears on hover is not a discovery mechanism.
 
----
+### Stack
 
-## Motion budget
+Six groups on one hairline grid, labels in sans, items as mono chips. No icon
+tiles: an icon per group turned a typographic page into a component gallery.
 
-| Interaction          | Technique                                                                                                    | Cost                  |
-| -------------------- | ------------------------------------------------------------------------------------------------------------ | --------------------- |
-| Section reveal       | one-shot IntersectionObserver, `rootMargin: '0px 0px -40px 0px'`, then disconnect; `fade-in-up` 20px / 350ms | CSS only              |
-| Stagger              | CSS var `--i`, `animation-delay: calc(var(--i) * 50ms)`                                                      | one shared class      |
-| Nav hover            | per-character roll, `transitionDelay: ${i * 30}ms`, duplicated glyph pair + `overflow-hidden`                | CSS only              |
-| Row expand           | `grid-rows-[0fr]` → `[1fr]`, 300ms                                                                           | CSS only              |
-| Hairline draw        | `transform: scaleX()` on a pseudo-element                                                                    | CSS only              |
-| Caret                | opacity blink                                                                                                | CSS only              |
-| Status marquee       | duplicated track, `translateX(-50%)`, 30s, paused on hover, **hidden under `pointer: coarse`**               | transform-only        |
-| Scroll progress ring | `useLenis` callback writes `strokeDashoffset`                                                                | one style write/frame |
+### Header
 
-Hard rules: only `transform`/`opacity`/`color` animate. No layout-affecting
-property animates. Nothing animates from a `setInterval`.
+`sticky top-0`, `h-14`, flat 97% background, no blur, no scroll listener. The
+active route gets `text-foreground` and a 1px brand underline. Search, theme and
+menu controls are circular and at least 40px, 44px on touch.
 
----
+### Footer
 
-## Smooth scroll
+Two columns, Navigate and Connect, opened with the same mono label as a section.
+Framed by two hairlines. Not a floating card.
 
-- Lenis mounts **only** when `(hover: hover) and (pointer: fine)` and
-  `prefers-reduced-motion: no-preference`. Touch devices get native momentum.
-- Tuned config — `lerp: 0.12`, `wheelMultiplier: 1`, `smoothWheel: true`,
-  `syncTouch: false`. **Do not set `duration`** alongside `lerp`; `duration`
-  silently wins and produces a long, laggy tween (the wrong-feeling-scroll bug).
-- Anchor jumps call `scrollIntoView({ behavior: 'instant' })` and let Lenis
-  animate to the target. `behavior: 'smooth'` fights Lenis and is the other
-  cause of scroll "friction".
-- Provide a scroll-spy with IntersectionObserver for the section rail, and
-  guard against redundant `setState` (compare section id before writing).
+### Resume viewer
 
----
+`pdfjs-dist` is dynamically imported and rasterised to canvas. It opens fit to
+the frame width, not at a fixed percentage, and offers zoom, page controls and a
+download. The PDF is generated from `src/data/resume/main.tex` by CI; the page
+never holds a second copy.
 
-## Chrome
+## Motion
 
-- **Header**: `sticky top-0`, `h-14`, `bg-background/85 backdrop-blur-sm
-supports-[backdrop-filter]:bg-background/55`. No scroll listener — no
-  hide-on-scroll, no shrink, no JS. Fewer bytes, zero main-thread work.
-- **Section rail** (home only): fixed left/right rail of hairline ticks on
-  desktop, showing the active section. Hidden on mobile. `aria-hidden`.
-- **Footer**: two columns — _Navigate_ / _Connect_ — each opened with the same
-  mono micro-label used by section headings, so the footer reads as part of
-  the same system. Framed by **two** hairlines (top of footer, top of
-  copyright) rather than one, or a gradient.
-- **Bottom fade**: plain `bg-gradient-to-t from-background to-transparent`,
-  no `backdrop-filter`. `pointer-events-none`.
-- **Command palette** is `dynamic(..., { ssr: false })` and mounts on first
-  open only. cmdk must never be in the initial bundle.
-- **Nav items come from one exported config.** The navbar, the command
-  palette, the footer and the section rail all map over the same array.
+| Interaction    | Technique                                                | Cost |
+| -------------- | -------------------------------------------------------- | ---- |
+| Section reveal | one shot IntersectionObserver, `fade-in-up` 20px / 350ms | CSS  |
+| Stagger        | `--i`, `animation-delay: calc(var(--i) * 60ms)`          | CSS  |
+| Nav label      | 180ms translate and opacity inside an overflow mask      | CSS  |
+| Row expand     | `grid-rows-[0fr]` to `[1fr]`, 300ms                      | CSS  |
+| Caret          | opacity blink                                            | CSS  |
 
----
+Native scrolling only. No Lenis, no virtual scroll, no rAF loop competing with
+the page. Anchor jumps use `scroll-behavior: smooth`.
 
 ## Accessibility
 
-- Visible focus rings everywhere: `focus-visible:ring-ring/50 focus-visible:ring-[3px]`.
-- Contrast: body text ≥ 7:1 against `--background`; `muted-foreground` ≥ 4.5:1.
-  Hairline borders are decorative and exempt, but never the only boundary of a
-  control.
-- Every hover affordance has a keyboard/`focus-visible` twin.
-- Marquee duplicates are `aria-hidden`.
-- Skip-to-content link.
-- One `h1` per page; sections use `h2`.
-- Touch targets ≥ 44px; no hover-only information.
-
----
+- Visible focus ring everywhere: 2px `--ring`, 2px offset. Never
+  `outline: none` without a replacement ring.
+- Body text at least 7:1 against the page. `muted-foreground` at least 4.5:1.
+- Every hover affordance has a focus twin.
+- Touch targets at least 44px on mobile.
+- One `h1` per page, sections use `h2`, rows use `h3`.
+- Skip to content link. Palette and menus close on Escape.
+- Marquee duplicates, if ever reintroduced, are `aria-hidden`.
 
 ## Content rules
 
-- Config-driven: all editable content lives in `src/config/*.tsx`.
-- Never fake status. "Currently building" must be true this month.
-- Case studies live in `src/data/projects/*.mdx` with `isPublished: true`.
-- No blog (removed). No resume content on this domain — `/resume` is a
-  placeholder for the future `resume.mehfooj.dev` pipeline.
+- **The resume is the source of truth.** Roles, titles, dates, companies,
+  locations and project names come from `src/data/resume/main.tex`. If the site
+  and the resume disagree, the site is wrong.
+- `src/config/*.tsx` owns all editable content. Case study prose lives in
+  `src/data/projects/<slug>.mdx`.
+- A project needs `details: true` and an MDX file to get a case study route.
+  Case study prev/next follows the order of the `projects` array.
+- **`live` means deployed and usable.** A public repository without a deployment
+  is `active`. Never label a repository as live.
+- Only publicly verifiable work, or work in progress with no link. Never present
+  a fork as original.
+- No invented metrics, screenshots or testimonials.
+- **No em dashes and no hyphenated compounds in prose.** Write "full stack", not
+  "full-stack"; "end to end", not "end-to-end". Hyphens are allowed in code
+  identifiers, URLs and slugs.
+- Taglines and descriptions describe the product, not the machinery. No XML
+  parsing, React loops or framework names in a tagline. A case study may explain
+  the system, but lead with what it does for a person.
+- Status labels must be true this month. Update them or remove them.
+
+## Verification
+
+Before calling UI work done:
+
+```bash
+npx tsc --noEmit
+npx eslint src
+bun run build
+bun run knip
+```
+
+Then check the browser at 1440 and 390, in both themes, for horizontal overflow
+(`scrollWidth === clientWidth`), visible focus states, and any content that only
+appears on hover. The dev server and `bun run build` share `.next`; stop one
+before running the other.

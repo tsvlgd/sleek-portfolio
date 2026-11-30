@@ -1,9 +1,11 @@
 import { experiences } from '@/config/Experience';
-import Link from 'next/link';
+import Image from 'next/image';
 import { CSSProperties } from 'react';
 
+import { ActionLink } from '../common/ActionLink';
 import { AnimateInView } from '../common/AnimateInView';
 import { Section, SectionLabel } from '../common/Section';
+import { StatusLabel } from '../common/StatusLabel';
 
 /**
  * Experience on the home page is an index, not a CV.
@@ -37,15 +39,19 @@ export function Work() {
             <div className="relative flex flex-col gap-1 sm:flex-row sm:items-start sm:justify-between sm:gap-8">
               <div className="min-w-0">
                 <div className="flex flex-wrap items-center gap-2">
+                  {experience.logo ? (
+                    <Image
+                      src={experience.logo}
+                      alt=""
+                      aria-hidden="true"
+                      width={28}
+                      height={28}
+                      className="border-border size-7 shrink-0 rounded-md border object-contain p-1"
+                    />
+                  ) : null}
                   <h3 className="font-semibold">{experience.company}</h3>
                   {experience.isCurrent ? (
-                    <span className="flex items-center gap-1.5 rounded-full bg-emerald-500/12 px-2 py-0.5 text-[11px] text-emerald-600 dark:text-emerald-400">
-                      <span
-                        aria-hidden="true"
-                        className="breathe size-1.5 rounded-full bg-emerald-500"
-                      />
-                      Working
-                    </span>
+                    <StatusLabel status="current" />
                   ) : null}
                 </div>
                 <p className="text-muted-foreground mt-0.5 text-sm">
@@ -53,7 +59,7 @@ export function Work() {
                 </p>
               </div>
 
-              <p className="text-muted-foreground shrink-0 text-sm sm:text-right">
+              <p className="text-muted-foreground mt-1 shrink-0 text-sm sm:mt-0 sm:text-right">
                 <span className="block tabular-nums">
                   {experience.startDate} to {experience.endDate}
                 </span>
@@ -67,12 +73,9 @@ export function Work() {
       </ul>
 
       <div className="mt-6">
-        <Link
-          href="/work-experience"
-          className="glass-button hover:text-foreground inline-flex items-center rounded-full px-4 py-2 text-sm transition-colors"
-        >
+        <ActionLink href="/work-experience" variant="secondary">
           Show all work experiences
-        </Link>
+        </ActionLink>
       </div>
     </Section>
   );

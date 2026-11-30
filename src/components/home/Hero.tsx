@@ -3,9 +3,9 @@
 import { heroConfig, socialLinks } from '@/config/Hero';
 import { ArrowUpRight, Check, Copy } from 'lucide-react';
 import Image from 'next/image';
-import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 
+import { ActionLink } from '../common/ActionLink';
 import { AnimateInView } from '../common/AnimateInView';
 
 /**
@@ -197,13 +197,12 @@ export function Hero() {
 
       <AnimateInView style={{ '--i': 2 } as React.CSSProperties}>
         <div className="mt-5 flex flex-wrap items-center gap-2">
-          <Link
+          <ActionLink
             href="/projects"
-            className="group bg-primary text-primary-foreground inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-sm font-medium transition-transform hover:-translate-y-0.5"
+            icon={<ArrowUpRight className="size-3.5" aria-hidden="true" />}
           >
             See the work
-            <ArrowUpRight className="size-3.5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-          </Link>
+          </ActionLink>
 
           <div className="ml-1 flex items-center gap-1.5">
             {socialLinks.map((link) => (
@@ -213,7 +212,7 @@ export function Hero() {
                 target={link.href.startsWith('http') ? '_blank' : undefined}
                 rel="noopener noreferrer"
                 aria-label={link.name}
-                className="glass-button text-muted-foreground hover:text-foreground flex size-8 items-center justify-center rounded-full transition-all hover:-translate-y-0.5 [&>svg]:size-3.5"
+                className="glass-button text-muted-foreground hover:text-foreground flex size-11 items-center justify-center rounded-full transition-all hover:-translate-y-0.5 sm:size-10 [&>svg]:size-4 sm:[&>svg]:size-3.5"
               >
                 {link.icon}
               </a>

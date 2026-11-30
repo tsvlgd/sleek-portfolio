@@ -1,92 +1,26 @@
 'use client';
 
-import { NavItem, navItemsForHost } from '@/config/Navbar';
-import { useResumeHost } from '@/lib/useResumeHost';
-import { cn } from '@/lib/utils';
 import { Menu, Search, X } from 'lucide-react';
-import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
 
 import { CommandPalette } from './CommandPalette';
 import { HostLink } from './HostLink';
 import { ThemeToggleButton } from './ThemeSwitch';
 
-/**
- * The active label slides up and out while an identical copy slides up and in,
- * both inside an overflow mask.
- *
- * One shared duration for the whole word instead of a per character stagger.
- * The stagger is why a nav click felt like it took a second: at 380 ms plus
- * 26 ms per character, "Projects" was still rolling 590 ms AFTER the route had
- * already painted. Nothing was slow except the acknowledgement of the click,
- * so the roll is now 180 ms, which puts it inside the route transition where it
- * reads as instant feedback rather than as a performance.
- */
-function RollingLabel({ label, active }: { label: string; active: boolean }) {
-  return (
-    <span className="relative inline-block overflow-hidden" aria-hidden="true">
-      <span
-        className={cn(
-          'block transition-[transform,opacity] duration-[180ms] ease-[cubic-bezier(0.22,1,0.36,1)]',
-          active ? '-translate-y-full opacity-0' : 'translate-y-0 opacity-100',
-        )}
-      >
-        {label}
-      </span>
-      <span
-        className={cn(
-          'absolute inset-0 block translate-y-full opacity-0 transition-[transform,opacity] duration-[180ms] ease-[cubic-bezier(0.22,1,0.36,1)]',
-          active && 'translate-y-0 opacity-100',
-        )}
-      >
-        {label}
-      </span>
-    </span>
-  );
-}
-
 export default function Header() {
-  const pathname = usePathname();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [paletteOpen, setPaletteOpen] = useState(false);
 
-  /**
-   * The resume host serves the resume and nothing else, and the middleware
-   * rewrites every route there back to it. Every in-app link below therefore has
-   * to be resolved against the host being served, or it becomes a control that
-   * redraws the same page.
-   */
-  const onResumeHost = useResumeHost();
-  const navItems = navItemsForHost(onResumeHost);
-
   useEffect(() => {
-    setMobileOpen(false);
-  }, [pathname]);
-
-  const isActive = (item: NavItem) =>
-    item.href === '/' ? pathname === '/' : pathname.startsWith(item.href);
-
-  /**
-   * One nav entry.
-   *
-   * `HostLink` decides between a client transition and a plain anchor, and it
-   * resolves the destination against the host being served. Nothing here needs
-   * to know which host that is.
-   */
-  const NavLink = ({ item, active }: { item: NavItem; active: boolean }) => {
-    const className =
-      'group text-muted-foreground hover:text-foreground shrink-0 text-sm transition-colors';
-
-    return (
-      <HostLink
-        href={item.href}
-        className={className}
-        aria-current={active ? 'page' : undefined}
-      >
-        <RollingLabel label={item.label} active={active} />
-      </HostLink>
-    );
-  };
+    const handler = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && (e.key === 'k' || e.key === 'K')) {
+        e.preventDefault();
+        setPaletteOpen((v) => !v);
+      }
+    };
+    window.addEventListener('keydown', handler);
+    return () => window.removeEventListener('keydown', handler);
+  }, []);
 
   return (
     <>
@@ -116,14 +50,6 @@ export default function Header() {
               </span>
               mehfooj
             </HostLink>
-
-            {/* One row, never wraps. Short labels, tight gap, shrink to zero
-                rather than stacking the list vertically. */}
-            <nav className="hidden min-w-0 shrink items-center gap-4 sm:flex lg:gap-6">
-              {navItems.map((item) => (
-                <NavLink key={item.href} item={item} active={isActive(item)} />
-              ))}
-            </nav>
           </div>
 
           <div className="flex shrink-0 items-center gap-1.5">
@@ -134,7 +60,7 @@ export default function Header() {
             */}
             <button
               onClick={() => setPaletteOpen(true)}
-              className="border-border bg-muted/40 text-muted-foreground hover:text-foreground hover:bg-muted hidden h-8 items-center gap-2 rounded-lg border pr-1.5 pl-2.5 transition-colors sm:inline-flex"
+              className="border-border text-muted-foreground hover:text-foreground hover:border-brand/40 hover:text-brand hidden h-9 items-center gap-2 rounded-full border pr-2 pl-3 transition-colors sm:inline-flex"
               aria-label="Open command palette"
             >
               <Search className="size-3.5" />
@@ -146,7 +72,7 @@ export default function Header() {
             <ThemeToggleButton />
             <button
               onClick={() => setMobileOpen((v) => !v)}
-              className="text-muted-foreground hover:text-foreground hover:bg-muted inline-flex size-8 items-center justify-center rounded-full transition-colors sm:hidden"
+              className="text-muted-foreground hover:text-foreground hover:bg-muted inline-flex size-11 items-center justify-center rounded-full transition-colors sm:hidden"
               aria-label={mobileOpen ? 'Close menu' : 'Open menu'}
               aria-expanded={mobileOpen}
             >
@@ -161,53 +87,12 @@ export default function Header() {
 
         {mobileOpen ? (
           <div className="border-border mx-auto max-w-3xl border-t px-4 pb-3 sm:hidden">
-            <nav className="grid grid-cols-2 gap-1 pt-3">
-              {/*
-                Home leads the mobile menu too. The mark in the bar is the
-                primary control, but the menu is where someone looks for a full
-                list of destinations, and leaving the root out of it made the
-                omission inconsistent rather than deliberate.
-              */}
-              <HostLink
-                href="/"
-                onClick={() => setMobileOpen(false)}
-                className={cn(
-                  'hover:bg-muted rounded-lg px-3 py-2.5 text-sm transition-colors',
-                  pathname === '/'
-                    ? 'text-foreground font-medium'
-                    : 'text-muted-foreground',
-                )}
-                aria-current={pathname === '/' ? 'page' : undefined}
-              >
-                Home
-              </HostLink>
-              {navItems.map((item) => {
-                const className = cn(
-                  'hover:bg-muted rounded-lg px-3 py-2.5 text-sm transition-colors',
-                  isActive(item)
-                    ? 'text-foreground font-medium'
-                    : 'text-muted-foreground',
-                );
-
-                return (
-                  <HostLink
-                    key={item.href}
-                    href={item.href}
-                    className={className}
-                    aria-current={isActive(item) ? 'page' : undefined}
-                    onClick={() => setMobileOpen(false)}
-                  >
-                    {item.label}
-                  </HostLink>
-                );
-              })}
-            </nav>
             <button
               onClick={() => {
                 setMobileOpen(false);
                 setPaletteOpen(true);
               }}
-              className="text-muted-foreground hover:bg-muted mt-1 flex w-full items-center gap-2 rounded-lg px-3 py-2.5 text-left text-sm transition-colors"
+              className="text-muted-foreground hover:bg-muted mt-3 flex min-h-11 w-full items-center gap-2 rounded-full px-4 py-2.5 text-left text-sm transition-colors"
             >
               <Search className="size-3.5" />
               Search

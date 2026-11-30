@@ -51,7 +51,7 @@ export async function GithubActivity() {
             href={`https://github.com/${githubConfig.username}`}
             target="_blank"
             rel="noopener noreferrer"
-            className="text-muted-foreground hover:text-accent font-mono text-xs transition-colors"
+            className="text-muted-foreground hover:text-brand font-mono text-xs transition-colors"
           >
             @{githubConfig.username}
           </a>
@@ -117,7 +117,7 @@ export async function GithubActivity() {
           href={`https://github.com/${githubConfig.username}`}
           target="_blank"
           rel="noopener noreferrer"
-          className="text-muted-foreground hover:text-accent font-mono text-xs transition-colors"
+          className="text-muted-foreground hover:text-brand font-mono text-xs transition-colors"
         >
           @{githubConfig.username}
         </a>

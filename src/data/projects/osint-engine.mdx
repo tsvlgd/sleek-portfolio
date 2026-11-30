@@ -34,16 +34,16 @@ on top.
 
 Four phases, orchestrated with `asyncio`:
 
-1. **Social discovery** — a Google-dorking adapter pulls public profiles, sites
+1. **Social discovery.** A Google dorking adapter pulls public profiles, sites
    and mentions.
-2. **Domain extraction** — the social results are parsed for a domain candidate,
+2. **Domain extraction.** The social results are parsed for a domain candidate,
    checked against a recognised TLD allow-list, and rejected if they belong to a
    major platform (`linkedin.com`, `github.com`, `t.co`, and so on).
-3. **Technical and regulatory** — only once a domain is confirmed does the
+3. **Technical and regulatory.** Only once a domain is confirmed does the
    technical adapter run GitHub repository search and WHOIS lookups, while a
    second adapter queries a corporate registry. These two run concurrently under
    `asyncio.gather`.
-4. **Analysis and scoring** — records get risk scores and a confidence pass, and
+4. **Analysis and scoring.** Records get risk scores and a confidence pass, and
    anything under 0.5 is dropped as a false positive.
 
 Providers sit behind a `BaseAdapter` abstract class with an async `fetch` and a
@@ -51,15 +51,15 @@ Providers sit behind a `BaseAdapter` abstract class with an async `fetch` and a
 Swapping a source means writing one adapter; the engine does not know the
 difference.
 
-Scoring is deliberately crude and source-specific. WHOIS records mentioning
+Scoring is deliberately crude and source specific. WHOIS records mentioning
 leaked credentials score +10; a `clienttransferprohibited` status scores +1;
-dissolved or struck-off corporate entities score +5. Social records that share
+dissolved or struck off corporate entities score +5. Social records that share
 no term with the query lose 0.5 confidence and usually fall below the cut.
 
 Output is `--json` for machine consumers, Markdown or a styled PDF written to
 `reports/`.
 
-## What made it non-trivial
+## What made it non trivial
 
 - Name-to-domain resolution is a heuristic problem. Search snippets contain social
   links, aggregator pages and unrelated lookalikes; getting this wrong sends

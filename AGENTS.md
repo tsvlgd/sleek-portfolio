@@ -76,3 +76,12 @@ The consequence for links: on the resume host, `next/link` to `/`, `/projects` o
 
 - `.agents/skills/` holds shared agent skills (auto-discovered). `opencode.json` configures Playwright + shadcn MCPs — use `bunx --bun` for them, because system Node is v18 and Playwright needs 20+.
 - `audit/` and `.playwright-mcp/` are scratch output from browser testing; both are gitignored.
+
+## Delegation routing
+
+This project follows the standing routing rule in `~/.config/opencode/rules/delegation.md`.
+
+- Delegate to Claude Code when a task touches more than one file, is a real bug that is not a one line fix, is a new feature, an architecture decision, or a refactor.
+- Do not delegate questions, explanations, lookups, single file edits under about 20 lines, or small config tweaks.
+- When delegating, load the `delegate-to-claude` skill and assemble a full brief: the relevant section of this file, Engram recall for this project path, the task, and the success criteria.
+- Review the returned diff before merging.

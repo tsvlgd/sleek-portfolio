@@ -26,10 +26,8 @@ export function SectionLabel({
     <p className={cn('micro-label flex items-center gap-2', className)}>
       {index ? (
         <>
-          <span className="text-accent">{index}</span>
-          <span aria-hidden="true" className="text-border">
-            —
-          </span>
+          <span className="text-brand">{index}</span>
+          <span aria-hidden="true" className="bg-border h-px w-4" />
         </>
       ) : null}
       <span>{label}</span>
@@ -62,7 +60,7 @@ export function Section({
     <section
       id={id}
       className={cn(
-        'mx-auto w-full max-w-3xl scroll-mt-20 px-4 pt-10 pb-12 sm:pt-14 sm:pb-16',
+        'mx-auto w-full max-w-3xl scroll-mt-20 px-4 py-6 sm:py-8',
         className,
       )}
     >

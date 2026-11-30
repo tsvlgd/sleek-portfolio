@@ -1,4 +1,6 @@
+import { ActionLink } from '@/components/common/ActionLink';
 import { SectionLabel } from '@/components/common/Section';
+import { StatusLabel } from '@/components/common/StatusLabel';
 import { education, experiences } from '@/config/Experience';
 import { generateMetadata as getMetadata } from '@/config/Meta';
 import type { Metadata } from 'next';
@@ -9,14 +11,14 @@ export const metadata: Metadata = {
 
 export default function WorkExperiencePage() {
   return (
-    <div className="mx-auto w-full max-w-3xl px-4 pt-6 pb-16 sm:pt-9 sm:pb-20">
+    <div className="mx-auto w-full max-w-3xl px-4 pt-7 pb-16 sm:pt-11 sm:pb-20">
       <h1 className="text-foreground text-2xl font-bold tracking-tight sm:text-3xl">
         Work
       </h1>
       <p className="text-muted-foreground mt-3 max-w-xl text-[15px] leading-7">
-        Backend and AI engineering across production platforms, intelligence
-        systems, and data pipelines. Bullets are the actual work, not a summary
-        of it.
+        AI engineering and product work across agent systems, intelligence
+        platforms and backend services. Bullets are the actual work, not a
+        summary of it.
       </p>
 
       <div className="mt-14 space-y-12">
@@ -38,9 +40,7 @@ export default function WorkExperiencePage() {
               <p className="text-muted-foreground mt-1 text-sm">
                 {experience.location}
                 {experience.isCurrent ? (
-                  <span className="text-accent ml-2 font-mono text-[11px] tracking-[0.14em] uppercase">
-                    current
-                  </span>
+                  <StatusLabel status="current" className="ml-2" />
                 ) : null}
               </p>
 
@@ -88,6 +88,12 @@ export default function WorkExperiencePage() {
           </div>
         ))}
       </section>
+
+      <div className="border-border mt-12 border-t pt-6">
+        <ActionLink href="/resume" variant="secondary">
+          Read the one page resume
+        </ActionLink>
+      </div>
     </div>
   );
 }
