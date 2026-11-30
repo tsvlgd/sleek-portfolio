@@ -1,25 +1,38 @@
+import AWS from '@/components/technologies/AWS';
+import Bun from '@/components/technologies/Bun';
 import Docker from '@/components/technologies/Docker';
+import ExpressJs from '@/components/technologies/ExpressJs';
 import FastAPI from '@/components/technologies/FastAPI';
+import Github from '@/components/technologies/Github';
+import JavaScript from '@/components/technologies/JavaScript';
 import MongoDB from '@/components/technologies/MongoDB';
 import NextJs from '@/components/technologies/NextJs';
 import NodeJs from '@/components/technologies/NodeJs';
 import PostgreSQL from '@/components/technologies/PostgreSQL';
+import Prisma from '@/components/technologies/Prisma';
 import Python from '@/components/technologies/Python';
 import ReactIcon from '@/components/technologies/ReactIcon';
 import TailwindCss from '@/components/technologies/TailwindCss';
 import TypeScript from '@/components/technologies/TypeScript';
+import Vercel from '@/components/technologies/Vercel';
 
 const TECHNOLOGIES: Array<{ name: string; icon: React.ComponentType }> = [
   { name: 'Python', icon: Python },
   { name: 'TypeScript', icon: TypeScript },
-  { name: 'JavaScript', icon: TypeScript },
+  { name: 'JavaScript', icon: JavaScript },
   { name: 'Node.js', icon: NodeJs },
   { name: 'Next.js', icon: NextJs },
   { name: 'React', icon: ReactIcon },
   { name: 'FastAPI', icon: FastAPI },
+  { name: 'Express', icon: ExpressJs },
   { name: 'PostgreSQL', icon: PostgreSQL },
   { name: 'MongoDB', icon: MongoDB },
+  { name: 'Prisma', icon: Prisma },
   { name: 'Docker', icon: Docker },
+  { name: 'Bun', icon: Bun },
+  { name: 'AWS', icon: AWS },
+  { name: 'GitHub', icon: Github },
+  { name: 'Vercel', icon: Vercel },
   { name: 'Tailwind CSS', icon: TailwindCss },
 ];
 

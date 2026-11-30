@@ -13,7 +13,7 @@ export const heroConfig = {
    * this is the pitch.
    */
   statement:
-    'I build AI products that people actually use, and the systems that keep them reliable.',
+    'Full Stack AI Engineer | AI Agent Engineer | LLMs, Agentic Systems & LLMOps',
 
   links: [
     {
