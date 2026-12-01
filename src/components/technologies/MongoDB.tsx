@@ -1,6 +1,10 @@
-export default function MongoDB() {
+export default function MongoDB({
+  className = 'size-4.5',
+}: {
+  className?: string;
+}) {
   return (
-    <svg viewBox="0 0 128 128">
+    <svg className={className} viewBox="0 0 128 128">
       <path
         fillRule="evenodd"
         clipRule="evenodd"
