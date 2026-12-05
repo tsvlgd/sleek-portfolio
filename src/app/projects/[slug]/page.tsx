@@ -32,7 +32,6 @@ export async function generateMetadata({
   return getMetadata(`/projects/${slug}`, {
     title: `${caseStudy.frontmatter.title} · Case study · Mehfooj Alam`,
     description: caseStudy.frontmatter.description,
-    ogImage: '/meta/projects.png',
     twitterCard: 'summary_large_image',
   });
 }

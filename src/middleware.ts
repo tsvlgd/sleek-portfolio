@@ -37,6 +37,7 @@ const PASSTHROUGH = [
   '/robots',
   '/sitemap',
   '/llms',
+  '/opengraph-image',
   '/manifest',
 ];
 

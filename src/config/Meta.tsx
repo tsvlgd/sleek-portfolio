@@ -8,7 +8,6 @@ export interface PageMeta {
   title: string;
   description: string;
   keywords?: string[];
-  ogImage?: string;
   twitterCard?: 'summary' | 'summary_large_image';
   /**
    * Absolute canonical URL, for the one page whose preferred address is not on
@@ -22,7 +21,6 @@ export const siteConfig = {
   title: 'Mehfooj Alam · AI Engineer',
   description: roleSummary,
   url: SITE_ORIGIN,
-  ogImage: '/meta/opengraph-image.png',
   author: {
     name: about.name,
     twitter: '@Mehfooj194108',
@@ -52,7 +50,6 @@ export const pageMetadata: Record<string, PageMeta> = {
   '/': {
     title: siteConfig.title,
     description: `${about.description} Async Python services, agent runtimes and full stack AI products.`,
-    ogImage: '/meta/hero.png',
     twitterCard: 'summary_large_image',
   },
 
@@ -60,7 +57,6 @@ export const pageMetadata: Record<string, PageMeta> = {
     title: 'Projects · Mehfooj Alam',
     description:
       'Selected work: vision model assessment extraction, async intelligence pipelines, agent runtimes, RL environments and production ML systems.',
-    ogImage: '/meta/projects.png',
     twitterCard: 'summary_large_image',
   },
 
@@ -68,7 +64,6 @@ export const pageMetadata: Record<string, PageMeta> = {
     title: 'Work · Mehfooj Alam',
     description:
       'AI engineering and product work across agent systems, intelligence platforms and backend services.',
-    ogImage: '/meta/work.png',
     twitterCard: 'summary_large_image',
   },
 
@@ -101,6 +96,11 @@ export function getPageMetadata(pathname: string): PageMeta {
  * `export const metadata: Metadata = getMetadata(...)` in an app route fails to
  * typecheck.
  */
+/*
+ * Share images are not set here. Each route's `opengraph-image.tsx` renders
+ * one from the content config, and Next attaches it to both the Open Graph and
+ * the Twitter tags.
+ */
 export function generateMetadata(
   pathname: string,
   override?: Partial<PageMeta>,
@@ -121,21 +121,12 @@ export function generateMetadata(
       title: pageMeta.title,
       description: pageMeta.description,
       siteName: siteConfig.title,
-      images: [
-        {
-          url: pageMeta.ogImage || siteConfig.ogImage,
-          width: 1200,
-          height: 630,
-          alt: pageMeta.title,
-        },
-      ],
     },
     twitter: {
       card: pageMeta.twitterCard ?? 'summary_large_image',
       title: pageMeta.title,
       description: pageMeta.description,
       creator: siteConfig.author.twitter,
-      images: [pageMeta.ogImage || siteConfig.ogImage],
     },
     robots: {
       index: true,
