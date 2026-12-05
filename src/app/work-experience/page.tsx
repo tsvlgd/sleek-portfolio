@@ -1,8 +1,7 @@
 import { ActionLink } from '@/components/common/ActionLink';
-import { AnimateInView } from '@/components/common/AnimateInView';
 import { SectionLabel, gutterGrid } from '@/components/common/Section';
-import { ExperienceEntry } from '@/components/experience/ExperienceEntry';
-import { education, experiences } from '@/config/Experience';
+import { ExperienceTimeline } from '@/components/experience/ExperienceTimeline';
+import { education } from '@/config/Experience';
 import { generateMetadata as getMetadata } from '@/config/Meta';
 import type { Metadata } from 'next';
 
@@ -23,23 +22,14 @@ export default function WorkExperiencePage() {
       </h1>
       <p className="text-muted-foreground mt-3 max-w-xl text-[15px] leading-7">
         AI engineering and product work across agent systems, intelligence
-        platforms and backend services. Bullets are the actual work, not a
-        summary of it.
+        platforms and backend services.
       </p>
 
       <div className="mt-10">
         <SectionLabel label="Experience" />
-        <ol className="mt-4">
-          {experiences.map((experience) => (
-            <AnimateInView
-              as="li"
-              key={experience.company}
-              className="border-border/70 border-t py-6"
-            >
-              <ExperienceEntry experience={experience} detailed as="h2" />
-            </AnimateInView>
-          ))}
-        </ol>
+        <div className="mt-8">
+          <ExperienceTimeline detailed />
+        </div>
       </div>
 
       <section className="mt-6">

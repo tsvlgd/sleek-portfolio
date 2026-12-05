@@ -369,6 +369,38 @@
 
 /* ── Background field ────────────────────────────────────────────────── */
 
+/* The grid line strength per theme. Ink on white reads lighter than ink on
+   black at the same alpha, so light mode needs a little more to show at all. */
+:root {
+  --field-line: color-mix(in oklab, var(--foreground) 7%, transparent);
+}
+.dark {
+  --field-line: color-mix(in oklab, var(--foreground) 4%, transparent);
+}
+
+/* Stack and work page tool icons: brand colours in light mode, greyed in dark
+   mode until hovered. */
+.dark .stack-icon {
+  filter: grayscale(1) brightness(1.15);
+  opacity: 0.75;
+  transition: filter 0.3s ease, opacity 0.3s ease;
+}
+.dark .group:hover .stack-icon,
+.dark .stack-icon:hover {
+  filter: none;
+  opacity: 1;
+}
+
+@keyframes caret {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0;
+  }
+}
+
 /* A very quiet blueprint field. Fixed, transform only, no repaint per scroll. */
 .field {
   position: fixed;
@@ -378,12 +410,12 @@
   background-image:
     linear-gradient(
       to right,
-      color-mix(in oklab, var(--foreground) 4%, transparent) 1px,
+      var(--field-line) 1px,
       transparent 1px
     ),
     linear-gradient(
       to bottom,
-      color-mix(in oklab, var(--foreground) 4%, transparent) 1px,
+      var(--field-line) 1px,
       transparent 1px
     );
   background-size: 56px 56px;

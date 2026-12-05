@@ -39,22 +39,27 @@ const TECHNOLOGIES: Array<{ name: string; icon: React.ComponentType }> = [
 /**
  * The stack, as one set of tools. Each item carries its icon; concepts that
  * have no icon (agent runtimes, evaluation harnesses, and the rest) are left
- * out, because a text only chip next to an icon reads as unfinished.
+ * out, because a text only tile next to an icon reads as unfinished.
+ *
+ * Laid out as a grid of icon over name, with no chip outline: the icon is the
+ * object, the name its caption. In dark mode the brand colours are greyed out
+ * (`.stack-icon` in globals.css) and come back on hover, so the section stays
+ * quiet until a visitor points at something.
  */
 export function Stack() {
   return (
-    <ul className="flex flex-wrap gap-3">
+    <ul className="grid grid-cols-3 gap-x-2 gap-y-6 sm:grid-cols-6">
       {TECHNOLOGIES.map((tech) => {
         const Icon = tech.icon;
         return (
           <li
             key={tech.name}
-            className="group border-border/70 text-muted-foreground hover:border-border hover:text-foreground flex items-center gap-2 rounded-full border px-3 py-1.5 font-mono text-[11px] transition-[color,border-color,translate] duration-200 ease-out hover:-translate-y-0.5"
+            className="group text-muted-foreground hover:text-foreground flex flex-col items-center gap-2.5 text-center transition-colors duration-200"
           >
-            <span className="flex size-4 shrink-0 items-center justify-center transition-transform duration-200 ease-out group-hover:scale-115 [&_svg]:size-full">
+            <span className="stack-icon flex size-8 items-center justify-center transition-transform duration-300 ease-out group-hover:-translate-y-1 [&_svg]:size-full">
               <Icon />
             </span>
-            {tech.name}
+            <span className="font-mono text-[11px] leading-4">{tech.name}</span>
           </li>
         );
       })}

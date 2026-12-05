@@ -104,7 +104,7 @@ Rules:
   hanging indent and every Experience date use it, so the name, the quote and
   the company names share one second edge. On phones the dates move above the
   company instead of sitting in the gutter.
-- Page bottom: `pb-16 sm:pb-20`. Footer adds `pt-4 pb-14` and its own top rule.
+- Page bottom: `pb-16 sm:pb-20`. Footer adds `pt-4 pb-10` and its own top rule.
 - Section labels: numeral, a 16px hairline, then the label. Never a dash
   character.
 - The GitHub contribution grid is the one element wider than a phone. Keep it in
@@ -157,16 +157,28 @@ same register as the Experience dates (the title, Status, Reach).
 `heroConfig.statement` keeps the LinkedIn wording because llms.txt quotes it;
 the hero reads `heroConfig.line`, which uses the same words.
 
+### About
+
+The About sentence is a pull quote in the text column. Its words light up as it
+nears the middle of the screen from either direction (`ScrollLitText`), so it
+also plays when a visitor scrolls back up to it. It starts fully lit, so the
+server render, no JS and reduced motion all read it normally.
+
 ### Experience
 
-One component, `ExperienceEntry`, on the home page (compact, `h3`) and on
-`/work-experience` (detailed, `h2`). Dates in the gutter in mono 11px; the
-company mark, company name and Current status on one line; role and location
-below in `text-sm`; on the work page, bullets in `text-sm leading-6` and the
-tools as one mono line joined by middle dots. No boxes and no chips.
+A timeline, one component, `ExperienceTimeline`, on the home page (index,
+`h3`) and on `/work-experience` (detailed, `h2`). Dates in the gutter in mono
+12px; one rail down the gutter's right edge with a node per role, the current
+role's node green and pulsing (static under reduced motion). The company mark,
+company name and Current status on one line, the role under it, the place in
+mono below. On the work page each role adds `highlights` (one line per point,
+`text-[15px]`) and its tools with their icons. The full `description` bullets
+stay in the config for the resume and llms-full.txt. Pointing at one role fades
+the others to 35%; the fade sits on an inner wrapper because the scroll reveal
+leaves an inline opacity on the `li`. No boxes and no chips.
 
 Company logos are **marks, not pictures**: transparent alpha masks in
-`public/companies/mark/`, painted with `currentColor` at 16px and 65% ink by
+`public/companies/mark/`, painted with `currentColor` at 28 to 32px and 65% ink by
 `CompanyMark`. All four read as one greyscale set in both themes, whatever
 background the original file had. A new company needs its mask generated from
 the original logo the same way.
@@ -180,9 +192,11 @@ appears on hover is not a discovery mechanism.
 
 ### Stack
 
-One wrapped row of mono chips, each with its tool icon at a fixed 16px set by
-the chip, not by the icon file. Single colour marks use `currentColor` so they
-follow the theme. A chip lifts 2px on hover; nothing is revealed by it.
+A grid of icon over name (three columns on phones, six from `sm`), no chip
+outline: the icon is the object at 32px, the mono name its caption. Brand
+colours in light mode; in dark mode `.stack-icon` greys them out and hover
+brings the colour back. The icon lifts 4px on hover; nothing is revealed by it.
+The work page's tool icons use the same `.stack-icon` rule.
 
 ### Header
 
@@ -192,8 +206,10 @@ menu controls are circular and at least 40px, 44px on touch.
 
 ### Footer
 
-Two columns, Navigate and Connect, opened with the same mono label as a section.
-Framed by two hairlines. Not a floating card.
+A sign off: one row of page links (through `HostLink`) and text social links
+with ↗, then the name set large at 7% ink as the last thing on the page, then
+the year and the live New Delhi time in mono. Opened by one hairline. Not a
+floating card, and no round icon buttons.
 
 ### Resume viewer
 

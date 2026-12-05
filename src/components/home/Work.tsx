@@ -1,16 +1,10 @@
-import { experiences } from '@/config/Experience';
-import { CSSProperties } from 'react';
-
 import { ActionLink } from '../common/ActionLink';
-import { AnimateInView } from '../common/AnimateInView';
 import { Section, SectionLabel, gutterGrid } from '../common/Section';
-import { ExperienceEntry } from '../experience/ExperienceEntry';
+import { ExperienceTimeline } from '../experience/ExperienceTimeline';
 
 /**
- * Experience on the home page is an index, not a CV.
- *
- * Dates in the gutter, company and role in the text column. Bullets and tools
- * live on the work page, which uses the same entry at full detail.
+ * Experience on the home page is a timeline index, not a CV. Highlights and
+ * tools live on the work page, which renders the same timeline opened up.
  */
 export function Work() {
   return (
@@ -20,23 +14,11 @@ export function Work() {
         Where I have worked
       </h2>
 
-      <ul className="mt-6">
-        {experiences.map((experience, index) => (
-          <AnimateInView
-            as="li"
-            key={experience.company}
-            className="spotlight border-border/70 relative border-t py-4"
-            style={{ '--i': index } as CSSProperties}
-          >
-            {/* relative so the text paints after the spotlight overlay. */}
-            <div className="relative">
-              <ExperienceEntry experience={experience} />
-            </div>
-          </AnimateInView>
-        ))}
-      </ul>
+      <div className="mt-8">
+        <ExperienceTimeline />
+      </div>
 
-      <div className={`${gutterGrid} border-border/70 border-t pt-5`}>
+      <div className={gutterGrid}>
         <div className="col-span-2 sm:col-span-1 sm:col-start-2">
           <ActionLink href="/work-experience" variant="secondary">
             Show all work experiences
