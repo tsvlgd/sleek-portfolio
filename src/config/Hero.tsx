@@ -7,6 +7,11 @@ export const heroConfig = {
   // on the page background instead of inside a grey rectangle.
   avatar: '/assets/me2-cutout.png',
   email: heroEmail,
+  /**
+   * The status line above the name. The same claim the Contact section makes;
+   * if it stops being true, change both or remove both.
+   */
+  availability: 'Open to AI engineering and product work',
 
   /**
    * One line, no tech stack laundry list. The stack is the Stack section's job;
@@ -14,6 +19,16 @@ export const heroConfig = {
    */
   statement:
     'Full Stack AI Engineer | AI Agent Engineer | LLMs, Agentic Systems & LLMOps',
+
+  /**
+   * The same words as `statement`, set as one sentence for the hero, so it
+   * reads as a line rather than a keyword list. `statement` stays as written
+   * because llms.txt quotes it. `lead` is in ink, `rest` in the supporting tone.
+   */
+  line: {
+    lead: 'Full stack AI engineer and AI agent engineer,',
+    rest: 'working across LLMs, agentic systems and LLMOps.',
+  },
 
   links: [
     {

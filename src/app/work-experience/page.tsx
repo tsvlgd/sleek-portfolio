@@ -1,6 +1,7 @@
 import { ActionLink } from '@/components/common/ActionLink';
-import { SectionLabel } from '@/components/common/Section';
-import { StatusLabel } from '@/components/common/StatusLabel';
+import { AnimateInView } from '@/components/common/AnimateInView';
+import { SectionLabel, gutterGrid } from '@/components/common/Section';
+import { ExperienceEntry } from '@/components/experience/ExperienceEntry';
 import { education, experiences } from '@/config/Experience';
 import { generateMetadata as getMetadata } from '@/config/Meta';
 import type { Metadata } from 'next';
@@ -9,6 +10,11 @@ export const metadata: Metadata = {
   ...getMetadata('/work-experience'),
 };
 
+/**
+ * The work page is the home Experience index at full detail: the same gutter,
+ * the same entry, with bullets and tools opened up. Hairlines separate roles;
+ * nothing is boxed.
+ */
 export default function WorkExperiencePage() {
   return (
     <div className="mx-auto w-full max-w-3xl px-4 pt-7 pb-16 sm:pt-11 sm:pb-20">
@@ -21,78 +27,59 @@ export default function WorkExperiencePage() {
         summary of it.
       </p>
 
-      <div className="mt-14 space-y-12">
-        {experiences.map((experience, index) => (
-          <section key={experience.company}>
-            <SectionLabel
-              index={String(index + 1).padStart(2, '0')}
-              label={experience.company}
-            />
-            <div className="mt-4">
-              <div className="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between">
-                <h2 className="text-foreground text-lg font-semibold">
-                  {experience.position}
-                </h2>
-                <p className="text-muted-foreground/70 font-mono text-xs tabular-nums">
-                  {experience.startDate} to {experience.endDate}
-                </p>
-              </div>
-              <p className="text-muted-foreground mt-1 text-sm">
-                {experience.location}
-                {experience.isCurrent ? (
-                  <StatusLabel status="current" className="ml-2" />
-                ) : null}
-              </p>
-
-              <ul className="mt-4 space-y-2">
-                {experience.description.map((line) => (
-                  <li
-                    key={line}
-                    className="text-muted-foreground before:bg-border relative pl-4 text-[15px] leading-7 before:absolute before:top-[0.6875rem] before:left-0 before:h-1 before:w-1 before:rounded-full"
-                  >
-                    {line}
-                  </li>
-                ))}
-              </ul>
-
-              <div className="mt-4 flex flex-wrap gap-1.5">
-                {experience.technologies.map((tech) => (
-                  <span
-                    key={tech.name}
-                    className="border-border/70 text-muted-foreground rounded-full border px-2.5 py-0.5 font-mono text-[11px]"
-                  >
-                    {tech.name}
-                  </span>
-                ))}
-              </div>
-            </div>
-          </section>
-        ))}
+      <div className="mt-10">
+        <SectionLabel label="Experience" />
+        <ol className="mt-4">
+          {experiences.map((experience) => (
+            <AnimateInView
+              as="li"
+              key={experience.company}
+              className="border-border/70 border-t py-6"
+            >
+              <ExperienceEntry experience={experience} detailed as="h2" />
+            </AnimateInView>
+          ))}
+        </ol>
       </div>
 
-      <section className="mt-16">
+      <section className="mt-6">
         <SectionLabel label="Education" />
-        {education.map((item) => (
-          <div key={item.school} className="mt-4">
-            <div className="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between">
-              <h2 className="text-foreground text-base font-semibold">
-                {item.degree}
-              </h2>
-              <p className="text-muted-foreground/70 font-mono text-xs tabular-nums">
-                {item.period}
-              </p>
-            </div>
-            <p className="text-muted-foreground mt-1 text-sm">
-              {item.school} · {item.location}
-            </p>
-          </div>
-        ))}
+        <ul className="mt-4">
+          {education.map((item) => {
+            const [start, end] = item.period.split(' to ');
+            return (
+              <li
+                key={item.school}
+                className={`${gutterGrid} border-border/70 gap-y-1.5 border-t py-6`}
+              >
+                <p className="text-muted-foreground col-span-2 font-mono text-[11px] leading-5 tabular-nums sm:col-span-1 sm:pt-0.5">
+                  <span className="text-foreground/80">{start}</span>{' '}
+                  <span className="sm:block">to {end}</span>
+                </p>
+                <div className="col-span-2 min-w-0 sm:col-span-1 sm:col-start-2">
+                  <h2 className="text-foreground text-[15px] leading-6 font-semibold">
+                    {item.degree}
+                  </h2>
+                  <p className="text-muted-foreground mt-0.5 text-sm leading-6">
+                    {item.school}
+                    <span aria-hidden="true" className="text-border mx-1.5">
+                      /
+                    </span>
+                    {item.location}
+                  </p>
+                </div>
+              </li>
+            );
+          })}
+        </ul>
       </section>
 
-      <div className="border-border mt-12 border-t pt-6">
-        <ActionLink href="/resume" variant="secondary">
-          Read the one page resume
-        </ActionLink>
+      <div className={`${gutterGrid} border-border border-t pt-6`}>
+        <div className="col-span-2 sm:col-span-1 sm:col-start-2">
+          <ActionLink href="/resume" variant="secondary">
+            Read the one page resume
+          </ActionLink>
+        </div>
       </div>
     </div>
   );

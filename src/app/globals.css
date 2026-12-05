@@ -115,7 +115,9 @@
 
   html {
     -webkit-tap-highlight-color: transparent;
-    /* Anchors animate natively. No scroll library owns the scroll position. */
+    /* Fallback before Lenis loads and under reduced motion (which turns it
+       off below). Once Lenis runs, its stylesheet sets `auto` so the two never
+       animate the same jump. */
     scroll-behavior: smooth;
   }
 
@@ -154,13 +156,26 @@
 }
 
 /*
- * The sticky header needs more opacity than a panel does. It sits over the
- * densest text on the page and spans the full viewport, so at 92% the project
- * rows behind it stay readable and collide with the nav. 97% keeps the tint and
- * makes the seam invisible without a backdrop filter.
+ * The sticky header is the one frosted surface: the page's own background at
+ * 72%, blurred and slightly saturated, so text scrolling under it softens into
+ * the tint instead of colliding with the nav. Same neutral colour as the page,
+ * so it reads as transparency, not as a new colour. Browsers without backdrop
+ * filter fall back to a near opaque tint.
  */
 [data-site-chrome] {
   background: color-mix(in oklab, var(--background) 97%, transparent);
+}
+@supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+  [data-site-chrome] {
+    background: color-mix(in oklab, var(--background) 72%, transparent);
+    -webkit-backdrop-filter: saturate(1.4) blur(14px);
+    backdrop-filter: saturate(1.4) blur(14px);
+  }
+  .glass-button {
+    background: color-mix(in oklab, var(--background) 60%, transparent);
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+  }
 }
 
 /* Cursor spotlight. The position is a CSS variable written from one shared rAF,
@@ -192,36 +207,10 @@
 /* ── Motion ──────────────────────────────────────────────────────────── */
 
 /*
- * Scroll reveal, in both directions.
- *
- * The hidden state is gated on `.js-reveal` being present on <html>, which a
- * tiny inline script sets. Without that gate the content would sit at opacity 0
- * whenever JS fails, is slow, or a crawler does not run it, and the page would
- * look empty. With it, no JS renders everything, fully visible, and the motion
- * is purely additive.
- *
- * A transition rather than a keyframe, so leaving and re entering both ease:
- * from below when scrolling down, from above (`data-from`) when scrolling up.
+ * Scroll reveals are run by GSAP ScrollTrigger from `SmoothScroll`, after first
+ * paint and never under reduced motion. There is no CSS hidden state, so
+ * without JS every element is simply visible.
  */
-.js-reveal .animate-in-up-on-view {
-  opacity: 0;
-  transform: translateY(14px);
-  transition:
-    opacity 0.45s ease,
-    transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
-}
-.js-reveal .animate-in-up-on-view[data-from='above'] {
-  transform: translateY(-14px);
-}
-.js-reveal .animate-in-up-on-view.in-view {
-  opacity: 1;
-  transform: none;
-}
-
-/* Stagger on the way in only; leaving is never delayed. */
-.stagger.in-view {
-  transition-delay: calc(var(--i, 0) * 60ms);
-}
 
 @keyframes caret-blink {
   0%,
@@ -302,31 +291,25 @@
 }
 
 /*
- * A ring that only exists in dark mode. The photo is cut out onto the page
- * background, so on paper it already has a clean edge; on near black the dark
- * shirt and the dark background are the same value and the silhouette
- * disappears. The ring restores the outline without adding a box in light mode,
- * where there is nothing to fix.
+ * The cutout stands on the hero's first hairline and fades into it: the lower
+ * fifth dissolves into the paper, so the figure reads as standing on the rule
+ * rather than being cropped by it. This is the hero's transparency, made of
+ * the page itself, with no tint and no colour.
  *
- * Two tones rather than one: a bright inner edge catches the top light and a
- * dim outer edge keeps the shape from looking like a sticker cut out of paper.
+ * In dark mode the dark shirt and the near black page are the same value, so
+ * a faint rim of ink, drawn along the cutout's own alpha edge with
+ * `drop-shadow`, keeps the silhouette legible. No ring, no box.
  */
-.portrait-ring {
-  position: absolute;
-  inset: -7px;
-  border-radius: 9999px;
-  pointer-events: none;
-  display: none;
+.portrait-cutout {
+  -webkit-mask-image: linear-gradient(to bottom, #000 72%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 72%, transparent 100%);
 }
 
-:where(.dark) .portrait-ring {
-  display: block;
-  /* 2px rather than a hairline: at 96px the ring is only a few pixels wide, so
-     a 1px border at low alpha vanished against the background. */
-  border: 2px solid color-mix(in oklab, var(--foreground) 26%, transparent);
-  box-shadow:
-    inset 0 1px 0 0 color-mix(in oklab, var(--foreground) 12%, transparent),
-    0 0 0 4px color-mix(in oklab, var(--background) 70%, transparent);
+:where(.dark) .portrait-cutout {
+  filter: drop-shadow(
+      0 0 1px color-mix(in oklab, var(--foreground) 45%, transparent)
+    )
+    drop-shadow(0 0 10px color-mix(in oklab, var(--foreground) 8%, transparent));
 }
 
 @keyframes breathe {
@@ -432,11 +415,6 @@
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
-  }
-  .js-reveal .animate-in-up-on-view,
-  .js-reveal .animate-in-up-on-view[data-from='above'] {
-    opacity: 1;
-    transform: none;
   }
   .type-in {
     width: auto;

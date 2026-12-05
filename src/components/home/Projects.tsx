@@ -52,9 +52,7 @@ export function Projects() {
               <AnimateInView
                 as="li"
                 key={project.slug}
-                className="stagger"
                 style={{ ['--i' as string]: index }}
-                rootMargin="0px 0px -10% 0px"
               >
                 <ProjectRow project={project} />
               </AnimateInView>

@@ -37,18 +37,6 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" suppressHydrationWarning>
-      <head>
-        {/*
-          Marks that JS is available, which is what gates the scroll reveal's
-          hidden state. Runs before first paint so there is no flash, and it is
-          inline so it cannot be deferred or blocked.
-        */}
-        <script
-          dangerouslySetInnerHTML={{
-            __html: `document.documentElement.classList.add('js-reveal')`,
-          }}
-        />
-      </head>
       <body
         className={`${inter.variable} ${jetbrains.variable} font-sans antialiased`}
       >

@@ -18,17 +18,26 @@ coloured to look busy.
 
 ## Non negotiables
 
-1. **No animation library.** No framer motion, no GSAP. CSS transitions, one
-   shared reveal observer, and nothing else.
-2. **`backdrop-filter` is never used on a fixed overlay.** The sticky header is a
-   flat tinted surface. A permanent blur forces a composited layer and a
-   continuous readback for a look a tint gets for free.
+1. **Two motion libraries, loaded late.** Lenis (smooth scroll) and GSAP with
+   ScrollTrigger (reveals), owner approved on 2026-12-05. Both are imported
+   dynamically when the browser is idle after first paint, from
+   `SmoothScroll.tsx` only. No framer motion, no other scroll library. GSAP's
+   ticker drives `lenis.raf`; never start Lenis without a frame loop (that is
+   what once left the page unscrollable).
+2. **One frosted surface: the sticky header.** It is the page background at 72%
+   with `backdrop-filter: saturate(1.4) blur(14px)`, falling back to a 97% tint
+   where the filter is unsupported. The small round buttons may use a light
+   blur. Panels, rows and sections are never frosted, and nothing gets a
+   coloured tint.
 3. **Only `transform`, `opacity` and `color` animate.** Nothing that affects
    layout.
-4. **Every animation respects `prefers-reduced-motion`.**
-5. **Scroll reveal is small and two way.** Rows ease in from below when
-   scrolling down and from above when scrolling up, a 14px drift and nothing
-   bigger. Leaving is never delayed; only entry staggers.
+4. **Every animation respects `prefers-reduced-motion`.** Under reduce, Lenis
+   and GSAP are never loaded and the page scrolls natively.
+5. **Scroll reveal is small, one way, and never hides the first screen.**
+   Elements marked `data-reveal` (`AnimateInView`) that start below the fold
+   rise 16px and fade in once, 0.7s `power3.out`, 60ms stagger. Anything on
+   screen at load, including the hero, is never hidden. There is no CSS hidden
+   state, so without JS everything is visible.
 6. **No hover only information.** Anything revealed on hover is also visible on
    touch or reachable by keyboard.
 7. **One content axis.** Every page, section, header and footer is `max-w-3xl`
@@ -86,8 +95,15 @@ Rules:
 - Content axis: `mx-auto w-full max-w-3xl px-4`.
 - Page top: `pt-7 sm:pt-11`. This clears the 56px sticky header and matches the
   home hero, so every page starts at the same height.
-- Section rhythm: `py-10 sm:py-14`. Sections are separated by space and one
-  hairline, never by cards, gradients or heavy dividers.
+- Section rhythm: `Section` owns it, `py-10 sm:py-12`, and the hero ends with
+  the same `pb-10 sm:pb-12`. Between sections sits one `Divider`: a hairline
+  inset to the text column, nothing wider than the text and no band of its own.
+  No section sets its own vertical padding.
+- **The index gutter** (`gutterGrid` in `Section.tsx`): `5rem` on phones, `7rem`
+  from `sm`, with a `1rem` / `2rem` gap. The hero portrait, the About quote's
+  hanging indent and every Experience date use it, so the name, the quote and
+  the company names share one second edge. On phones the dates move above the
+  company instead of sitting in the gutter.
 - Page bottom: `pb-16 sm:pb-20`. Footer adds `pt-4 pb-14` and its own top rule.
 - Section labels: numeral, a 16px hairline, then the label. Never a dash
   character.
@@ -123,6 +139,38 @@ value.
 Renders the numeral in brand, a hairline rule, the label in mono uppercase, and
 an optional Japanese word in the system stack. Used nowhere else.
 
+### Hero
+
+The hero is the first entry of the index: three ledger rows on the gutter
+grid, separated by hairlines. The gutter carries mono uppercase labels in the
+same register as the Experience dates (the title, Status, Reach).
+
+- **Who**: the name (`h1`, `1.75rem`, `2.5rem` from `sm`, bold, `-0.03em`) and
+  the statement as one sentence (`heroConfig.line`, first clause in ink, rest
+  muted). The cutout portrait stands on this row's hairline at the right edge
+  and fades into it (`.portrait-cutout`); in dark mode a faint ink rim follows
+  the cutout's edge. No ring, no frame.
+- **Status**: the green dot and `heroConfig.availability`. Must stay true.
+- **Reach**: the one primary action, the email with its copy control, and the
+  profiles as quiet text links.
+
+`heroConfig.statement` keeps the LinkedIn wording because llms.txt quotes it;
+the hero reads `heroConfig.line`, which uses the same words.
+
+### Experience
+
+One component, `ExperienceEntry`, on the home page (compact, `h3`) and on
+`/work-experience` (detailed, `h2`). Dates in the gutter in mono 11px; the
+company mark, company name and Current status on one line; role and location
+below in `text-sm`; on the work page, bullets in `text-sm leading-6` and the
+tools as one mono line joined by middle dots. No boxes and no chips.
+
+Company logos are **marks, not pictures**: transparent alpha masks in
+`public/companies/mark/`, painted with `currentColor` at 16px and 65% ink by
+`CompanyMark`. All four read as one greyscale set in both themes, whatever
+background the original file had. A new company needs its mask generated from
+the original logo the same way.
+
 ### Rows, not cards
 
 Work and project entries are hairline separated rows. A row may have a hover
@@ -138,7 +186,7 @@ follow the theme. A chip lifts 2px on hover; nothing is revealed by it.
 
 ### Header
 
-`sticky top-0`, `h-14`, flat 97% background, no blur, no scroll listener. The
+`sticky top-0`, `h-14`, frosted (see non negotiable 2), no scroll listener. The
 active route gets `text-foreground` and a 1px brand underline. Search, theme and
 menu controls are circular and at least 40px, 44px on touch.
 
@@ -156,16 +204,20 @@ never holds a second copy.
 
 ## Motion
 
-| Interaction    | Technique                                                 | Cost |
-| -------------- | --------------------------------------------------------- | ---- |
-| Section reveal | IntersectionObserver per row, 14px transition both ways   | CSS  |
-| Stagger        | `--i`, `transition-delay: calc(var(--i) * 60ms)` on entry | CSS  |
-| Nav label      | 180ms translate and opacity inside an overflow mask       | CSS  |
-| Row expand     | `grid-rows-[0fr]` to `[1fr]`, 300ms                       | CSS  |
-| Caret          | opacity blink                                             | CSS  |
+| Interaction    | Technique                                            | Cost     |
+| -------------- | ---------------------------------------------------- | -------- |
+| Smooth scroll  | Lenis, driven by the GSAP ticker, touch stays native | JS, late |
+| Section reveal | ScrollTrigger batch, 16px rise and fade, once        | JS, late |
+| Stagger        | 60ms inside a batch that enters together             | JS, late |
+| Nav label      | 180ms translate and opacity inside an overflow mask  | CSS      |
+| Row expand     | `grid-rows-[0fr]` to `[1fr]`, 300ms                  | CSS      |
+| Caret          | opacity blink                                        | CSS      |
 
-Native scrolling only. No Lenis, no virtual scroll, no rAF loop competing with
-the page. Anchor jumps use `scroll-behavior: smooth`.
+Lenis owns wheel and trackpad scrolling once loaded; the native scroll position
+stays the source of truth, so `scroll` listeners keep working. Anchors go
+through Lenis and honour `scroll-mt-20`; do not add a second offset. Nested
+scroll areas (the command palette list) carry `data-lenis-prevent`. Before
+Lenis loads and under reduced motion, anchors use `scroll-behavior: smooth`.
 
 ## Accessibility
 

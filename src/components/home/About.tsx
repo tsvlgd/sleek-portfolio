@@ -1,11 +1,20 @@
 import { about } from '@/config/About';
+import { cn } from '@/lib/utils';
 
-import { Section, SectionLabel } from '../common/Section';
+import { AnimateInView } from '../common/AnimateInView';
+import { Section, SectionLabel, gutterGrid } from '../common/Section';
 
 /**
- * One line, no definition of the role and no tech stack. The stack section
- * covers the tools; this only says what he is.
+ * About is set as a pull quote with a hanging indent: the gutter stays empty,
+ * so the sentence starts on the same edge as the name above it and the
+ * company names below it.
+ *
+ * The first clause is in ink and the rest in the supporting tone, so the line
+ * has one entry point instead of reading as an even grey block.
  */
+const [lead, ...rest] = about.description.split(', and ');
+const tail = rest.length ? `, and ${rest.join(', and ')}` : '';
+
 export function About() {
   return (
     <Section id="about">
@@ -14,9 +23,12 @@ export function About() {
           the document outline jumps from the name straight to "Where I have
           worked", and crawlers and screen readers lose the About section. */}
       <h2 className="sr-only">About {about.name}</h2>
-      <p className="text-foreground mt-4 max-w-xl text-base leading-relaxed text-balance sm:text-lg sm:leading-relaxed">
-        {about.description}
-      </p>
+      <AnimateInView className={cn(gutterGrid, 'mt-5')}>
+        <p className="col-span-2 max-w-xl text-lg leading-relaxed font-medium tracking-tight text-balance sm:col-span-1 sm:col-start-2 sm:text-xl sm:leading-[1.55]">
+          <span className="text-foreground">{lead}</span>
+          <span className="text-muted-foreground">{tail}</span>
+        </p>
+      </AnimateInView>
     </Section>
   );
 }
