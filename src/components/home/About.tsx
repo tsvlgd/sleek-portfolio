@@ -3,6 +3,7 @@ import { cn } from '@/lib/utils';
 
 import { AnimateInView } from '../common/AnimateInView';
 import { Section, SectionLabel, gutterGrid } from '../common/Section';
+import { ScrollLitText } from './ScrollLitText';
 
 /**
  * About is set as a pull quote with a hanging indent: the gutter stays empty,
@@ -10,7 +11,8 @@ import { Section, SectionLabel, gutterGrid } from '../common/Section';
  * company names below it.
  *
  * The first clause is in ink and the rest in the supporting tone, so the line
- * has one entry point instead of reading as an even grey block.
+ * has one entry point instead of reading as an even grey block. Its words
+ * light up as it nears the middle of the screen (ScrollLitText).
  */
 const [lead, ...rest] = about.description.split(', and ');
 const tail = rest.length ? `, and ${rest.join(', and ')}` : '';
@@ -24,10 +26,11 @@ export function About() {
           worked", and crawlers and screen readers lose the About section. */}
       <h2 className="sr-only">About {about.name}</h2>
       <AnimateInView className={cn(gutterGrid, 'mt-5')}>
-        <p className="col-span-2 max-w-xl text-lg leading-relaxed font-medium tracking-tight text-balance sm:col-span-1 sm:col-start-2 sm:text-xl sm:leading-[1.55]">
-          <span className="text-foreground">{lead}</span>
-          <span className="text-muted-foreground">{tail}</span>
-        </p>
+        <ScrollLitText
+          lead={lead}
+          tail={tail}
+          className="col-span-2 max-w-xl text-lg leading-relaxed font-medium tracking-tight text-balance sm:col-span-1 sm:col-start-2 sm:text-xl sm:leading-[1.55]"
+        />
       </AnimateInView>
     </Section>
   );

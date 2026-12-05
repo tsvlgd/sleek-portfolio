@@ -17,6 +17,11 @@ export interface Experience {
   position: string;
   location: string;
   description: string[];
+  /**
+   * The same work, one line per point, for the work page. `description` stays
+   * the full record for the resume and llms-full.txt.
+   */
+  highlights: string[];
   startDate: string;
   endDate: string;
   website?: string;
@@ -42,6 +47,7 @@ export const experiences: Experience[] = [
     startDate: 'Nov 2026',
     endDate: 'Present',
     description: ['Product engineering with TypeScript and React.'],
+    highlights: ['Product engineering with TypeScript and React.'],
     technologies: [
       { name: 'TypeScript', icon: <TypeScript /> },
       { name: 'React', icon: <ReactIcon /> },
@@ -59,6 +65,11 @@ export const experiences: Experience[] = [
       'Shipped async REST APIs in near daily commits with FastAPI, PostgreSQL and Redis: connection pooling, Alembic migrations, request validation, search and filter endpoints, and a health check that covers both datastores.',
       'Containerised the stack with Docker Compose, with migrations on startup, and wrote the integration suite: 13 tests passing against an isolated database. Fixed a duplicate insert race with a database level constraint.',
       'Added JWT authentication through an identity provider, protected routes, and Redis backed rate limiting.',
+    ],
+    highlights: [
+      'Shipped async REST APIs with FastAPI, PostgreSQL and Redis in near daily commits.',
+      'Containerised the stack with Docker Compose and wrote a 13 test integration suite.',
+      'Added JWT authentication and Redis backed rate limiting.',
     ],
     technologies: [
       { name: 'Python', icon: <Python /> },
@@ -85,6 +96,12 @@ export const experiences: Experience[] = [
       'Architected a five layer reconnaissance pipeline: passive discovery, active resolution, web surface probing and threat intelligence, with Zod validated output at every stage.',
       'Designed an initial agentic orchestration layer on native Anthropic tool use, where the model only selects registered tools and deterministic execution rules remove hallucinated output.',
       'Led the architectural foundation and deployment of the end to end CI/CD infrastructure.',
+    ],
+    highlights: [
+      'Built deduplicated ingestion services for the Intelfetch platform.',
+      'Architected a five layer reconnaissance pipeline with validated output at every stage.',
+      'Designed an agentic orchestration layer on Anthropic tool use.',
+      'Led the CI/CD foundation and deployment.',
     ],
     technologies: [
       { name: 'TypeScript', icon: <TypeScript /> },
@@ -113,6 +130,10 @@ export const experiences: Experience[] = [
     endDate: 'Jul 2025',
     description: [
       'Built automated data cleaning and ETL pipelines, and derived performance metrics from large candidate datasets to improve product SLAs.',
+    ],
+    highlights: [
+      'Built automated data cleaning and ETL pipelines.',
+      'Derived performance metrics from large candidate datasets to improve product SLAs.',
     ],
     technologies: [
       { name: 'Python', icon: <Python /> },

@@ -5,8 +5,19 @@ import { socialLinks } from '@/config/Hero';
 import { navItemsForHost } from '@/config/Navbar';
 import { useResumeHost } from '@/lib/useResumeHost';
 
+import { DelhiClock } from './DelhiClock';
 import { HostLink } from './HostLink';
 
+const year = new Date().getFullYear();
+const external = socialLinks.filter((link) => link.href.startsWith('http'));
+
+/**
+ * A sign off: one row of links, then the name set large and faint as the last
+ * thing on the page, with the year and local time under it.
+ *
+ * Social links are text, not round icon buttons, so the footer reads as one
+ * line of type. The email lives in Contact directly above.
+ */
 export default function Footer() {
   /**
    * The same rule as the header: on the resume host every site path is rewritten
@@ -18,64 +29,48 @@ export default function Footer() {
   return (
     <footer
       data-site-chrome=""
-      className="relative mx-auto w-full max-w-3xl px-4 pt-4 pb-14"
+      className="relative mx-auto w-full max-w-3xl px-4 pt-4 pb-10"
     >
-      {/*
-        A document footer, not a floating card. The card was the only rounded
-        panel on the site and it fought every hairline separated section above
-        it. Two rules do the framing: one opens the footer, one closes the
-        colophon.
-      */}
       <div className="border-border border-t pt-8">
-        <div className="flex flex-col gap-7 sm:flex-row sm:justify-between">
-          <div>
-            <p className="micro-label">Navigate</p>
-            <nav className="mt-3 flex flex-wrap gap-x-5 gap-y-2">
-              {navItemsForHost(onResumeHost).map((item) => (
-                <HostLink
-                  key={item.href}
-                  href={item.href}
-                  className="text-muted-foreground hover:text-brand text-sm transition-colors"
-                >
-                  {item.label}
-                </HostLink>
-              ))}
-            </nav>
-          </div>
-
-          <div>
-            <p className="micro-label">Connect</p>
-            <div className="mt-3 flex flex-wrap gap-2">
-              {socialLinks.map((link) => (
-                <a
-                  key={link.name}
-                  href={link.href}
-                  target={link.href.startsWith('http') ? '_blank' : undefined}
-                  rel="noopener noreferrer"
-                  aria-label={link.name}
-                  className="border-border text-muted-foreground hover:border-brand/40 hover:text-brand flex size-11 items-center justify-center rounded-full border transition-colors sm:size-10 [&>svg]:size-4 sm:[&>svg]:size-3.5"
-                >
-                  {link.icon}
-                </a>
-              ))}
-            </div>
+        <div className="flex flex-wrap items-baseline justify-between gap-x-8 gap-y-4 text-sm">
+          <nav aria-label="Footer" className="flex flex-wrap gap-x-5 gap-y-2">
+            {navItemsForHost(onResumeHost).map((item) => (
+              <HostLink
+                key={item.href}
+                href={item.href}
+                className="text-muted-foreground hover:text-foreground transition-colors"
+              >
+                {item.label}
+              </HostLink>
+            ))}
+          </nav>
+          <div className="flex flex-wrap gap-x-5 gap-y-2">
+            {external.map((link) => (
+              <a
+                key={link.name}
+                href={link.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-muted-foreground hover:text-foreground transition-colors"
+              >
+                {link.name} ↗
+              </a>
+            ))}
           </div>
         </div>
 
-        <div className="border-border mt-8 flex flex-col gap-4 border-t pt-5 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <p className="text-muted-foreground font-mono text-xs tracking-[0.14em] uppercase">
-              {footerConfig.text} {footerConfig.developer}
-            </p>
-            <p className="text-muted-foreground/70 mt-1.5 font-mono text-xs">
-              {footerConfig.copyright}
-            </p>
-          </div>
-          {footerConfig.stack ? (
-            <p className="text-muted-foreground/60 font-mono text-xs">
-              {footerConfig.stack}
-            </p>
-          ) : null}
+        <p
+          aria-hidden="true"
+          className="text-foreground/[0.07] mt-10 overflow-hidden text-[clamp(2.5rem,10.5vw,5.75rem)] leading-[0.85] font-bold tracking-[-0.04em] whitespace-nowrap select-none"
+        >
+          {footerConfig.developer}
+        </p>
+
+        <div className="text-muted-foreground mt-4 flex flex-wrap justify-between gap-2 font-mono text-[11px]">
+          <span>
+            © {year} {footerConfig.developer}
+          </span>
+          <DelhiClock />
         </div>
       </div>
     </footer>
