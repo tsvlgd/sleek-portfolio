@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 
 import { about, roleSummary } from './About';
 import { heroConfig, heroEmail } from './Hero';
+import { RESUME_ORIGIN, SITE_ORIGIN } from './Hosts';
 
 export interface PageMeta {
   title: string;
@@ -9,13 +10,18 @@ export interface PageMeta {
   keywords?: string[];
   ogImage?: string;
   twitterCard?: 'summary' | 'summary_large_image';
+  /**
+   * Absolute canonical URL, for the one page whose preferred address is not on
+   * this origin. Defaults to SITE_ORIGIN plus the path.
+   */
+  canonical?: string;
 }
 
 export const siteConfig = {
   name: heroConfig.name,
   title: 'Mehfooj Alam · AI Engineer',
   description: roleSummary,
-  url: process.env.NEXT_PUBLIC_URL || 'http://localhost:3000',
+  url: SITE_ORIGIN,
   ogImage: '/meta/opengraph-image.png',
   author: {
     name: about.name,
@@ -75,8 +81,12 @@ export const pageMetadata: Record<string, PageMeta> = {
 
   '/resume': {
     title: 'Resume · Mehfooj Alam',
-    description: `One page resume for ${about.name}: agent runtimes, backend systems, and the work behind them.`,
+    description: `One page resume for ${about.name}, AI Engineer: agent runtimes, backend systems, and the work behind them.`,
     twitterCard: 'summary',
+    // The resume has its own address, the one that goes in emails and on
+    // applications. Both hosts render the same page, so both name the
+    // subdomain as canonical and search engines rank that one.
+    canonical: RESUME_ORIGIN,
   },
 };
 
@@ -91,8 +101,12 @@ export function getPageMetadata(pathname: string): PageMeta {
  * `export const metadata: Metadata = getMetadata(...)` in an app route fails to
  * typecheck.
  */
-export function generateMetadata(pathname: string): Metadata {
-  const pageMeta = getPageMetadata(pathname);
+export function generateMetadata(
+  pathname: string,
+  override?: Partial<PageMeta>,
+): Metadata {
+  const pageMeta = { ...getPageMetadata(pathname), ...override };
+  const canonical = pageMeta.canonical ?? `${siteConfig.url}${pathname}`;
 
   return {
     metadataBase: new URL(siteConfig.url),
@@ -103,7 +117,7 @@ export function generateMetadata(pathname: string): Metadata {
     creator: siteConfig.author.name,
     openGraph: {
       type: 'website',
-      url: `${siteConfig.url}${pathname}`,
+      url: canonical,
       title: pageMeta.title,
       description: pageMeta.description,
       siteName: siteConfig.title,
@@ -135,7 +149,7 @@ export function generateMetadata(pathname: string): Metadata {
       },
     },
     alternates: {
-      canonical: `${siteConfig.url}${pathname}`,
+      canonical,
     },
   };
 }

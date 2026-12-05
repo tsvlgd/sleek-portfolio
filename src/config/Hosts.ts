@@ -10,9 +10,20 @@
  * the same page, they are links that go nowhere: the rewrite turns both back into
  * the resume. Anything pointing at the site has to leave the host.
  */
-export const SITE_ORIGIN = 'https://mehfooj.dev';
+export const SITE_ORIGIN = 'https://www.mehfooj.dev';
 
 export const RESUME_HOST = 'resume.mehfooj.dev';
+
+export const RESUME_ORIGIN = `https://${RESUME_HOST}`;
+
+/*
+ * SITE_ORIGIN is the host that actually answers, not the one people type.
+ * Vercel redirects the bare domain to www with a 308, and a canonical URL that
+ * points at a redirect is one search engines discount. It is a constant rather
+ * than an environment variable because the variable was never set in
+ * production, and its localhost default shipped as the canonical URL of every
+ * page.
+ */
 
 /**
  * Resolve an href for the host the visitor is actually on.

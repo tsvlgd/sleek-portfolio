@@ -7,43 +7,35 @@ import { Hero } from '@/components/home/Hero';
 import { Projects } from '@/components/home/Projects';
 import { Stack } from '@/components/home/Stack';
 import { Work } from '@/components/home/Work';
+import { PersonJsonLd } from '@/components/seo/JsonLd';
 
 export const revalidate = 3600;
 
 export default function HomePage() {
   return (
     <div className="mx-auto w-full max-w-3xl">
+      <PersonJsonLd />
       <Hero />
       <Divider />
       <About />
       <Divider />
-      <div id="experience">
-        <Work />
-      </div>
+      <Work />
       <Divider />
-      <div id="projects">
-        <Projects />
-      </div>
+      <Projects />
       <Divider />
-      <div id="stack">
-        <Section id="stack">
-          <SectionLabel index="04" label="Stack" jp="技術" />
-          <h2 className="mt-4 text-xl font-semibold tracking-tight sm:text-2xl">
-            What I work with
-          </h2>
-          <div className="mt-6">
-            <Stack />
-          </div>
-        </Section>
-      </div>
+      <Section id="stack">
+        <SectionLabel index="04" label="Stack" jp="技術" />
+        <h2 className="mt-4 text-xl font-semibold tracking-tight sm:text-2xl">
+          What I work with
+        </h2>
+        <div className="mt-6">
+          <Stack />
+        </div>
+      </Section>
       <Divider />
-      <div id="github">
-        <GithubSection />
-      </div>
+      <GithubSection />
       <Divider />
-      <div id="contact">
-        <Contact />
-      </div>
+      <Contact />
     </div>
   );
 }

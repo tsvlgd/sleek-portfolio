@@ -1,14 +1,10 @@
 import { HostLink } from '@/components/common/HostLink';
 import { ResumeViewer } from '@/components/resume/ResumeViewer';
 import { heroEmail } from '@/config/Hero';
+import { generateMetadata as getMetadata } from '@/config/Meta';
 import type { Metadata } from 'next';
 
-export const metadata: Metadata = {
-  title: 'Resume',
-  description:
-    'Mehfooj Alam, AI Engineer. One page resume covering agent runtimes, backend systems and the work behind them.',
-  alternates: { canonical: '/resume' },
-};
+export const metadata: Metadata = getMetadata('/resume');
 
 /**
  * The resume, rendered from a PDF that CI rebuilds from LaTeX.

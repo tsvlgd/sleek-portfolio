@@ -16,7 +16,7 @@ import { StatusLabel } from '../common/StatusLabel';
  */
 export function Work() {
   return (
-    <Section id="work">
+    <Section id="experience">
       <div className="flex items-baseline justify-between gap-4">
         <div>
           <SectionLabel index="02" label="Experience" jp="経歴" />

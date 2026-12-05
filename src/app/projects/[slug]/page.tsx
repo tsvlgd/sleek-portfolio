@@ -1,5 +1,6 @@
 import { StatusLabel } from '@/components/common/StatusLabel';
 import { ProjectContent } from '@/components/projects/ProjectContent';
+import { CaseStudyJsonLd } from '@/components/seo/JsonLd';
 import { generateMetadata as getMetadata } from '@/config/Meta';
 import { projects } from '@/config/Projects';
 import { getProjectCaseStudyBySlug } from '@/lib/project';
@@ -25,16 +26,15 @@ export async function generateMetadata({
   const caseStudy = getProjectCaseStudyBySlug(slug);
   if (!caseStudy) return getMetadata('/projects');
 
-  return {
-    ...getMetadata('/projects'),
-    title: `${caseStudy.frontmatter.title} · Case study`,
+  // Built for its own path. Spreading the /projects metadata here used to carry
+  // over its canonical URL, which told search engines every case study was a
+  // duplicate of the list page.
+  return getMetadata(`/projects/${slug}`, {
+    title: `${caseStudy.frontmatter.title} · Case study · Mehfooj Alam`,
     description: caseStudy.frontmatter.description,
-    openGraph: {
-      ...getMetadata('/projects').openGraph,
-      title: `${caseStudy.frontmatter.title} · Case study`,
-      description: caseStudy.frontmatter.description,
-    },
-  };
+    ogImage: '/meta/projects.png',
+    twitterCard: 'summary_large_image',
+  });
 }
 
 export default async function ProjectCaseStudyPage({ params }: PageProps) {
@@ -53,6 +53,13 @@ export default async function ProjectCaseStudyPage({ params }: PageProps) {
 
   return (
     <article className="mx-auto w-full max-w-3xl px-4 pt-7 pb-16 sm:pt-11 sm:pb-20">
+      <CaseStudyJsonLd
+        slug={slug}
+        title={caseStudy.frontmatter.title}
+        description={caseStudy.frontmatter.description}
+        github={project.github}
+        live={project.live}
+      />
       <Link
         href="/projects"
         className="text-muted-foreground hover:text-brand font-mono text-xs transition-colors"

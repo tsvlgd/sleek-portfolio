@@ -36,6 +36,7 @@ const PASSTHROUGH = [
   '/favicon',
   '/robots',
   '/sitemap',
+  '/llms',
   '/manifest',
 ];
 
