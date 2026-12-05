@@ -1,26 +1,14 @@
-import { cn } from '@/lib/utils';
-
 /**
- * Dashed divider band between sections, borrowed from the reference layout.
+ * One hairline between sections, inset to the text column.
  *
- * A thin full-width band with a 45 degree repeating gradient of the border
- * colour and four corner squares. Replaces heavy section spacing with a single
- * hairline rhythm.
+ * The earlier dashed band ran the full container width, 16px past the text on
+ * each side, and added its own height to the gap, so no two section gaps
+ * matched. Now the gap is only the `Section` padding on either side of 1px.
  */
-export function Divider({ className }: { className?: string }) {
+export function Divider() {
   return (
-    <div
-      aria-hidden="true"
-      className={cn(
-        'border-border relative h-4 w-full overflow-hidden border-y border-dashed',
-        className,
-      )}
-    >
-      <div className="absolute inset-0 bg-[repeating-linear-gradient(45deg,transparent,transparent_4px,hsl(var(--border))_4px,hsl(var(--border))_8px)] opacity-40" />
-      <span className="border-border bg-background absolute -top-[3px] -left-[3px] size-1.5 border" />
-      <span className="border-border bg-background absolute -top-[3px] -right-[3px] size-1.5 border" />
-      <span className="border-border bg-background absolute -bottom-[3px] -left-[3px] size-1.5 border" />
-      <span className="border-border bg-background absolute -right-[3px] -bottom-[3px] size-1.5 border" />
+    <div aria-hidden="true" className="mx-auto w-full max-w-3xl px-4">
+      <div className="border-border border-t" />
     </div>
   );
 }

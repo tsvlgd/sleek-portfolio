@@ -39,6 +39,15 @@ export function SectionLabel({
 }
 
 /**
+ * The index gutter. The hero portrait, the About quote's hanging indent and
+ * every Experience date sit in this left column, so the name, the quote and the
+ * company names share one second edge. One definition, so the column never
+ * drifts between sections or pages.
+ */
+export const gutterGrid =
+  'grid grid-cols-[5rem_minmax(0,1fr)] gap-x-4 sm:grid-cols-[7rem_minmax(0,1fr)] sm:gap-x-8';
+
+/**
  * Section wrapper: owns the vertical rhythm (generous 間) so no individual
  * section has to remember it.
  *
@@ -60,7 +69,7 @@ export function Section({
     <section
       id={id}
       className={cn(
-        'mx-auto w-full max-w-3xl scroll-mt-20 px-4 py-6 sm:py-8',
+        'mx-auto w-full max-w-3xl scroll-mt-20 px-4 py-10 sm:py-12',
         className,
       )}
     >

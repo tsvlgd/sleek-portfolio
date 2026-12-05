@@ -25,6 +25,12 @@ export interface Experience {
   github?: string;
   technologies: Technology[];
   isCurrent: boolean;
+  /**
+   * A transparent alpha mask of the company mark, not a picture. It is drawn
+   * with CSS `mask-image` in the current text colour, so all four marks read as
+   * one greyscale set in both themes, whatever background the source logo had.
+   * Generated from the original files in `public/companies/`.
+   */
   logo?: string;
 }
 
@@ -41,7 +47,7 @@ export const experiences: Experience[] = [
       { name: 'React', icon: <ReactIcon /> },
     ],
     isCurrent: true,
-    logo: '/companies/stealth.jpeg',
+    logo: '/companies/mark/stealth.png',
   },
   {
     company: 'FlyRank AI',
@@ -66,7 +72,7 @@ export const experiences: Experience[] = [
       { name: 'Docker', icon: <Docker /> },
     ],
     isCurrent: false,
-    logo: '/companies/flyrank.png',
+    logo: '/companies/mark/flyrank.png',
   },
   {
     company: 'AiGeeks',
@@ -97,7 +103,7 @@ export const experiences: Experience[] = [
       { name: 'Docker', icon: <Docker /> },
     ],
     isCurrent: false,
-    logo: '/companies/aigeeks.png',
+    logo: '/companies/mark/aigeeks.png',
   },
   {
     company: 'KultureHire',
@@ -117,7 +123,7 @@ export const experiences: Experience[] = [
       { name: 'PostgreSQL', icon: <PostgreSQL /> },
     ],
     isCurrent: false,
-    logo: '/companies/kulturehire.png',
+    logo: '/companies/mark/kulturehire.png',
   },
 ];
 

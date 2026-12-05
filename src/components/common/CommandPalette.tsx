@@ -119,7 +119,10 @@ export function CommandPalette({
           placeholder="Jump to a page or link…"
           className="text-foreground placeholder:text-muted-foreground border-border w-full border-b bg-transparent px-4 py-3 text-sm outline-none"
         />
-        <Command.List className="max-h-72 overflow-y-auto p-1.5">
+        <Command.List
+          data-lenis-prevent=""
+          className="max-h-72 overflow-y-auto p-1.5"
+        >
           <Command.Empty className="text-muted-foreground px-3 py-6 text-center text-sm">
             No matches.
           </Command.Empty>
