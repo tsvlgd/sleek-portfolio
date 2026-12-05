@@ -20,7 +20,7 @@ bun run test-telegram       # live check of TELEGRAM_* creds
 
 No test framework. **Never run `bun run build` while `bun run dev` is running** — they share `.next` and the dev server dies with `ENOENT ... app-build-manifest.json`. Stop dev, build, restart.
 
-CI (`.github/workflow/lint.yml` — note singular `workflow`) on PRs to `main`: `bun install` → `lint` → `build` → `bunx prettier --check`.
+CI (`.github/workflows/lint.yml`) on PRs to `main`: `bun install` → `lint` → `build` → `bunx prettier --check`. `.agents/` is in `.prettierignore` because vendored skills are not ours to reformat.
 
 ### Two prettier configs
 

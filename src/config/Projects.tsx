@@ -67,7 +67,6 @@ export const projects: Project[] = [
     highlight: 'Five states per agent, from idle to error',
     status: 'active',
     github: 'https://github.com/tsvlgd/ai-activity-monitor',
-    live: 'https://tsvlgd.github.io/ai-activity-monitor/',
     featured: true,
     category: 'AI Engineering',
     details: false,
