@@ -9,11 +9,13 @@
 
   const nekoEl = document.createElement('div');
 
-  let nekoPosX = 32;
-  let nekoPosY = 32;
+  // Starts centred on the screen and waits there: the target starts at the
+  // same spot, so the cat stays put until the pointer moves.
+  let nekoPosX = Math.round(window.innerWidth / 2);
+  let nekoPosY = Math.round(window.innerHeight / 2);
 
-  let mousePosX = 0;
-  let mousePosY = 0;
+  let mousePosX = nekoPosX;
+  let mousePosY = nekoPosY;
 
   let frameCount = 0;
   let idleTime = 0;

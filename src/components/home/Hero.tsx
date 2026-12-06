@@ -242,7 +242,13 @@ export function Hero() {
   const rule = 'border-border/70 border-b';
 
   return (
-    <section className="mx-auto w-full max-w-3xl px-4 pt-7 pb-10 sm:pt-11 sm:pb-12">
+    <section className="relative mx-auto w-full max-w-3xl px-4 pt-7 pb-10 sm:pt-11 sm:pb-12">
+      {/* The title sits at the top right, just under the header line, in the
+          section's top padding, so it labels the whole hero without adding
+          height or crowding the name. */}
+      <p className="text-muted-foreground absolute top-1.5 right-4 font-mono text-[11px] leading-5 tracking-[0.14em] uppercase sm:top-3">
+        {heroConfig.title}
+      </p>
       {/* Who: the portrait stands large behind the name and line. Both share
           one grid cell, so the row takes its height from the photo and the
           head always meets the top of the row, at any width. On a phone the
@@ -255,11 +261,8 @@ export function Hero() {
           turns instead of being sliced flat. */}
       <div className={cn(rule, 'relative isolate grid')}>
         <Portrait className="col-start-1 row-start-1 aspect-[1167/1190] w-[min(18.5rem,100%)] self-end justify-self-center max-sm:opacity-55 sm:w-[19.5rem] sm:justify-self-end sm:[mask-image:linear-gradient(to_right,transparent,#000_45%)] sm:[mask-clip:no-clip] sm:[mask-repeat:repeat-y] max-sm:dark:opacity-75" />
-        <div className="relative col-start-1 row-start-1 self-end pt-10 pb-9 max-sm:opacity-90 sm:pb-10">
-          <p className="text-muted-foreground font-mono text-[11px] leading-5 tracking-[0.14em] uppercase">
-            {heroConfig.title}
-          </p>
-          <h1 className="text-foreground mt-3 text-[2.25rem] leading-none font-bold tracking-[-0.03em] sm:text-[3.25rem]">
+        <div className="relative col-start-1 row-start-1 self-end pt-10 max-sm:opacity-90">
+          <h1 className="text-foreground text-[2.25rem] leading-none font-bold tracking-[-0.03em] sm:text-[3.25rem]">
             {heroConfig.name}
           </h1>
           <p className="mt-5 text-[17px] leading-relaxed font-medium tracking-tight text-balance sm:max-w-[24rem] sm:text-lg sm:leading-[1.6]">

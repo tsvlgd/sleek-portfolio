@@ -143,12 +143,14 @@ an optional Japanese word in the system stack. Used nowhere else.
 
 The hero is the first entry of the index: three ledger rows on the gutter
 grid, separated by hairlines. The gutter carries mono uppercase labels in the
-same register as the Experience dates (the title, Status, Reach).
+same register as the Experience dates (Status, Reach).
 
-- **Who**: the title label, the name (`h1`, `2.25rem`, `3.25rem` from `sm`,
+- **Who**: the name (`h1`, `2.25rem`, `3.25rem` from `sm`,
   bold, `-0.03em`) and the statement as one sentence (`heroConfig.line`, first
-  clause in ink, rest muted), stacked at the bottom of the row. The name and
-  line are `1.25rem` apart and the line ends `2.25rem` above the hairline. The
+  clause in ink, rest muted), stacked at the bottom of the row, the line sitting directly on the
+  hairline with no gap. The name and line are `1.25rem` apart. The title
+  (`heroConfig.title`) sits at the top right of the hero, just under the header
+  line, in the section's top padding. The
   cutout portrait shares the same grid cell, so the row takes its height from
   the photo and the head always meets the top of the row; the box keeps the
   cutout's aspect ratio (`1167 / 1190`), so there is no empty band above the
