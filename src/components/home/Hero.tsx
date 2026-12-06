@@ -128,6 +128,12 @@ function Portrait() {
           // `.portrait-cutout` in globals.css.
           className="portrait-cutout object-contain object-bottom"
         />
+        {/* Dark mode only: a silver glint that travels along the cutout's
+            outline. The outer span carries the glow, the inner one the mask,
+            because a filter is applied before a mask on the same element. */}
+        <span aria-hidden="true" className="portrait-glint">
+          <span />
+        </span>
       </div>
     </div>
   );
@@ -148,7 +154,7 @@ function CopyEmail() {
           window.location.href = `mailto:${heroConfig.email}`;
         }
       }}
-      className="group/mail text-muted-foreground hover:text-foreground inline-flex items-center gap-1.5 text-sm transition-colors"
+      className="group/mail text-muted-foreground hover:text-foreground inline-flex min-h-11 items-center gap-1.5 text-sm transition-colors sm:min-h-0"
       aria-label={`Copy email address ${heroConfig.email}`}
     >
       <span className="font-mono">{heroConfig.email}</span>
@@ -245,7 +251,12 @@ export function Hero() {
                 href={link.href}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-muted-foreground hover:text-foreground inline-flex min-h-11 items-center gap-1.5 text-sm transition-colors sm:min-h-0 [&>svg]:size-3.5"
+                className={`text-muted-foreground hover:text-foreground inline-flex min-h-11 items-center gap-1.5 text-sm transition-colors sm:min-h-0 [&>svg]:size-3.5 ${
+                  // Icon only, so it needs its own touch width.
+                  link.name === 'Twitter'
+                    ? 'min-w-11 justify-center sm:min-w-0'
+                    : ''
+                }`}
               >
                 {link.icon}
                 {/* The X logo already reads as the name; a visible "X" beside

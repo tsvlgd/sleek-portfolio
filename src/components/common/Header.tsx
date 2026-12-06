@@ -42,7 +42,7 @@ export default function Header() {
             */}
             <HostLink
               href="/"
-              className="text-muted-foreground hover:text-foreground flex shrink-0 items-center gap-1 text-sm font-semibold tracking-tight transition-colors"
+              className="text-muted-foreground hover:text-foreground flex min-h-11 shrink-0 items-center gap-1 text-sm font-semibold tracking-tight transition-colors"
               aria-label="Mehfooj Alam, home"
             >
               <span aria-hidden="true" className="font-normal opacity-60">

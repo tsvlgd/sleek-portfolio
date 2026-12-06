@@ -30,7 +30,9 @@ export default function Footer() {
   return (
     <footer
       data-site-chrome=""
-      className="relative mx-auto w-full max-w-3xl px-4 pt-4 pb-10"
+      // Extra room below the colophon until the column clears the fixed
+      // scroll to top button, which otherwise covers the local time.
+      className="relative mx-auto w-full max-w-3xl px-4 pt-4 pb-24 lg:pb-10"
     >
       <div className="border-border border-t pt-8">
         <div className="flex flex-wrap items-baseline justify-between gap-x-8 gap-y-4 text-sm">
@@ -39,7 +41,7 @@ export default function Footer() {
               <HostLink
                 key={item.href}
                 href={item.href}
-                className="text-muted-foreground hover:text-foreground transition-colors"
+                className="text-muted-foreground hover:text-foreground inline-flex min-h-11 items-center transition-colors sm:min-h-0"
               >
                 {item.label}
               </HostLink>
@@ -52,7 +54,7 @@ export default function Footer() {
                 href={link.href}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-muted-foreground hover:text-foreground inline-flex items-center gap-1 transition-colors"
+                className="text-muted-foreground hover:text-foreground inline-flex min-h-11 items-center gap-1 transition-colors sm:min-h-0"
               >
                 {link.name === 'Twitter' ? 'X' : link.name}
                 {/* An icon, not the ↗ character: iOS and many Android phones

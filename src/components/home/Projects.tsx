@@ -33,7 +33,7 @@ export function Projects() {
         </div>
         <Link
           href="/projects"
-          className="text-muted-foreground hover:text-foreground shrink-0 font-mono text-xs transition-colors"
+          className="text-muted-foreground hover:text-foreground inline-flex min-h-11 shrink-0 items-center font-mono text-xs transition-colors sm:min-h-0"
         >
           all {projects.length} →
         </Link>

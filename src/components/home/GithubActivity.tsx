@@ -117,7 +117,7 @@ export async function GithubActivity() {
           href={`https://github.com/${githubConfig.username}`}
           target="_blank"
           rel="noopener noreferrer"
-          className="text-muted-foreground hover:text-brand font-mono text-xs transition-colors"
+          className="text-muted-foreground hover:text-brand inline-flex min-h-11 items-center font-mono text-xs transition-colors sm:min-h-0"
         >
           @{githubConfig.username}
         </a>
@@ -125,8 +125,10 @@ export async function GithubActivity() {
 
       {/* The grid is 53 columns wide and cannot shrink. Contain the overflow
           HERE rather than letting it widen the page — a stray horizontal
-          scrollbar on the whole document is the classic mobile bug. */}
-      <div className="overflow-x-auto pb-1">
+          scrollbar on the whole document is the classic mobile bug.
+          On phones the box is reversed, so it opens scrolled to its end and
+          shows the most recent months first; swiping goes back in time. */}
+      <div className="overflow-x-auto pb-1 max-sm:flex max-sm:flex-row-reverse">
         <div className="flex gap-2">
           {/* Weekday labels */}
           <div className="text-muted-foreground/60 grid shrink-0 grid-rows-7 font-mono text-[10px] leading-3">
