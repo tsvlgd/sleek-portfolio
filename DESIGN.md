@@ -154,9 +154,11 @@ same register as the Experience dates (Status, Reach).
   the hairline. The name
   and line are `1.25rem` apart. The title (`heroConfig.title`) sits at the top
   right of the hero, just under the header line, in the section's top padding.
-  On a phone the portrait is centred above the words at `min(13rem, 62%)`, the
-  name tucked `1.5rem` into its faded feet so photo and words read as one
-  block, and the name and line are centred. From `sm` the portrait and words
+  On a phone the portrait sits at the left above the words at
+  `min(13rem, 62%)`, the name tucked `1.5rem` into its faded feet so photo and
+  words read as one block, all left aligned. The line is sized to the screen
+  (`clamp(12px, (100vw - 2rem) / 24.6, 15px)`) so it fits in two lines on every
+  phone; change the divisor if the copy changes length. From `sm` the portrait and words
   share one grid cell: the row takes its height from the photo and the head
   meets the top of the row (the box keeps the cutout's `1167 / 1190` aspect
   ratio); the photo stands at the right edge and fades out toward the text (a
@@ -215,6 +217,13 @@ Company logos are **marks, not pictures**: transparent alpha masks in
 `CompanyMark`. All four read as one greyscale set in both themes, whatever
 background the original file had. A new company needs its mask generated from
 the original logo the same way.
+
+On the home page the label and heading stay on the left edge and the timeline
+with its link is centred as one block in the column (`w-fit`, `mx-auto`,
+`max-w-full`), as wide as its longest line, so the roles do not leave the
+right half of the column empty. On phones the home timeline steps down one
+size: company 16px, role 14px, dates and place 11px, mark 24px, 28px between
+roles. The work page keeps its sizes.
 
 ### Rows, not cards
 
