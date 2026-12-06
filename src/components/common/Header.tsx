@@ -1,15 +1,32 @@
 'use client';
 
-import { Menu, Search, X } from 'lucide-react';
+import { navItemsForHost } from '@/config/Navbar';
+import { useResumeHost } from '@/lib/useResumeHost';
+import { ArrowUpRight, Search } from 'lucide-react';
 import { useEffect, useState } from 'react';
 
 import { CommandPalette } from './CommandPalette';
 import { HostLink } from './HostLink';
+import { DesktopDock, PhoneDock } from './NavDock';
 import { ThemeToggleButton } from './ThemeSwitch';
 
 export default function Header() {
-  const [mobileOpen, setMobileOpen] = useState(false);
   const [paletteOpen, setPaletteOpen] = useState(false);
+  const onResumeHost = useResumeHost();
+  const links = navItemsForHost(onResumeHost).filter(
+    (item) => item.href !== '/resume',
+  );
+  const showResume = !onResumeHost;
+
+  // Navigation B: past the top of the page the desktop bar folds away and the
+  // floating dock takes over (NavDock).
+  const [docked, setDocked] = useState(false);
+  useEffect(() => {
+    const read = () => setDocked(window.scrollY > 160);
+    read();
+    window.addEventListener('scroll', read, { passive: true });
+    return () => window.removeEventListener('scroll', read);
+  }, []);
 
   useEffect(() => {
     const handler = (e: KeyboardEvent) => {
@@ -26,7 +43,8 @@ export default function Header() {
     <>
       <header
         data-site-chrome=""
-        className="glass sticky top-0 z-50 w-full rounded-none border-x-0 border-t-0"
+        data-docked={docked ? 'true' : undefined}
+        className="glass sticky top-0 z-50 w-full rounded-none border-x-0 border-t-0 transition-[opacity,transform] duration-300 sm:data-[docked=true]:pointer-events-none sm:data-[docked=true]:-translate-y-full sm:data-[docked=true]:opacity-0"
       >
         <div className="mx-auto flex h-14 max-w-3xl items-center justify-between gap-4 px-4">
           <div className="flex min-w-0 items-center gap-5">
@@ -53,6 +71,32 @@ export default function Header() {
           </div>
 
           <div className="flex shrink-0 items-center gap-1.5">
+            <nav aria-label="Main" className="hidden items-center md:flex">
+              {links.map((item) => (
+                <HostLink
+                  key={item.href}
+                  href={item.href}
+                  className="text-muted-foreground hover:text-foreground rounded-md px-2.5 py-1.5 text-[13px] whitespace-nowrap transition-colors"
+                >
+                  {item.label}
+                </HostLink>
+              ))}
+              {showResume ? (
+                <>
+                  <span
+                    aria-hidden="true"
+                    className="bg-border mx-2 h-4 w-px"
+                  />
+                  <HostLink
+                    href="/resume"
+                    className="text-foreground inline-flex items-center gap-1 rounded-md px-2.5 py-1.5 text-[13px] whitespace-nowrap"
+                  >
+                    Resume
+                    <ArrowUpRight className="size-3.5" aria-hidden="true" />
+                  </HostLink>
+                </>
+              ) : null}
+            </nav>
             {/*
               The shortcut lives in the trigger rather than in a tooltip. It is
               the only affordance telling a keyboard user the palette exists,
@@ -70,36 +114,12 @@ export default function Header() {
               </kbd>
             </button>
             <ThemeToggleButton />
-            <button
-              onClick={() => setMobileOpen((v) => !v)}
-              className="text-muted-foreground hover:text-foreground hover:bg-muted inline-flex size-11 items-center justify-center rounded-full transition-colors sm:hidden"
-              aria-label={mobileOpen ? 'Close menu' : 'Open menu'}
-              aria-expanded={mobileOpen}
-            >
-              {mobileOpen ? (
-                <X className="size-4" />
-              ) : (
-                <Menu className="size-4" />
-              )}
-            </button>
           </div>
         </div>
-
-        {mobileOpen ? (
-          <div className="border-border mx-auto max-w-3xl border-t px-4 pb-3 sm:hidden">
-            <button
-              onClick={() => {
-                setMobileOpen(false);
-                setPaletteOpen(true);
-              }}
-              className="text-muted-foreground hover:bg-muted mt-3 flex min-h-11 w-full items-center gap-2 rounded-full px-4 py-2.5 text-left text-sm transition-colors"
-            >
-              <Search className="size-3.5" />
-              Search
-            </button>
-          </div>
-        ) : null}
       </header>
+
+      <DesktopDock shown={docked} />
+      <PhoneDock />
 
       <CommandPalette open={paletteOpen} onOpenChange={setPaletteOpen} />
     </>

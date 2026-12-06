@@ -160,7 +160,7 @@ function Portrait({ className }: { className?: string }) {
             fill
             priority
             quality={90}
-            sizes="(min-width: 640px) 312px, 296px"
+            sizes="(min-width: 640px) 312px, 208px"
             // Stands on the hairline below it and fades into it: see
             // `.portrait-cutout` in globals.css.
             className="portrait-cutout object-contain object-bottom"
@@ -242,27 +242,33 @@ export function Hero() {
   const rule = 'border-border/70 border-b';
 
   return (
-    <section className="mx-auto w-full max-w-3xl px-4 pt-7 pb-10 sm:pt-11 sm:pb-12">
-      {/* Who: the portrait stands large behind the name and line. Both share
-          one grid cell, so the row takes its height from the photo and the
-          head always meets the top of the row, at any width. On a phone the
-          photo is centred and the words sit over it, softened a little so the
-          face still shows through; from sm it moves to the right edge and
-          fades out toward the text. The box keeps the cutout's own aspect
-          ratio, so the image fills it with no empty band above the head.
-          The left fade is a mask, and a mask clips at the box by default;
-          `no-clip` lets the hair and the shadow lean past the box as the head
-          turns instead of being sliced flat. */}
+    <section className="relative mx-auto w-full max-w-3xl overflow-x-clip px-4 pt-7 pb-4 sm:pt-11 sm:pb-12">
+      {/* overflow-x-clip: the portrait's blurred shadow leans a few pixels
+          past the column, which at widths where the column meets the screen
+          edge widened the page. Clipping only the x axis keeps the vertical
+          lean of the hair. */}
+      {/* The title sits at the top right, just under the header line, in the
+          section's top padding, so it labels the whole hero without adding
+          height or crowding the name. */}
+      <p className="text-muted-foreground absolute top-1.5 right-4 font-mono text-[11px] leading-5 tracking-[0.14em] uppercase sm:top-3">
+        {heroConfig.title}
+      </p>
+      {/* Who. On a phone the photo is centred above the words, smaller, and
+          the name is tucked into its faded feet so photo and words read as
+          one block; the words are centred under it. From sm the two share one
+          grid cell: the row takes its height from the photo, the head meets
+          the top of the row, and the photo stands at the right edge fading
+          toward the text, and the words are centred beside it vertically. The box keeps the cutout's aspect ratio, so there is
+          no empty band above the head. The left fade is a mask, and a mask
+          clips at the box by default; `no-clip` lets the hair and the shadow
+          lean past the box as the head turns instead of being sliced flat. */}
       <div className={cn(rule, 'relative isolate grid')}>
-        <Portrait className="col-start-1 row-start-1 aspect-[1167/1190] w-[min(18.5rem,100%)] self-end justify-self-center max-sm:opacity-55 sm:w-[19.5rem] sm:justify-self-end sm:[mask-image:linear-gradient(to_right,transparent,#000_45%)] sm:[mask-clip:no-clip] sm:[mask-repeat:repeat-y] max-sm:dark:opacity-75" />
-        <div className="relative col-start-1 row-start-1 self-end pt-10 pb-9 max-sm:opacity-90 sm:pb-10">
-          <p className="text-muted-foreground font-mono text-[11px] leading-5 tracking-[0.14em] uppercase">
-            {heroConfig.title}
-          </p>
-          <h1 className="text-foreground mt-3 text-[2.25rem] leading-none font-bold tracking-[-0.03em] sm:text-[3.25rem]">
+        <Portrait className="col-start-1 row-start-1 aspect-[1167/1190] w-[min(13rem,62%)] self-end justify-self-center sm:w-[19.5rem] sm:justify-self-end sm:[mask-image:linear-gradient(to_right,transparent,#000_45%)] sm:[mask-clip:no-clip] sm:[mask-repeat:repeat-y]" />
+        <div className="relative col-start-1 row-start-2 self-end max-sm:-mt-6 max-sm:text-center sm:row-start-1 sm:self-center sm:py-6">
+          <h1 className="text-foreground text-[2.25rem] leading-none font-bold tracking-[-0.03em] sm:text-[3.25rem]">
             {heroConfig.name}
           </h1>
-          <p className="mt-5 text-[17px] leading-relaxed font-medium tracking-tight text-balance sm:max-w-[24rem] sm:text-lg sm:leading-[1.6]">
+          <p className="mt-5 text-[17px] leading-relaxed font-medium tracking-tight text-balance max-sm:mx-auto max-sm:max-w-[22rem] sm:max-w-[24rem] sm:text-lg sm:leading-[1.6]">
             <span className="text-foreground">{heroConfig.line.lead}</span>{' '}
             <span className="text-muted-foreground">
               {heroConfig.line.rest}
@@ -272,7 +278,7 @@ export function Hero() {
       </div>
 
       {/* Status */}
-      <div className={cn(gutterGrid, rule, 'gap-y-1 py-3')}>
+      <div className={cn(gutterGrid, rule, 'gap-y-1 py-3 max-sm:mt-4')}>
         <RowLabel>Status</RowLabel>
         <p className="text-foreground col-span-2 flex items-center gap-2 text-sm leading-5 sm:col-span-1 sm:col-start-2">
           <span
@@ -286,7 +292,7 @@ export function Hero() {
       {/* Reach: the one primary action, then the quiet ways in. */}
       <div className={cn(gutterGrid, 'items-center gap-y-2 pt-4')}>
         <RowLabel>Reach</RowLabel>
-        <div className="col-span-2 flex flex-wrap items-center gap-x-5 gap-y-3 sm:col-span-1 sm:col-start-2">
+        <div className="col-span-2 flex flex-wrap items-center gap-x-5 gap-y-1 max-sm:justify-between sm:col-span-1 sm:col-start-2 sm:gap-y-3">
           <ActionLink
             href="/projects"
             icon={<ArrowUpRight className="size-3.5" aria-hidden="true" />}
@@ -294,7 +300,7 @@ export function Hero() {
             See the work
           </ActionLink>
           <CopyEmail />
-          <span className="flex items-center gap-4">
+          <span className="flex items-center gap-5 max-sm:w-full sm:gap-4">
             {profiles.map((link) => (
               <a
                 key={link.name}
@@ -303,9 +309,7 @@ export function Hero() {
                 rel="noopener noreferrer"
                 className={`text-muted-foreground hover:text-foreground inline-flex min-h-11 items-center gap-1.5 text-sm transition-colors sm:min-h-0 [&>svg]:size-3.5 ${
                   // Icon only, so it needs its own touch width.
-                  link.name === 'Twitter'
-                    ? 'min-w-11 justify-center sm:min-w-0'
-                    : ''
+                  link.name === 'Twitter' ? 'min-w-11 sm:min-w-0' : ''
                 }`}
               >
                 {link.icon}

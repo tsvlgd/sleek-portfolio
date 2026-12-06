@@ -24,7 +24,8 @@ coloured to look busy.
    `SmoothScroll.tsx` only. No framer motion, no other scroll library. GSAP's
    ticker drives `lenis.raf`; never start Lenis without a frame loop (that is
    what once left the page unscrollable).
-2. **One frosted surface: the sticky header.** It is the page background at 72%
+2. **One frosted surface: the navigation.** The sticky header, and the dock
+   that replaces it (see Header). It is the page background at 72%
    with `backdrop-filter: saturate(1.4) blur(14px)`, falling back to a 97% tint
    where the filter is unsupported. The small round buttons may use a light
    blur. Panels, rows and sections are never frosted, and nothing gets a
@@ -143,22 +144,26 @@ an optional Japanese word in the system stack. Used nowhere else.
 
 The hero is the first entry of the index: three ledger rows on the gutter
 grid, separated by hairlines. The gutter carries mono uppercase labels in the
-same register as the Experience dates (the title, Status, Reach).
+same register as the Experience dates (Status, Reach).
 
-- **Who**: the title label, the name (`h1`, `2.25rem`, `3.25rem` from `sm`,
-  bold, `-0.03em`) and the statement as one sentence (`heroConfig.line`, first
-  clause in ink, rest muted), stacked at the bottom of the row. The name and
-  line are `1.25rem` apart and the line ends `2.25rem` above the hairline. The
-  cutout portrait shares the same grid cell, so the row takes its height from
-  the photo and the head always meets the top of the row; the box keeps the
-  cutout's aspect ratio (`1167 / 1190`), so there is no empty band above the
-  head. It fades into the hairline at the feet (`.portrait-cutout`). On a phone
-  it is centred behind the words; the photo sits at 55% opacity (75% in dark
-  mode) and the words at 90%, so the face shows through without the text
-  losing contrast. From `sm` it stands at the right edge, full opacity, and
-  fades out toward the text from the left (a mask with `no-clip`, so the hair
-  and shadow can lean past the box as the head turns). In dark mode a faint
-  ink rim and the glint follow the cutout's edge. No ring, no frame.
+- **Who**: the name (`h1`, `2.25rem`, `3.25rem` from `sm`, bold, `-0.03em`)
+  and the statement as one sentence (`heroConfig.line`, first clause in ink,
+  rest muted). On a phone the line sits directly on the hairline; from `sm`
+  the name and line are centred vertically beside the photo with at least
+  `1.5rem` above and below, so they neither float far down the row nor touch
+  the hairline. The name
+  and line are `1.25rem` apart. The title (`heroConfig.title`) sits at the top
+  right of the hero, just under the header line, in the section's top padding.
+  On a phone the portrait is centred above the words at `min(13rem, 62%)`, the
+  name tucked `1.5rem` into its faded feet so photo and words read as one
+  block, and the name and line are centred. From `sm` the portrait and words
+  share one grid cell: the row takes its height from the photo and the head
+  meets the top of the row (the box keeps the cutout's `1167 / 1190` aspect
+  ratio); the photo stands at the right edge and fades out toward the text (a
+  mask with `no-clip`, so the hair and shadow can lean past the box as the head
+  turns). It fades into the hairline at the feet (`.portrait-cutout`). In dark
+  mode a faint ink rim and the glint follow the cutout's edge. No ring, no
+  frame.
 - **Portrait depth**: three layers in real 3D space (`preserve-3d` on
   `.portrait-inner`). A soft copy of the silhouette is set back behind the
   photo (`.portrait-shadow`: a shadow on paper, a faint backlight in dark
@@ -177,7 +182,10 @@ same register as the Experience dates (the title, Status, Reach).
   glint ring (`me2-cutout-edge.png`) from its alpha whenever it changes.
 - **Status**: the green dot and `heroConfig.availability`. Must stay true.
 - **Reach**: the one primary action, the email with its copy control, and the
-  profiles as quiet text links.
+  profiles as quiet text links. On a phone: the action and the email on one
+  row, spread to both edges, the profiles on the next row with even gaps (the
+  icon only X keeps a 44px touch width but its icon sits at the left, so the
+  gap reads the same). Status is `1rem` below the hero's hairline on phones.
 
 `heroConfig.statement` keeps the LinkedIn wording because llms.txt quotes it;
 the hero reads `heroConfig.line`, which uses the same words.
@@ -225,9 +233,23 @@ The work page's tool icons use the same `.stack-icon` rule.
 
 ### Header
 
-`sticky top-0`, `h-14`, frosted (see non negotiable 2), no scroll listener. The
-active route gets `text-foreground` and a 1px brand underline. Search, theme and
-menu controls are circular and at least 40px, 44px on touch.
+Navigation B, the dock. At the top of the page the sticky header (`h-14`,
+frosted) carries the mark, the page links from `md` (`navItemsForHost`, Resume
+set apart after a hairline with an arrow icon), search and theme.
+
+- **Desktop, scrolled past 160px**: the header folds away (transform and
+  opacity) and a floating dock (`NavDock.tsx`, `DesktopDock`) takes the top
+  centre: Home, Experience, Projects, Stack, GitHub, Contact, then Resume and
+  theme. Icons grow under the cursor (up to 1.3, off under reduced motion) and
+  the hovered one shows its label below.
+- **Phones**: the header keeps the mark and theme; a dock (`PhoneDock`) is
+  pinned to the bottom within thumb reach: Home, Experience, Projects, GitHub,
+  Contact. The scroll to top button sits above it, and the footer's bottom
+  padding clears it.
+- The section in view is lit with a brand dot (`aria-current`), read from the
+  home page sections; elsewhere Home is lit.
+- Docks are the only rounded `2xl` surface, frosted like the header, with one
+  soft shadow. Touch targets are at least 40px, 44px on phones.
 
 ### Footer
 
