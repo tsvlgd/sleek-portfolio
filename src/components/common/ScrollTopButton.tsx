@@ -26,7 +26,7 @@ export function ScrollTopButton() {
       onClick={scrollToTop}
       aria-label="Back to top"
       title="Back to top"
-      className="glass-button group text-foreground fixed right-5 bottom-5 z-40 flex size-11 items-center justify-center rounded-full transition-all duration-300 hover:-translate-y-0.5 sm:right-8 sm:bottom-8"
+      className="glass-button group text-foreground fixed right-5 bottom-[5.25rem] z-40 flex size-11 items-center justify-center rounded-full transition-all duration-300 hover:-translate-y-0.5 sm:right-8 sm:bottom-8"
       style={{
         opacity: visible ? 1 : 0,
         transform: visible
