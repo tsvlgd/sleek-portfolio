@@ -23,6 +23,9 @@ import { gutterGrid } from '../common/Section';
  *    illusion, since a pure rotation reads as a tilt of a flat object
  *  - the magnitude eases off with distance, so a cursor at the far edge of a
  *    wide screen does not slam it into an extreme angle
+ *  - it is built in layers in real 3D space: a soft shadow of the silhouette
+ *    set back behind it, and a light that follows the pointer across the face,
+ *    so the depth and the shading both move with the turn
  *
  * On touch screens there is no hover, so the face follows the finger while it
  * is on the screen (including while scrolling) and settles back on release.
@@ -72,6 +75,10 @@ function Portrait({ className }: { className?: string }) {
       // The lean. Rotation alone reads as tipping a flat photograph.
       node.style.setProperty('--lx', `${ex * 12}px`);
       node.style.setProperty('--ly', `${ey * 6}px`);
+      // Where the light falls on the face: it comes from the pointer, so the
+      // lit side and the shadow side swap as the head turns.
+      node.style.setProperty('--sx', `${50 + ex * 38}%`);
+      node.style.setProperty('--sy', `${26 + ey * 26}%`);
     };
 
     const reset = () => {
@@ -80,6 +87,8 @@ function Portrait({ className }: { className?: string }) {
       node.style.setProperty('--ry', '0deg');
       node.style.setProperty('--lx', '0px');
       node.style.setProperty('--ly', '0px');
+      node.style.setProperty('--sx', '42%');
+      node.style.setProperty('--sy', '22%');
     };
 
     const onMove = (event: PointerEvent) => {
@@ -132,26 +141,40 @@ function Portrait({ className }: { className?: string }) {
           '--ry': '0deg',
           '--lx': '0px',
           '--ly': '0px',
+          '--sx': '42%',
+          '--sy': '22%',
         } as React.CSSProperties
       }
     >
       <div className="portrait-inner relative size-full">
-        <Image
-          src={heroConfig.avatar}
-          alt={heroConfig.name}
-          fill
-          priority
-          sizes="(min-width: 640px) 304px, 264px"
-          // Stands on the hairline below it and fades into it: see
-          // `.portrait-cutout` in globals.css.
-          className="portrait-cutout object-contain object-bottom"
-        />
-        {/* Dark mode only: a silver glint that travels along the cutout's
-            outline. The outer span carries the glow, the inner one the mask,
-            because a filter is applied before a mask on the same element. */}
-        <span aria-hidden="true" className="portrait-glint">
+        {/* Depth: a soft copy of the silhouette set back in 3D space. When the
+            head turns it slides the other way, so the figure reads as lifted
+            off the page rather than printed on it. */}
+        <span aria-hidden="true" className="portrait-shadow">
           <span />
         </span>
+        <div className="portrait-face absolute inset-0">
+          <Image
+            src={heroConfig.avatar}
+            alt={heroConfig.name}
+            fill
+            priority
+            quality={90}
+            sizes="(min-width: 640px) 312px, 296px"
+            // Stands on the hairline below it and fades into it: see
+            // `.portrait-cutout` in globals.css.
+            className="portrait-cutout object-contain object-bottom"
+          />
+          {/* Light that follows the pointer across the face, so the shading
+              moves with the turn. Clipped to the silhouette. */}
+          <span aria-hidden="true" className="portrait-sheen" />
+          {/* Dark mode only: a silver glint that travels along the cutout's
+              outline. The outer span carries the glow, the inner one the mask,
+              because a filter is applied before a mask on the same element. */}
+          <span aria-hidden="true" className="portrait-glint">
+            <span />
+          </span>
+        </div>
       </div>
     </div>
   );
@@ -220,25 +243,26 @@ export function Hero() {
 
   return (
     <section className="mx-auto w-full max-w-3xl px-4 pt-7 pb-10 sm:pt-11 sm:pb-12">
-      {/* Who: the portrait stands large behind the name and line. On a phone
-          it is centred and the words sit over it, softened a little so the
+      {/* Who: the portrait stands large behind the name and line. Both share
+          one grid cell, so the row takes its height from the photo and the
+          head always meets the top of the row, at any width. On a phone the
+          photo is centred and the words sit over it, softened a little so the
           face still shows through; from sm it moves to the right edge and
-          fades out toward the text. */}
-      <div
-        className={cn(
-          rule,
-          'relative isolate min-h-[18.5rem] sm:min-h-[20rem]',
-        )}
-      >
-        <Portrait className="absolute bottom-0 left-1/2 h-[17rem] w-[16.5rem] -translate-x-1/2 max-sm:opacity-55 sm:right-0 sm:left-auto sm:h-[20rem] sm:w-[19rem] sm:translate-x-0 sm:[mask-image:linear-gradient(to_right,transparent,#000_45%)] max-sm:dark:opacity-75" />
-        <div className="relative flex min-h-[18.5rem] flex-col justify-end pb-6 max-sm:opacity-90 sm:min-h-[20rem] sm:pb-10">
+          fades out toward the text. The box keeps the cutout's own aspect
+          ratio, so the image fills it with no empty band above the head.
+          The left fade is a mask, and a mask clips at the box by default;
+          `no-clip` lets the hair and the shadow lean past the box as the head
+          turns instead of being sliced flat. */}
+      <div className={cn(rule, 'relative isolate grid')}>
+        <Portrait className="col-start-1 row-start-1 aspect-[1167/1190] w-[min(18.5rem,100%)] self-end justify-self-center max-sm:opacity-55 sm:w-[19.5rem] sm:justify-self-end sm:[mask-image:linear-gradient(to_right,transparent,#000_45%)] sm:[mask-clip:no-clip] sm:[mask-repeat:repeat-y] max-sm:dark:opacity-75" />
+        <div className="relative col-start-1 row-start-1 self-end pt-10 pb-9 max-sm:opacity-90 sm:pb-10">
           <p className="text-muted-foreground font-mono text-[11px] leading-5 tracking-[0.14em] uppercase">
             {heroConfig.title}
           </p>
           <h1 className="text-foreground mt-3 text-[2.25rem] leading-none font-bold tracking-[-0.03em] sm:text-[3.25rem]">
             {heroConfig.name}
           </h1>
-          <p className="mt-4 text-[17px] leading-relaxed font-medium tracking-tight text-balance sm:max-w-[24rem] sm:text-lg sm:leading-[1.6]">
+          <p className="mt-5 text-[17px] leading-relaxed font-medium tracking-tight text-balance sm:max-w-[24rem] sm:text-lg sm:leading-[1.6]">
             <span className="text-foreground">{heroConfig.line.lead}</span>{' '}
             <span className="text-muted-foreground">
               {heroConfig.line.rest}

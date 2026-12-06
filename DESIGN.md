@@ -147,18 +147,34 @@ same register as the Experience dates (the title, Status, Reach).
 
 - **Who**: the title label, the name (`h1`, `2.25rem`, `3.25rem` from `sm`,
   bold, `-0.03em`) and the statement as one sentence (`heroConfig.line`, first
-  clause in ink, rest muted), stacked at the bottom of a tall row. The cutout
-  portrait stands large behind them on the row's hairline and fades into it at
-  the feet (`.portrait-cutout`). On a phone it is centred behind the words; the
-  photo sits at 55% opacity (75% in dark mode) and the words at 90%, so the
-  face shows through without the text losing contrast. From `sm` it stands at
-  the right edge, full opacity, and fades out toward the text from the left.
-  In dark mode a faint ink rim and the glint follow the cutout's edge. No ring,
-  no frame.
+  clause in ink, rest muted), stacked at the bottom of the row. The name and
+  line are `1.25rem` apart and the line ends `2.25rem` above the hairline. The
+  cutout portrait shares the same grid cell, so the row takes its height from
+  the photo and the head always meets the top of the row; the box keeps the
+  cutout's aspect ratio (`1167 / 1190`), so there is no empty band above the
+  head. It fades into the hairline at the feet (`.portrait-cutout`). On a phone
+  it is centred behind the words; the photo sits at 55% opacity (75% in dark
+  mode) and the words at 90%, so the face shows through without the text
+  losing contrast. From `sm` it stands at the right edge, full opacity, and
+  fades out toward the text from the left (a mask with `no-clip`, so the hair
+  and shadow can lean past the box as the head turns). In dark mode a faint
+  ink rim and the glint follow the cutout's edge. No ring, no frame.
+- **Portrait depth**: three layers in real 3D space (`preserve-3d` on
+  `.portrait-inner`). A soft copy of the silhouette is set back behind the
+  photo (`.portrait-shadow`: a shadow on paper, a faint backlight in dark
+  mode), and a light follows the pointer across the face (`.portrait-sheen`,
+  soft light blend, lit near the pointer and shaded on the far side). Both are
+  clipped by `me2-cutout-mask.png`, a 15 KB alpha mask; never use the photo
+  itself as a CSS mask, because CSS images skip the image optimiser.
 - **Portrait motion**: the portrait turns toward the pointer anywhere on the
   page, and toward a finger on touch screens (`--rx`, `--ry`, `--lx`, `--ly`,
-  pivoted near the head so it reads as a neck turning). It settles back when
-  the pointer leaves or the touch ends. Off under reduced motion.
+  pivoted near the head so it reads as a neck turning; `--sx`, `--sy` move the
+  light). It settles back when the pointer leaves or the touch ends. Off under
+  reduced motion.
+- **Portrait source**: `me2-cutout.png` is cut from `me2.png` at full
+  resolution (1167 by 1190), served through `next/image` at quality 90, so it
+  stays sharp on 3x screens and under browser zoom. Regenerate the mask and the
+  glint ring (`me2-cutout-edge.png`) from its alpha whenever it changes.
 - **Status**: the green dot and `heroConfig.availability`. Must stay true.
 - **Reach**: the one primary action, the email with its copy control, and the
   profiles as quiet text links.

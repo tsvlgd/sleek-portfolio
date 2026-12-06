@@ -275,8 +275,25 @@
  * The inner element carries the transform and the outer one the perspective,
  * because a child cannot rotate its own container out of perspective.
  */
+@property --sx {
+  syntax: '<percentage>';
+  inherits: true;
+  initial-value: 42%;
+}
+
+@property --sy {
+  syntax: '<percentage>';
+  inherits: true;
+  initial-value: 22%;
+}
+
 .portrait {
   perspective: 900px;
+  /* The light position is registered, so it eases with the same curve as the
+     turn instead of jumping. */
+  transition:
+    --sx 0.5s cubic-bezier(0.22, 1, 0.36, 1),
+    --sy 0.5s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .portrait-inner {
@@ -288,6 +305,91 @@
     rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) scale(1.04);
   transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
   will-change: transform;
+  /* The layers below sit at different depths, so the turn moves them against
+     each other. Nothing on this element may flatten it: no filter, mask,
+     opacity or overflow here. */
+  transform-style: preserve-3d;
+}
+
+/*
+ * The 3D layers share one silhouette, `me2-cutout-mask.png`, a small alpha
+ * mask made from the cutout. Masks are fetched as CSS images, outside the
+ * image optimiser, so they must stay small; the photo itself is never used as
+ * a mask. Each layer fades at the feet with the photo.
+ */
+.portrait-shadow,
+.portrait-sheen {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.portrait-shadow > span,
+.portrait-sheen {
+  -webkit-mask-image:
+    url('/assets/me2-cutout-mask.png'),
+    linear-gradient(to bottom, #000 60%, transparent 100%);
+  mask-image:
+    url('/assets/me2-cutout-mask.png'),
+    linear-gradient(to bottom, #000 60%, transparent 100%);
+  -webkit-mask-size: contain, 100% 100%;
+  mask-size: contain, 100% 100%;
+  -webkit-mask-position: center bottom, center;
+  mask-position: center bottom, center;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-composite: source-in;
+  mask-composite: intersect;
+}
+
+/* Set back behind the photo and offset away from the light. The blur is on
+   the outer span because a filter runs before a mask on the same element. */
+.portrait-shadow {
+  transform: translate3d(
+      calc(var(--lx, 0px) * -1.4 + 10px),
+      calc(var(--ly, 0px) * -1.4 + 12px),
+      -60px
+    )
+    scale(1.02);
+  filter: blur(14px);
+  opacity: 0.32;
+}
+
+.portrait-shadow > span {
+  position: absolute;
+  inset: 0;
+  background: #000;
+}
+
+/* On the near black page a dark shadow disappears, so the set back copy
+   becomes a faint backlight instead. */
+:where(.dark) .portrait-shadow {
+  opacity: 0.1;
+}
+
+:where(.dark) .portrait-shadow > span {
+  background: #fff;
+}
+
+.portrait-face {
+  isolation: isolate;
+}
+
+/* Lit where the pointer is, shaded on the far side, blended into the photo so
+   it shapes the face instead of washing it. */
+.portrait-sheen {
+  background: radial-gradient(
+    circle at var(--sx) var(--sy),
+    rgb(255 255 255 / 0.55) 0%,
+    rgb(255 255 255 / 0.12) 28%,
+    transparent 48%,
+    rgb(0 0 0 / 0.38) 100%
+  );
+  mix-blend-mode: soft-light;
+}
+
+:where(.dark) .portrait-sheen {
+  opacity: 0.8;
 }
 
 /*
