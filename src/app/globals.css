@@ -312,6 +312,82 @@
     drop-shadow(0 0 10px color-mix(in oklab, var(--foreground) 8%, transparent));
 }
 
+/*
+ * Portrait glint, dark mode only. A faint silver outline sits on the cutout's
+ * edge, and a brighter glint travels along it from the left shoulder, over the
+ * head, to the right shoulder, then rests and repeats.
+ *
+ * The outline is `me2-cutout-edge.png`, a thin ring generated from the
+ * cutout's own alpha. The glint is a conic gradient centred just below the
+ * shoulders: as its angle turns from left to right, the bright wedge crosses
+ * the ring in path order, so it reads as light running along the edge. Only
+ * `--glint` animates; it is registered so the angle interpolates.
+ *
+ * Reduced motion keeps the faint outline and parks the glint off the path.
+ */
+@property --glint {
+  syntax: '<angle>';
+  inherits: false;
+  initial-value: -120deg;
+}
+
+.portrait-glint {
+  display: none;
+}
+
+:where(.dark) .portrait-glint {
+  display: block;
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  filter: drop-shadow(0 0 2px rgb(255 255 255 / 0.5));
+}
+
+.portrait-glint > span {
+  position: absolute;
+  inset: 0;
+  background:
+    conic-gradient(
+      from calc(var(--glint) - 14deg) at 50% 102%,
+      transparent 0deg,
+      rgb(240 241 244) 14deg,
+      transparent 28deg,
+      transparent 360deg
+    ),
+    linear-gradient(rgb(220 222 226 / 0.16), rgb(220 222 226 / 0.16));
+  -webkit-mask-image:
+    url('/assets/me2-cutout-edge.png'),
+    linear-gradient(to bottom, #000 72%, transparent 100%);
+  mask-image:
+    url('/assets/me2-cutout-edge.png'),
+    linear-gradient(to bottom, #000 72%, transparent 100%);
+  -webkit-mask-size: contain, 100% 100%;
+  mask-size: contain, 100% 100%;
+  -webkit-mask-position: center bottom, center;
+  mask-position: center bottom, center;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-composite: source-in;
+  mask-composite: intersect;
+  animation: portrait-glint 2.2s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+}
+
+@keyframes portrait-glint {
+  0% {
+    --glint: -120deg;
+  }
+  75%,
+  100% {
+    --glint: 120deg;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .portrait-glint > span {
+    animation: none;
+  }
+}
+
 @keyframes breathe {
   0%,
   100% {
