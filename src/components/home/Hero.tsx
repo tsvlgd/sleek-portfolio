@@ -10,7 +10,7 @@ import { ActionLink } from '../common/ActionLink';
 import { gutterGrid } from '../common/Section';
 
 /**
- * The portrait turns toward the cursor.
+ * The portrait turns toward the cursor, or toward the finger on a phone.
  *
  * ramx.in solves this with a 3x3 sprite sheet and swaps `background-position`
  * so the character's head genuinely faces the pointer. A photograph has no such
@@ -24,20 +24,19 @@ import { gutterGrid } from '../common/Section';
  *  - the magnitude eases off with distance, so a cursor at the far edge of a
  *    wide screen does not slam it into an extreme angle
  *
+ * On touch screens there is no hover, so the face follows the finger while it
+ * is on the screen (including while scrolling) and settles back on release.
+ *
  * Driven from ONE rAF. Writing a style per pointermove event would schedule work
  * faster than the display can paint.
  */
-function Portrait() {
+function Portrait({ className }: { className?: string }) {
   const ref = useRef<HTMLDivElement>(null);
   const frame = useRef(0);
 
   useEffect(() => {
     const node = ref.current;
     if (!node) return;
-
-    // No hover on touch, so there is nothing to track.
-    const fine = window.matchMedia('(hover: hover) and (pointer: fine)');
-    if (!fine.matches) return;
 
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
     if (reduced.matches) return;
@@ -48,7 +47,6 @@ function Portrait() {
       const cx = rect.left + rect.width / 2;
       const cy = rect.top + rect.height / 2;
 
-      // Direction, saturating about two and a half portrait widths out.
       const clamp = (n: number) => Math.max(-1, Math.min(1, n));
       // Saturates one portrait width out, so a cursor anywhere near the face
       // reaches full deflection and the turn is actually visible. Past that the
@@ -67,11 +65,13 @@ function Portrait() {
       const ex = dx * weight;
       const ey = dy * weight;
 
-      node.style.setProperty('--rx', `${-ey * 9}deg`);
-      node.style.setProperty('--ry', `${ex * 13}deg`);
+      // Strong enough to read as the head turning at the portrait's new size;
+      // the earlier 13 degrees and 5px went unnoticed.
+      node.style.setProperty('--rx', `${-ey * 12}deg`);
+      node.style.setProperty('--ry', `${ex * 22}deg`);
       // The lean. Rotation alone reads as tipping a flat photograph.
-      node.style.setProperty('--lx', `${ex * 5}px`);
-      node.style.setProperty('--ly', `${ey * 3}px`);
+      node.style.setProperty('--lx', `${ex * 12}px`);
+      node.style.setProperty('--ly', `${ey * 6}px`);
     };
 
     const reset = () => {
@@ -94,20 +94,38 @@ function Portrait() {
       reset();
     };
 
+    // Touch: follow the finger. Touch events keep firing while the page
+    // scrolls, where pointer events are cancelled as soon as a scroll starts.
+    const onTouch = (event: TouchEvent) => {
+      const touch = event.touches[0];
+      if (!touch || frame.current) return;
+      frame.current = requestAnimationFrame(() =>
+        apply(touch.clientX, touch.clientY),
+      );
+    };
+
     window.addEventListener('pointermove', onMove, { passive: true });
     window.addEventListener('pointerleave', onLeave);
+    window.addEventListener('touchstart', onTouch, { passive: true });
+    window.addEventListener('touchmove', onTouch, { passive: true });
+    window.addEventListener('touchend', onLeave);
+    window.addEventListener('touchcancel', onLeave);
 
     return () => {
       if (frame.current) cancelAnimationFrame(frame.current);
       window.removeEventListener('pointermove', onMove);
       window.removeEventListener('pointerleave', onLeave);
+      window.removeEventListener('touchstart', onTouch);
+      window.removeEventListener('touchmove', onTouch);
+      window.removeEventListener('touchend', onLeave);
+      window.removeEventListener('touchcancel', onLeave);
     };
   }, []);
 
   return (
     <div
       ref={ref}
-      className="portrait group/avatar relative size-20 shrink-0 select-none sm:size-36"
+      className={cn('portrait group/avatar shrink-0 select-none', className)}
       style={
         {
           '--rx': '0deg',
@@ -123,7 +141,7 @@ function Portrait() {
           alt={heroConfig.name}
           fill
           priority
-          sizes="144px"
+          sizes="(min-width: 640px) 304px, 264px"
           // Stands on the hairline below it and fades into it: see
           // `.portrait-cutout` in globals.css.
           className="portrait-cutout object-contain object-bottom"
@@ -190,9 +208,10 @@ const profiles = socialLinks.filter((link) => link.href.startsWith('http'));
  * the Experience dates below, so hero, About and Experience are one system
  * rather than three blocks.
  *
- * The one bold move is the portrait: a cutout standing on the first hairline at
- * the right edge of the column, fading into it at the feet. That fade is the
- * page's transparency, done with the paper itself rather than a tint.
+ * The one bold move is the portrait: a large cutout standing behind the name on
+ * the first hairline, fading into it at the feet. On a phone it is centred
+ * behind the words; from sm it stands at the right edge and fades toward the
+ * text. That fade is the page's transparency, done with the paper itself.
  *
  * Nothing here waits on a reveal; the name and the line paint at once.
  */
@@ -201,23 +220,30 @@ export function Hero() {
 
   return (
     <section className="mx-auto w-full max-w-3xl px-4 pt-7 pb-10 sm:pt-11 sm:pb-12">
-      {/* Who: label in the gutter, name and line in the column, portrait
-          standing on this row's rule. */}
-      <div className={cn(gutterGrid, rule, 'gap-y-3')}>
-        <RowLabel>{heroConfig.title}</RowLabel>
-        <div className="col-span-2 grid grid-cols-[minmax(0,1fr)_auto] items-end gap-x-4 sm:col-span-1 sm:col-start-2 sm:gap-x-6">
-          <div className="min-w-0 pb-6 sm:pb-8">
-            <h1 className="text-foreground text-[1.75rem] leading-none font-bold tracking-[-0.03em] sm:text-[2.5rem]">
-              {heroConfig.name}
-            </h1>
-            <p className="mt-4 max-w-[30rem] text-[17px] leading-relaxed font-medium tracking-tight text-balance sm:mt-5 sm:text-lg sm:leading-[1.6]">
-              <span className="text-foreground">{heroConfig.line.lead}</span>{' '}
-              <span className="text-muted-foreground">
-                {heroConfig.line.rest}
-              </span>
-            </p>
-          </div>
-          <Portrait />
+      {/* Who: the portrait stands large behind the name and line. On a phone
+          it is centred and the words sit over it, softened a little so the
+          face still shows through; from sm it moves to the right edge and
+          fades out toward the text. */}
+      <div
+        className={cn(
+          rule,
+          'relative isolate min-h-[18.5rem] sm:min-h-[20rem]',
+        )}
+      >
+        <Portrait className="absolute bottom-0 left-1/2 h-[17rem] w-[16.5rem] -translate-x-1/2 max-sm:opacity-55 sm:right-0 sm:left-auto sm:h-[20rem] sm:w-[19rem] sm:translate-x-0 sm:[mask-image:linear-gradient(to_right,transparent,#000_45%)] max-sm:dark:opacity-75" />
+        <div className="relative flex min-h-[18.5rem] flex-col justify-end pb-6 max-sm:opacity-90 sm:min-h-[20rem] sm:pb-10">
+          <p className="text-muted-foreground font-mono text-[11px] leading-5 tracking-[0.14em] uppercase">
+            {heroConfig.title}
+          </p>
+          <h1 className="text-foreground mt-3 text-[2.25rem] leading-none font-bold tracking-[-0.03em] sm:text-[3.25rem]">
+            {heroConfig.name}
+          </h1>
+          <p className="mt-4 text-[17px] leading-relaxed font-medium tracking-tight text-balance sm:max-w-[24rem] sm:text-lg sm:leading-[1.6]">
+            <span className="text-foreground">{heroConfig.line.lead}</span>{' '}
+            <span className="text-muted-foreground">
+              {heroConfig.line.rest}
+            </span>
+          </p>
         </div>
       </div>
 

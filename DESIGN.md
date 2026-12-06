@@ -145,11 +145,20 @@ The hero is the first entry of the index: three ledger rows on the gutter
 grid, separated by hairlines. The gutter carries mono uppercase labels in the
 same register as the Experience dates (the title, Status, Reach).
 
-- **Who**: the name (`h1`, `1.75rem`, `2.5rem` from `sm`, bold, `-0.03em`) and
-  the statement as one sentence (`heroConfig.line`, first clause in ink, rest
-  muted). The cutout portrait stands on this row's hairline at the right edge
-  and fades into it (`.portrait-cutout`); in dark mode a faint ink rim follows
-  the cutout's edge. No ring, no frame.
+- **Who**: the title label, the name (`h1`, `2.25rem`, `3.25rem` from `sm`,
+  bold, `-0.03em`) and the statement as one sentence (`heroConfig.line`, first
+  clause in ink, rest muted), stacked at the bottom of a tall row. The cutout
+  portrait stands large behind them on the row's hairline and fades into it at
+  the feet (`.portrait-cutout`). On a phone it is centred behind the words; the
+  photo sits at 55% opacity (75% in dark mode) and the words at 90%, so the
+  face shows through without the text losing contrast. From `sm` it stands at
+  the right edge, full opacity, and fades out toward the text from the left.
+  In dark mode a faint ink rim and the glint follow the cutout's edge. No ring,
+  no frame.
+- **Portrait motion**: the portrait turns toward the pointer anywhere on the
+  page, and toward a finger on touch screens (`--rx`, `--ry`, `--lx`, `--ly`,
+  pivoted near the head so it reads as a neck turning). It settles back when
+  the pointer leaves or the touch ends. Off under reduced motion.
 - **Status**: the green dot and `heroConfig.availability`. Must stay true.
 - **Reach**: the one primary action, the email with its copy control, and the
   profiles as quiet text links.

@@ -276,7 +276,7 @@
  * because a child cannot rotate its own container out of perspective.
  */
 .portrait {
-  perspective: 600px;
+  perspective: 900px;
 }
 
 .portrait-inner {
