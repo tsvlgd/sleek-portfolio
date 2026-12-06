@@ -163,7 +163,7 @@ export async function GithubActivity() {
                     <span
                       key={dayIndex}
                       title={day ? `${day.count} on ${day.date}` : undefined}
-                      className="data-[level='0']:bg-border/70 data-[level='1']:bg-accent/25 data-[level='2']:bg-accent/45 data-[level='3']:bg-accent/70 data-[level='4']:bg-accent rounded-[2px]"
+                      className="data-[level='0']:bg-border/70 rounded-[2px] data-[level='1']:bg-[var(--contrib-1)] data-[level='2']:bg-[var(--contrib-2)] data-[level='3']:bg-[var(--contrib-3)] data-[level='4']:bg-[var(--contrib-4)]"
                       style={{ width: CELL, height: CELL }}
                       data-level={day?.level ?? 0}
                     />

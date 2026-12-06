@@ -4,6 +4,7 @@ import { footerConfig } from '@/config/Footer';
 import { socialLinks } from '@/config/Hero';
 import { navItemsForHost } from '@/config/Navbar';
 import { useResumeHost } from '@/lib/useResumeHost';
+import { ArrowUpRight } from 'lucide-react';
 
 import { DelhiClock } from './DelhiClock';
 import { HostLink } from './HostLink';
@@ -51,9 +52,12 @@ export default function Footer() {
                 href={link.href}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-muted-foreground hover:text-foreground transition-colors"
+                className="text-muted-foreground hover:text-foreground inline-flex items-center gap-1 transition-colors"
               >
-                {link.name} ↗
+                {link.name === 'Twitter' ? 'X' : link.name}
+                {/* An icon, not the ↗ character: iOS and many Android phones
+                    draw that character as an emoji. */}
+                <ArrowUpRight className="size-3.5" aria-hidden="true" />
               </a>
             ))}
           </div>

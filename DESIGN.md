@@ -207,7 +207,7 @@ menu controls are circular and at least 40px, 44px on touch.
 ### Footer
 
 A sign off: one row of page links (through `HostLink`) and text social links
-with ↗, then the name set large at 7% ink as the last thing on the page, then
+with an arrow icon (never the ↗ character, which phones draw as an emoji), then the name set large at 7% ink as the last thing on the page, then
 the year and the live New Delhi time in mono. Opened by one hairline. Not a
 floating card, and no round icon buttons.
 

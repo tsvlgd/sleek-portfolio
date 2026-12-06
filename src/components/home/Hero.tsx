@@ -248,7 +248,13 @@ export function Hero() {
                 className="text-muted-foreground hover:text-foreground inline-flex min-h-11 items-center gap-1.5 text-sm transition-colors sm:min-h-0 [&>svg]:size-3.5"
               >
                 {link.icon}
-                {link.name === 'Twitter' ? 'X' : link.name}
+                {/* The X logo already reads as the name; a visible "X" beside
+                    it read as the link twice. */}
+                {link.name === 'Twitter' ? (
+                  <span className="sr-only">X</span>
+                ) : (
+                  link.name
+                )}
               </a>
             ))}
           </span>

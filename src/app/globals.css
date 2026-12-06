@@ -367,6 +367,23 @@
   border-radius: 4px;
 }
 
+/* ── Contribution graph ──────────────────────────────────────────────── */
+
+/* Four activity levels. Blue in light mode, where a grey ramp on white read as
+   disabled; the same quiet greys as before in dark mode. */
+:root {
+  --contrib-1: oklch(0.88 0.06 252);
+  --contrib-2: oklch(0.76 0.12 254);
+  --contrib-3: oklch(0.62 0.17 257);
+  --contrib-4: oklch(0.5 0.2 260);
+}
+.dark {
+  --contrib-1: color-mix(in oklab, var(--accent) 25%, transparent);
+  --contrib-2: color-mix(in oklab, var(--accent) 45%, transparent);
+  --contrib-3: color-mix(in oklab, var(--accent) 70%, transparent);
+  --contrib-4: var(--accent);
+}
+
 /* ── Background field ────────────────────────────────────────────────── */
 
 /* The grid line strength per theme. Ink on white reads lighter than ink on
