@@ -34,13 +34,20 @@ export function ExperienceTimeline({
             <div
               className={cn(
                 gutterGrid,
+                // A little wider on phones so "to Oct 2026" stays on one line.
+                'max-sm:grid-cols-[5.5rem_minmax(0,1fr)]',
                 'transition-opacity duration-300 group-hover/list:opacity-35 hover:!opacity-100',
-                detailed ? 'pb-12' : 'pb-9',
+                detailed ? 'pb-12' : 'pb-7 sm:pb-9',
               )}
             >
               {/* Gutter: dates, with the rail and node on its right edge. */}
               <div className="relative">
-                <p className="text-muted-foreground pr-5 font-mono text-xs leading-6 tabular-nums sm:pr-6">
+                <p
+                  className={cn(
+                    'text-muted-foreground pr-3 font-mono leading-6 whitespace-nowrap tabular-nums sm:pr-6',
+                    detailed ? 'text-xs' : 'text-[11px] sm:text-xs',
+                  )}
+                >
                   <span className="text-foreground/80">{e.startDate}</span>
                   <span className="block">to {e.endDate}</span>
                 </p>
@@ -48,7 +55,11 @@ export function ExperienceTimeline({
                   aria-hidden="true"
                   className={cn(
                     'bg-border absolute top-2 right-0 w-px',
-                    last ? 'h-3' : detailed ? '-bottom-12' : '-bottom-9',
+                    last
+                      ? 'h-3'
+                      : detailed
+                        ? '-bottom-12'
+                        : '-bottom-7 sm:-bottom-9',
                   )}
                 />
                 <span
@@ -69,22 +80,37 @@ export function ExperienceTimeline({
                   {e.logo ? (
                     <CompanyMark
                       src={e.logo}
-                      className={detailed ? 'size-8' : 'size-7'}
+                      className={detailed ? 'size-8' : 'size-6 sm:size-7'}
                     />
                   ) : null}
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-x-2.5">
-                      <Heading className="text-foreground text-lg leading-6 font-semibold tracking-tight sm:text-xl">
+                      <Heading
+                        className={cn(
+                          'text-foreground leading-6 font-semibold tracking-tight sm:text-xl',
+                          detailed ? 'text-lg' : 'text-base',
+                        )}
+                      >
                         {e.company}
                       </Heading>
                       {e.isCurrent ? <StatusLabel status="current" /> : null}
                     </div>
-                    <p className="text-muted-foreground text-[15px] leading-6">
+                    <p
+                      className={cn(
+                        'text-muted-foreground leading-6',
+                        detailed ? 'text-[15px]' : 'text-sm sm:text-[15px]',
+                      )}
+                    >
                       {e.position}
                     </p>
                   </div>
                 </div>
-                <p className="text-muted-foreground/80 mt-2 font-mono text-xs">
+                <p
+                  className={cn(
+                    'text-muted-foreground/80 mt-2 font-mono',
+                    detailed ? 'text-xs' : 'text-[11px] sm:text-xs',
+                  )}
+                >
                   {e.location}
                 </p>
 

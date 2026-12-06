@@ -253,9 +253,11 @@ export function Hero() {
       <p className="text-muted-foreground absolute top-1.5 right-4 font-mono text-[11px] leading-5 tracking-[0.14em] uppercase sm:top-3">
         {heroConfig.title}
       </p>
-      {/* Who. On a phone the photo is centred above the words, smaller, and
-          the name is tucked into its faded feet so photo and words read as
-          one block; the words are centred under it. From sm the two share one
+      {/* Who. On a phone the photo sits at the left above the words, smaller,
+          and the name is tucked into its faded feet so photo and words read as
+          one block; everything is left aligned. The line is sized to the screen
+          (the column width over 24.6, capped at 15px) so it always fits in two
+          lines on a phone; measured, the copy needs a ratio of about 24. From sm the two share one
           grid cell: the row takes its height from the photo, the head meets
           the top of the row, and the photo stands at the right edge fading
           toward the text, and the words are centred beside it vertically. The box keeps the cutout's aspect ratio, so there is
@@ -263,12 +265,12 @@ export function Hero() {
           clips at the box by default; `no-clip` lets the hair and the shadow
           lean past the box as the head turns instead of being sliced flat. */}
       <div className={cn(rule, 'relative isolate grid')}>
-        <Portrait className="col-start-1 row-start-1 aspect-[1167/1190] w-[min(13rem,62%)] self-end justify-self-center sm:w-[19.5rem] sm:justify-self-end sm:[mask-image:linear-gradient(to_right,transparent,#000_45%)] sm:[mask-clip:no-clip] sm:[mask-repeat:repeat-y]" />
-        <div className="relative col-start-1 row-start-2 self-end max-sm:-mt-6 max-sm:text-center sm:row-start-1 sm:self-center sm:py-6">
+        <Portrait className="col-start-1 row-start-1 aspect-[1167/1190] w-[min(13rem,62%)] self-end justify-self-start sm:w-[19.5rem] sm:justify-self-end sm:[mask-image:linear-gradient(to_right,transparent,#000_45%)] sm:[mask-clip:no-clip] sm:[mask-repeat:repeat-y]" />
+        <div className="relative col-start-1 row-start-2 self-end max-sm:-mt-6 sm:row-start-1 sm:self-center sm:py-6">
           <h1 className="text-foreground text-[2.25rem] leading-none font-bold tracking-[-0.03em] sm:text-[3.25rem]">
             {heroConfig.name}
           </h1>
-          <p className="mt-5 text-[17px] leading-relaxed font-medium tracking-tight text-balance max-sm:mx-auto max-sm:max-w-[22rem] sm:max-w-[24rem] sm:text-lg sm:leading-[1.6]">
+          <p className="mt-5 text-[clamp(12px,calc((100vw_-_2rem)/24.6),15px)] leading-relaxed font-medium tracking-tight sm:max-w-[24rem] sm:text-lg sm:leading-[1.6] sm:text-balance">
             <span className="text-foreground">{heroConfig.line.lead}</span>{' '}
             <span className="text-muted-foreground">
               {heroConfig.line.rest}
