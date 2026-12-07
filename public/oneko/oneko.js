@@ -7,6 +7,13 @@
 
   if (isReducedMotion) return;
 
+  // The site scales the page with CSS zoom on wide screens (globals.css).
+  // Pointer positions are in screen pixels, but left and top on an element
+  // inside the zoomed page are multiplied by the zoom, so divide it back out
+  // or the cat trails short of the cursor.
+  const pageZoom = () =>
+    parseFloat(getComputedStyle(document.documentElement).zoom) || 1;
+
   const nekoEl = document.createElement('div');
 
   // Starts centred on the screen and waits there: the target starts at the
@@ -95,8 +102,8 @@
     nekoEl.style.pointerEvents = 'auto';
     nekoEl.style.cursor = 'pointer';
     nekoEl.style.imageRendering = 'pixelated';
-    nekoEl.style.left = `${nekoPosX - 16}px`;
-    nekoEl.style.top = `${nekoPosY - 16}px`;
+    nekoEl.style.left = `${(nekoPosX - 16) / pageZoom()}px`;
+    nekoEl.style.top = `${(nekoPosY - 16) / pageZoom()}px`;
     nekoEl.style.zIndex = 2147483647;
 
     let nekoFile = './oneko.gif';
@@ -137,8 +144,8 @@
       if (isDragging) {
         nekoPosX = event.clientX - dragOffsetX;
         nekoPosY = event.clientY - dragOffsetY;
-        nekoEl.style.left = `${nekoPosX - 16}px`;
-        nekoEl.style.top = `${nekoPosY - 16}px`;
+        nekoEl.style.left = `${(nekoPosX - 16) / pageZoom()}px`;
+        nekoEl.style.top = `${(nekoPosY - 16) / pageZoom()}px`;
         mousePosX = nekoPosX;
         mousePosY = nekoPosY;
         setSprite('alert', 0);
@@ -269,8 +276,8 @@
     nekoPosX = Math.min(Math.max(16, nekoPosX), window.innerWidth - 16);
     nekoPosY = Math.min(Math.max(16, nekoPosY), window.innerHeight - 16);
 
-    nekoEl.style.left = `${nekoPosX - 16}px`;
-    nekoEl.style.top = `${nekoPosY - 16}px`;
+    nekoEl.style.left = `${(nekoPosX - 16) / pageZoom()}px`;
+    nekoEl.style.top = `${(nekoPosY - 16) / pageZoom()}px`;
   }
 
   init();

@@ -45,7 +45,7 @@ export function ExperienceTimeline({
               <div className="relative">
                 <p
                   className={cn(
-                    'text-muted-foreground pr-3 font-mono leading-6 whitespace-nowrap tabular-nums sm:pr-6',
+                    'text-muted-foreground pr-3 font-mono leading-6 whitespace-nowrap tabular-nums sm:pr-6 lg:text-[13px]',
                     detailed ? 'text-xs' : 'text-[11px] sm:text-xs',
                   )}
                 >
@@ -87,7 +87,7 @@ export function ExperienceTimeline({
                 <div className="flex flex-wrap items-center gap-x-2.5">
                   <Heading
                     className={cn(
-                      'text-foreground leading-6 font-semibold tracking-tight sm:text-xl',
+                      'text-foreground leading-6 font-semibold tracking-tight sm:text-xl lg:text-[22px]',
                       detailed ? 'text-lg' : 'text-base',
                     )}
                   >
@@ -97,21 +97,21 @@ export function ExperienceTimeline({
                 </div>
                 <p
                   className={cn(
-                    'text-foreground/75 mt-1 flex items-center gap-2 leading-6',
+                    'text-foreground/75 mt-1 flex items-center gap-2 leading-6 lg:text-base',
                     detailed ? 'text-[15px]' : 'text-sm sm:text-[15px]',
                   )}
                 >
                   {e.logo ? (
                     <CompanyMark
                       src={e.logo}
-                      className="size-4 sm:size-[18px]"
+                      className="size-4 sm:size-[18px] lg:size-5"
                     />
                   ) : null}
                   {e.company}
                 </p>
                 <p
                   className={cn(
-                    'text-muted-foreground/80 mt-1 font-mono',
+                    'text-muted-foreground/80 mt-1 font-mono lg:text-[13px]',
                     detailed ? 'text-xs' : 'text-[11px] sm:text-xs',
                   )}
                 >
@@ -124,7 +124,7 @@ export function ExperienceTimeline({
                       {e.highlights.map((line) => (
                         <li
                           key={line}
-                          className="text-foreground/80 before:bg-muted-foreground/60 relative text-[15px] leading-7 before:absolute before:top-3.5 before:-left-3 before:h-px before:w-2"
+                          className="text-foreground/80 before:bg-muted-foreground/60 relative text-[15px] leading-7 before:absolute before:top-3.5 before:-left-3 before:h-px before:w-2 lg:text-base"
                         >
                           {line}
                         </li>
@@ -134,9 +134,9 @@ export function ExperienceTimeline({
                       {e.technologies.map((t) => (
                         <li
                           key={t.name}
-                          className="group text-muted-foreground hover:text-foreground flex items-center gap-2 text-sm transition-colors"
+                          className="group text-muted-foreground hover:text-foreground flex items-center gap-2 text-sm transition-colors lg:text-[15px]"
                         >
-                          <span className="stack-icon flex size-5 items-center justify-center [&_svg]:size-full">
+                          <span className="stack-icon flex size-5 items-center justify-center lg:size-[22px] [&_svg]:size-full">
                             {t.icon}
                           </span>
                           {t.name}

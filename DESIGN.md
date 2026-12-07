@@ -161,9 +161,10 @@ same register as the Experience dates (Status, Reach).
   phone; change the divisor if the copy changes length. From `sm` the portrait and words
   share one grid cell: the row takes its height from the photo and the head
   meets the top of the row (the box keeps the cutout's `1167 / 1190` aspect
-  ratio); the photo stands at the right edge and fades out toward the text (a
-  mask with `no-clip`, so the hair and shadow can lean past the box as the head
-  turns). It fades into the hairline at the feet (`.portrait-cutout`). In dark
+  ratio); the photo stands at the right edge and fades out toward the text (an
+  8.75rem ramp in a mask with `no-clip` that runs 6rem past the box's right
+  edge, so the hair and the shadow lean past the box as the head turns
+  instead of being cut off in a straight line). It fades into the hairline at the feet (`.portrait-cutout`). In dark
   mode a faint ink rim and the glint follow the cutout's edge. No ring, no
   frame.
 - **Portrait depth**: three layers in real 3D space (`preserve-3d` on
@@ -178,6 +179,11 @@ same register as the Experience dates (Status, Reach).
   pivoted near the head so it reads as a neck turning; `--sx`, `--sy` move the
   light). It settles back when the pointer leaves or the touch ends. Off under
   reduced motion.
+- **Page scale**: from 1024px the whole page renders at 90% (`zoom: 0.9` on
+  `html`), the same as the browser's 90% zoom; phones and tablets stay at
+  100%. The body clips on the x axis so the portrait shadow cannot widen the
+  page. The experience timeline's smallest text is raised 1 to 2px at `lg` to
+  stay readable after the scale.
 - **Portrait source**: `me2-cutout.png` is cut from `me2.png` at full
   resolution (1167 by 1190), served through `next/image` at quality 90, so it
   stays sharp on 3x screens and under browser zoom. Regenerate the mask and the

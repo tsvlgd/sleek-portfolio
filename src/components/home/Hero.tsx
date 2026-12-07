@@ -242,11 +242,7 @@ export function Hero() {
   const rule = 'border-border/70 border-b';
 
   return (
-    <section className="relative mx-auto w-full max-w-3xl overflow-x-clip px-4 pt-7 pb-4 sm:pt-11 sm:pb-12">
-      {/* overflow-x-clip: the portrait's blurred shadow leans a few pixels
-          past the column, which at widths where the column meets the screen
-          edge widened the page. Clipping only the x axis keeps the vertical
-          lean of the hair. */}
+    <section className="relative mx-auto w-full max-w-3xl px-4 pt-7 pb-4 sm:pt-11 sm:pb-12">
       {/* The title sits at the top right, just under the header line, in the
           section's top padding, so it labels the whole hero without adding
           height or crowding the name. */}
@@ -262,10 +258,11 @@ export function Hero() {
           the top of the row, and the photo stands at the right edge fading
           toward the text, and the words are centred beside it vertically. The box keeps the cutout's aspect ratio, so there is
           no empty band above the head. The left fade is a mask, and a mask
-          clips at the box by default; `no-clip` lets the hair and the shadow
-          lean past the box as the head turns instead of being sliced flat. */}
+          clips at the box by default; `no-clip` and the repeat let the hair
+          lean past the top, and the mask runs 6rem past the right edge so the
+          shadow is not cut off in a straight line there. */}
       <div className={cn(rule, 'relative isolate grid')}>
-        <Portrait className="col-start-1 row-start-1 aspect-[1167/1190] w-[min(13rem,62%)] self-end justify-self-start sm:w-[19.5rem] sm:justify-self-end sm:[mask-image:linear-gradient(to_right,transparent,#000_45%)] sm:[mask-clip:no-clip] sm:[mask-repeat:repeat-y]" />
+        <Portrait className="col-start-1 row-start-1 aspect-[1167/1190] w-[min(13rem,62%)] self-end justify-self-start sm:w-[19.5rem] sm:justify-self-end sm:[mask-image:linear-gradient(to_right,transparent,#000_8.75rem)] sm:[mask-size:calc(100%_+_6rem)_100%] sm:[mask-clip:no-clip] sm:[mask-repeat:repeat-y]" />
         <div className="relative col-start-1 row-start-2 self-end max-sm:-mt-6 sm:row-start-1 sm:self-center sm:py-6">
           <h1 className="text-foreground text-[2.25rem] leading-none font-bold tracking-[-0.03em] sm:text-[3.25rem]">
             {heroConfig.name}
