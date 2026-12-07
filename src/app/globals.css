@@ -287,18 +287,16 @@ body {
 }
 
 /*
- * Desktop scale. From 1024px the whole page renders at 90%, the size it reads
- * best at on a laptop, the same as the browser's own 90% zoom (CSS zoom scales
- * px values too, which a smaller root font size would not). Phones and tablets
- * stay at 100%; their sizes are tuned by hand. Scripts that place things at
- * pointer positions must divide by the zoom (see public/oneko/oneko.js).
- * The smallest text on the experience timeline is raised 1 to 2px at lg so it
- * stays readable after the scale (ExperienceTimeline).
+ * Page scale. The whole site renders at 90% at every width, the size the owner
+ * reads it best at, the same as the browser's own 90% zoom (CSS zoom scales px
+ * values too, which a smaller root font size would not). Media queries still
+ * see the real screen width, so breakpoints do not move. Scripts that place
+ * things at pointer positions must divide by the zoom (see
+ * public/oneko/oneko.js). The smallest text on the experience timeline is
+ * raised 1 to 2px so it stays readable after the scale (ExperienceTimeline).
  */
-@media (min-width: 1024px) {
-  html {
-    zoom: 0.9;
-  }
+html {
+  zoom: 0.9;
 }
 
 @property --sx {

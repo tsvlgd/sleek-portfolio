@@ -57,7 +57,7 @@ export const experiences: Experience[] = [
   },
   {
     company: 'FlyRank AI',
-    position: 'Backend Engineer Intern',
+    position: 'Backend Intern',
     location: 'Chicago, Illinois, United States (Remote)',
     startDate: 'Jul 2026',
     endDate: 'Oct 2026',

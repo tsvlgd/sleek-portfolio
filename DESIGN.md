@@ -179,10 +179,10 @@ same register as the Experience dates (Status, Reach).
   pivoted near the head so it reads as a neck turning; `--sx`, `--sy` move the
   light). It settles back when the pointer leaves or the touch ends. Off under
   reduced motion.
-- **Page scale**: from 1024px the whole page renders at 90% (`zoom: 0.9` on
-  `html`), the same as the browser's 90% zoom; phones and tablets stay at
-  100%. The body clips on the x axis so the portrait shadow cannot widen the
-  page. The experience timeline's smallest text is raised 1 to 2px at `lg` to
+- **Page scale**: the whole site renders at 90% at every width (`zoom: 0.9`
+  on `html`), the same as the browser's 90% zoom; breakpoints still follow the
+  real screen width. The body clips on the x axis so the portrait shadow
+  cannot widen the page. The experience timeline's text is raised 1 to 2px to
   stay readable after the scale.
 - **Portrait source**: `me2-cutout.png` is cut from `me2.png` at full
   resolution (1167 by 1190), served through `next/image` at quality 90, so it
@@ -230,7 +230,8 @@ On the home page the label and heading stay on the left edge and the timeline
 with its link is centred as one block in the column (`w-fit`, `mx-auto`,
 `max-w-full`), as wide as its longest line, so the roles do not leave the
 right half of the column empty. On phones the home timeline steps down one
-size: role 16px, company 14px, dates and place 11px, 28px between roles. The work page keeps its sizes.
+size: role 17px, company 15px, dates and place 12px, 28px between roles
+(before the 90% page scale). The work page keeps its sizes.
 
 ### Rows, not cards
 

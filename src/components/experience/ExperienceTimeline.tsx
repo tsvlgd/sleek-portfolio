@@ -46,7 +46,7 @@ export function ExperienceTimeline({
                 <p
                   className={cn(
                     'text-muted-foreground pr-3 font-mono leading-6 whitespace-nowrap tabular-nums sm:pr-6 lg:text-[13px]',
-                    detailed ? 'text-xs' : 'text-[11px] sm:text-xs',
+                    'text-xs',
                   )}
                 >
                   <span className="text-foreground/80">{e.startDate}</span>
@@ -67,9 +67,11 @@ export function ExperienceTimeline({
                   aria-hidden="true"
                   className={cn(
                     'border-background absolute -right-[5px] size-[11px] rounded-full border-2',
-                    // Centred on the role's line: the larger role text sits
-                    // 2px lower in its line box than the 16px phone size.
-                    detailed ? 'top-2' : 'top-1.5 sm:top-2',
+                    // Centred on the role's line, which sits a little lower as
+                    // the role text grows (measured at each size).
+                    detailed
+                      ? 'top-2 lg:top-[10px]'
+                      : 'top-[7px] sm:top-2 lg:top-[10px]',
                     e.isCurrent ? 'bg-emerald-500' : 'bg-muted-foreground/60',
                   )}
                 >
@@ -88,7 +90,7 @@ export function ExperienceTimeline({
                   <Heading
                     className={cn(
                       'text-foreground leading-6 font-semibold tracking-tight sm:text-xl lg:text-[22px]',
-                      detailed ? 'text-lg' : 'text-base',
+                      detailed ? 'text-lg' : 'text-[17px]',
                     )}
                   >
                     {e.position}
@@ -98,7 +100,7 @@ export function ExperienceTimeline({
                 <p
                   className={cn(
                     'text-foreground/75 mt-1 flex items-center gap-2 leading-6 lg:text-base',
-                    detailed ? 'text-[15px]' : 'text-sm sm:text-[15px]',
+                    detailed ? 'text-base' : 'text-[15px]',
                   )}
                 >
                   {e.logo ? (
@@ -112,7 +114,7 @@ export function ExperienceTimeline({
                 <p
                   className={cn(
                     'text-muted-foreground/80 mt-1 font-mono lg:text-[13px]',
-                    detailed ? 'text-xs' : 'text-[11px] sm:text-xs',
+                    'text-xs',
                   )}
                 >
                   {e.location}
@@ -124,7 +126,7 @@ export function ExperienceTimeline({
                       {e.highlights.map((line) => (
                         <li
                           key={line}
-                          className="text-foreground/80 before:bg-muted-foreground/60 relative text-[15px] leading-7 before:absolute before:top-3.5 before:-left-3 before:h-px before:w-2 lg:text-base"
+                          className="text-foreground/80 before:bg-muted-foreground/60 relative text-base leading-7 before:absolute before:top-3.5 before:-left-3 before:h-px before:w-2"
                         >
                           {line}
                         </li>
@@ -134,9 +136,9 @@ export function ExperienceTimeline({
                       {e.technologies.map((t) => (
                         <li
                           key={t.name}
-                          className="group text-muted-foreground hover:text-foreground flex items-center gap-2 text-sm transition-colors lg:text-[15px]"
+                          className="group text-muted-foreground hover:text-foreground flex items-center gap-2 text-[15px] transition-colors"
                         >
-                          <span className="stack-icon flex size-5 items-center justify-center lg:size-[22px] [&_svg]:size-full">
+                          <span className="stack-icon flex size-[22px] items-center justify-center [&_svg]:size-full">
                             {t.icon}
                           </span>
                           {t.name}
