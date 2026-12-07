@@ -204,17 +204,19 @@ server render, no JS and reduced motion all read it normally.
 A timeline, one component, `ExperienceTimeline`, on the home page (index,
 `h3`) and on `/work-experience` (detailed, `h2`). Dates in the gutter in mono
 12px; one rail down the gutter's right edge with a node per role, the current
-role's node green and pulsing (static under reduced motion). The company mark,
-company name and Current status on one line, the role under it, the place in
-mono below. On the work page each role adds `highlights` (one line per point,
-`text-[15px]`) and its tools with their icons. The full `description` bullets
+role's node green and pulsing (static under reduced motion). The role first
+(the heading) with the Current status beside it, then the company name with its
+mark inline at text size (16 to 18px), then the place in mono. Every line, the
+highlights and the tools share one left edge; the highlight dash hangs 12px
+into the gap, clear of the rail. On the work page each role adds `highlights`
+(one line per point, `text-[15px]`) and its tools with their icons. The full `description` bullets
 stay in the config for the resume and llms-full.txt. Pointing at one role fades
 the others to 35%; the fade sits on an inner wrapper because the scroll reveal
 leaves an inline opacity on the `li`. No boxes and no chips.
 
 Company logos are **marks, not pictures**: transparent alpha masks in
-`public/companies/mark/`, painted with `currentColor` at 28 to 32px and 65% ink by
-`CompanyMark`. All four read as one greyscale set in both themes, whatever
+`public/companies/mark/`, painted with `currentColor` at text size beside the company name
+and 65% ink by `CompanyMark`. All four read as one greyscale set in both themes, whatever
 background the original file had. A new company needs its mask generated from
 the original logo the same way.
 
@@ -222,8 +224,7 @@ On the home page the label and heading stay on the left edge and the timeline
 with its link is centred as one block in the column (`w-fit`, `mx-auto`,
 `max-w-full`), as wide as its longest line, so the roles do not leave the
 right half of the column empty. On phones the home timeline steps down one
-size: company 16px, role 14px, dates and place 11px, mark 24px, 28px between
-roles. The work page keeps its sizes.
+size: role 16px, company 14px, dates and place 11px, 28px between roles. The work page keeps its sizes.
 
 ### Rows, not cards
 

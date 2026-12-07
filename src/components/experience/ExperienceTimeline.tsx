@@ -10,7 +10,8 @@ import { StatusLabel } from '../common/StatusLabel';
  * Experience as a timeline: dates in the gutter, one rail down the gutter's
  * right edge with a node per role, the current role's node alive.
  *
- * The home page renders it as an index (company, role, place, `h3`). The work
+ * The home page renders it as an index (role, company with its mark, place,
+ * `h3`). The work
  * page renders the same entries opened up (one line highlights and the tools
  * with their icons, `h2`), so the two read as one document at two zoom levels.
  *
@@ -65,7 +66,10 @@ export function ExperienceTimeline({
                 <span
                   aria-hidden="true"
                   className={cn(
-                    'border-background absolute top-1.5 -right-[5px] size-[11px] rounded-full border-2',
+                    'border-background absolute -right-[5px] size-[11px] rounded-full border-2',
+                    // Centred on the role's line: the larger role text sits
+                    // 2px lower in its line box than the 16px phone size.
+                    detailed ? 'top-2' : 'top-1.5 sm:top-2',
                     e.isCurrent ? 'bg-emerald-500' : 'bg-muted-foreground/60',
                   )}
                 >
@@ -76,38 +80,38 @@ export function ExperienceTimeline({
               </div>
 
               <div className="min-w-0">
-                <div className="flex items-center gap-3">
-                  {e.logo ? (
-                    <CompanyMark
-                      src={e.logo}
-                      className={detailed ? 'size-8' : 'size-6 sm:size-7'}
-                    />
-                  ) : null}
-                  <div className="min-w-0">
-                    <div className="flex flex-wrap items-center gap-x-2.5">
-                      <Heading
-                        className={cn(
-                          'text-foreground leading-6 font-semibold tracking-tight sm:text-xl',
-                          detailed ? 'text-lg' : 'text-base',
-                        )}
-                      >
-                        {e.company}
-                      </Heading>
-                      {e.isCurrent ? <StatusLabel status="current" /> : null}
-                    </div>
-                    <p
-                      className={cn(
-                        'text-muted-foreground leading-6',
-                        detailed ? 'text-[15px]' : 'text-sm sm:text-[15px]',
-                      )}
-                    >
-                      {e.position}
-                    </p>
-                  </div>
+                {/* Role first, the company under it with its mark, then the
+                    place. Every line, the highlights and the tools share one
+                    left edge; the mark sits inline with the company name it
+                    belongs to rather than floating between lines. */}
+                <div className="flex flex-wrap items-center gap-x-2.5">
+                  <Heading
+                    className={cn(
+                      'text-foreground leading-6 font-semibold tracking-tight sm:text-xl',
+                      detailed ? 'text-lg' : 'text-base',
+                    )}
+                  >
+                    {e.position}
+                  </Heading>
+                  {e.isCurrent ? <StatusLabel status="current" /> : null}
                 </div>
                 <p
                   className={cn(
-                    'text-muted-foreground/80 mt-2 font-mono',
+                    'text-foreground/75 mt-1 flex items-center gap-2 leading-6',
+                    detailed ? 'text-[15px]' : 'text-sm sm:text-[15px]',
+                  )}
+                >
+                  {e.logo ? (
+                    <CompanyMark
+                      src={e.logo}
+                      className="size-4 sm:size-[18px]"
+                    />
+                  ) : null}
+                  {e.company}
+                </p>
+                <p
+                  className={cn(
+                    'text-muted-foreground/80 mt-1 font-mono',
                     detailed ? 'text-xs' : 'text-[11px] sm:text-xs',
                   )}
                 >
@@ -120,7 +124,7 @@ export function ExperienceTimeline({
                       {e.highlights.map((line) => (
                         <li
                           key={line}
-                          className="text-foreground/80 before:bg-muted-foreground/60 relative pl-4 text-[15px] leading-7 before:absolute before:top-3.5 before:left-0 before:h-px before:w-2"
+                          className="text-foreground/80 before:bg-muted-foreground/60 relative text-[15px] leading-7 before:absolute before:top-3.5 before:-left-3 before:h-px before:w-2"
                         >
                           {line}
                         </li>
