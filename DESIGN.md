@@ -161,9 +161,10 @@ same register as the Experience dates (Status, Reach).
   phone; change the divisor if the copy changes length. From `sm` the portrait and words
   share one grid cell: the row takes its height from the photo and the head
   meets the top of the row (the box keeps the cutout's `1167 / 1190` aspect
-  ratio); the photo stands at the right edge and fades out toward the text (a
-  mask with `no-clip`, so the hair and shadow can lean past the box as the head
-  turns). It fades into the hairline at the feet (`.portrait-cutout`). In dark
+  ratio); the photo stands at the right edge and fades out toward the text (an
+  8.75rem ramp in a mask with `no-clip` that runs 6rem past the box's right
+  edge, so the hair and the shadow lean past the box as the head turns
+  instead of being cut off in a straight line). It fades into the hairline at the feet (`.portrait-cutout`). In dark
   mode a faint ink rim and the glint follow the cutout's edge. No ring, no
   frame.
 - **Portrait depth**: three layers in real 3D space (`preserve-3d` on
@@ -178,6 +179,11 @@ same register as the Experience dates (Status, Reach).
   pivoted near the head so it reads as a neck turning; `--sx`, `--sy` move the
   light). It settles back when the pointer leaves or the touch ends. Off under
   reduced motion.
+- **Page scale**: the whole site renders at 90% at every width (`zoom: 0.9`
+  on `html`), the same as the browser's 90% zoom; breakpoints still follow the
+  real screen width. The body clips on the x axis so the portrait shadow
+  cannot widen the page. The experience timeline's text is raised 1 to 2px to
+  stay readable after the scale.
 - **Portrait source**: `me2-cutout.png` is cut from `me2.png` at full
   resolution (1167 by 1190), served through `next/image` at quality 90, so it
   stays sharp on 3x screens and under browser zoom. Regenerate the mask and the
@@ -204,17 +210,19 @@ server render, no JS and reduced motion all read it normally.
 A timeline, one component, `ExperienceTimeline`, on the home page (index,
 `h3`) and on `/work-experience` (detailed, `h2`). Dates in the gutter in mono
 12px; one rail down the gutter's right edge with a node per role, the current
-role's node green and pulsing (static under reduced motion). The company mark,
-company name and Current status on one line, the role under it, the place in
-mono below. On the work page each role adds `highlights` (one line per point,
-`text-[15px]`) and its tools with their icons. The full `description` bullets
+role's node green and pulsing (static under reduced motion). The role first
+(the heading) with the Current status beside it, then the company name with its
+mark inline at text size (16 to 18px), then the place in mono. Every line, the
+highlights and the tools share one left edge; the highlight dash hangs 12px
+into the gap, clear of the rail. On the work page each role adds `highlights`
+(one line per point, `text-[15px]`) and its tools with their icons. The full `description` bullets
 stay in the config for the resume and llms-full.txt. Pointing at one role fades
 the others to 35%; the fade sits on an inner wrapper because the scroll reveal
 leaves an inline opacity on the `li`. No boxes and no chips.
 
 Company logos are **marks, not pictures**: transparent alpha masks in
-`public/companies/mark/`, painted with `currentColor` at 28 to 32px and 65% ink by
-`CompanyMark`. All four read as one greyscale set in both themes, whatever
+`public/companies/mark/`, painted with `currentColor` at text size beside the company name
+and 65% ink by `CompanyMark`. All four read as one greyscale set in both themes, whatever
 background the original file had. A new company needs its mask generated from
 the original logo the same way.
 
@@ -222,8 +230,8 @@ On the home page the label and heading stay on the left edge and the timeline
 with its link is centred as one block in the column (`w-fit`, `mx-auto`,
 `max-w-full`), as wide as its longest line, so the roles do not leave the
 right half of the column empty. On phones the home timeline steps down one
-size: company 16px, role 14px, dates and place 11px, mark 24px, 28px between
-roles. The work page keeps its sizes.
+size: role 17px, company 15px, dates and place 12px, 28px between roles
+(before the 90% page scale). The work page keeps its sizes.
 
 ### Rows, not cards
 

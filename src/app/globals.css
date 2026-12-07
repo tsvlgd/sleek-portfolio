@@ -275,6 +275,30 @@
  * The inner element carries the transform and the outer one the perspective,
  * because a child cannot rotate its own container out of perspective.
  */
+/*
+ * The portrait's blurred shadow leans past the content column. Clipping the
+ * page, not the hero, on the x axis stops it from widening the page at
+ * widths where the column meets the screen edge, without cutting the shadow
+ * flat at the column. `clip` (not `hidden`) keeps the sticky header working,
+ * because it does not make the body a scroll container.
+ */
+body {
+  overflow-x: clip;
+}
+
+/*
+ * Page scale. The whole site renders at 90% at every width, the size the owner
+ * reads it best at, the same as the browser's own 90% zoom (CSS zoom scales px
+ * values too, which a smaller root font size would not). Media queries still
+ * see the real screen width, so breakpoints do not move. Scripts that place
+ * things at pointer positions must divide by the zoom (see
+ * public/oneko/oneko.js). The smallest text on the experience timeline is
+ * raised 1 to 2px so it stays readable after the scale (ExperienceTimeline).
+ */
+html {
+  zoom: 0.9;
+}
+
 @property --sx {
   syntax: '<percentage>';
   inherits: true;

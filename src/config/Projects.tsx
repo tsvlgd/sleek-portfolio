@@ -177,7 +177,7 @@ export const projects: Project[] = [
     description:
       'The service I built during my internship: async throughout, with pooled database connections, migrations that run on startup, search and filtering handled in the database rather than in memory, and a readiness probe that fails loudly when either datastore is unhappy. Authentication and rate limiting landed in the final stretch.',
     period: '2026',
-    role: 'Backend Engineer Intern',
+    role: 'Backend Intern',
     stack: ['Python', 'FastAPI', 'PostgreSQL', 'Redis', 'Alembic', 'Docker'],
     highlight: '13 integration tests passing against a real database',
     status: 'active',
