@@ -270,11 +270,11 @@ export function Hero() {
   const textRef = useRef<HTMLDivElement>(null);
 
   return (
-    <section className="relative mx-auto w-full max-w-3xl px-4 pt-7 pb-4 sm:pt-11 sm:pb-12">
+    <section className="relative mx-auto w-full max-w-3xl px-4 pt-7 pb-4 sm:pt-16 sm:pb-12">
       {/* The title sits at the top right, just under the header line, in the
           section's top padding, so it labels the whole hero without adding
           height or crowding the name. */}
-      <p className="text-muted-foreground absolute top-1.5 right-4 font-mono text-[11px] leading-5 tracking-[0.14em] uppercase sm:top-3">
+      <p className="text-muted-foreground absolute top-1.5 right-4 font-mono text-[11px] leading-5 tracking-[0.14em] uppercase sm:top-5">
         {heroConfig.title}
       </p>
       {/* Who. Photo and words share one grid cell at every width; the row
