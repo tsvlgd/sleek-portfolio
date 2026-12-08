@@ -148,19 +148,24 @@ same register as the Experience dates (Status, Reach).
 
 - **Who**: the name (`h1`, `2.25rem`, `3.25rem` from `sm`, bold, `-0.03em`)
   and the statement as one sentence (`heroConfig.line`, first clause in ink,
-  rest muted). On a phone the line sits directly on the hairline; from `sm`
-  the name and line are centred vertically beside the photo with at least
-  `1.5rem` above and below, so they neither float far down the row nor touch
-  the hairline. The name
-  and line are `1.25rem` apart. The title (`heroConfig.title`) sits at the top
-  right of the hero, just under the header line, in the section's top padding.
-  On a phone the portrait sits at the left above the words at
-  `min(13rem, 62%)`, the name tucked `1.5rem` into its faded feet so photo and
-  words read as one block, all left aligned. The line is sized to the screen
-  (`clamp(12px, (100vw - 2rem) / 24.6, 15px)`) so it fits in two lines on every
-  phone; change the divisor if the copy changes length. From `sm` the portrait and words
-  share one grid cell: the row takes its height from the photo and the head
-  meets the top of the row (the box keeps the cutout's `1167 / 1190` aspect
+  rest muted), with the opening phrase (`heroConfig.line.accent`, "Full stack
+  AI engineer") in a thin orange italic: Instrument Serif Italic at 1.24em in
+  `--ember`, the one place either is used. No text effects on it (owner
+  rejected a write on reveal). Photo and words share one grid cell at every
+  width. On phones the words sit on the photo's base, `0.75rem` above the
+  hairline. From `sm` the name (4.5rem) starts level with the top of the head
+  and the line (22px, two lines, max 33.75rem) follows `1.25rem` below; the
+  dot grid fills the space beneath (owner pick A of two desktop GIFs). The title (`heroConfig.title`) sits at the top right of the hero,
+  just under the header line, in the section's top padding.
+  On a phone the portrait is at the left at `min(9rem, 36%)` and the name and
+  line take the rest after a `1rem` gap (owner wanted a clear gap, no
+  overlap). The
+  text box is a size container: the name is `min(2.25rem, 15cqw)` so it only
+  shrinks when one line would not fit, and the line is
+  `clamp(12px, 5.95cqw, 15px)` so it always runs to three lines (measured at
+  360, 390 and 430); change the factor if the copy changes length. The dot
+  grid starts at the top of the words on phones. From `sm` the photo is 17.5rem and the head meets the
+  top of the row (the box keeps the cutout's `1167 / 1190` aspect
   ratio); the photo stands at the right edge and fades out toward the text (an
   8.75rem ramp in a mask with `no-clip` that runs 6rem past the box's right
   edge, so the hair and the shadow lean past the box as the head turns
@@ -174,6 +179,19 @@ same register as the Experience dates (Status, Reach).
   soft light blend, lit near the pointer and shaded on the far side). Both are
   clipped by `me2-cutout-mask.png`, a 15 KB alpha mask; never use the photo
   itself as a CSS mask, because CSS images skip the image optimiser.
+- **Halftone portrait** (owner pick E from the dot portrait mockups, phones
+  and desktop): the photo ends at `--cut` (62% of its height) and below it the
+  portrait continues in dots drawn from `me2-dots.png` (a 72 column greyscale
+  map of the cutout, 3 KB), inside the 3D layer so they turn with the head.
+  The dots spread into a fine grid behind the words that fades out at the
+  hero's hairline, with a slow wave. On load the cut sweeps down once in CSS
+  (`portrait-scan`, 1.6s) behind a 1px brand line, so the photo resolves out
+  of the dots. `useHalftone.ts` draws both canvases at about 30fps only while
+  the hero is on screen; under reduced motion it draws the final state once.
+  Dot size follows ink per theme (bright on dark, dark on light, capped on
+  light so the shirt does not fill in), and the dots fade toward the box's
+  sides and feet so nothing ends in a straight line; the grid behind the words
+  likewise grows in over its first rows and outer columns.
 - **Portrait motion**: the portrait turns toward the pointer anywhere on the
   page, and toward a finger on touch screens (`--rx`, `--ry`, `--lx`, `--ly`,
   pivoted near the head so it reads as a neck turning; `--sx`, `--sy` move the
@@ -190,10 +208,12 @@ same register as the Experience dates (Status, Reach).
   glint ring (`me2-cutout-edge.png`) from its alpha whenever it changes.
 - **Status**: the green dot and `heroConfig.availability`. Must stay true.
 - **Reach**: the one primary action, the email with its copy control, and the
-  profiles as quiet text links. On a phone: the action and the email on one
-  row, spread to both edges, the profiles on the next row with even gaps (the
-  icon only X keeps a 44px touch width but its icon sits at the left, so the
-  gap reads the same). Status is `1rem` below the hero's hairline on phones.
+  profiles as quiet text links. Status and Reach keep the ledger on phones
+  too: the mono label in the left column, the content beside it (owner asked
+  phones to match desktop). Reach is one row at every width; on a phone that
+  only fits as the button plus four 36px icons (email copy, GitHub, LinkedIn,
+  X), names kept for screen readers. Below 390px the icons narrow to 32px and
+  the button's side padding to 12px so the row stays inside the column at 360. Status is `1rem` below the hero's hairline on phones.
 
 `heroConfig.statement` keeps the LinkedIn wording because llms.txt quotes it;
 the hero reads `heroConfig.line`, which uses the same words.
@@ -226,10 +246,14 @@ and 65% ink by `CompanyMark`. All four read as one greyscale set in both themes,
 background the original file had. A new company needs its mask generated from
 the original logo the same way.
 
-On the home page the label and heading stay on the left edge and the timeline
-with its link is centred as one block in the column (`w-fit`, `mx-auto`,
-`max-w-full`), as wide as its longest line, so the roles do not leave the
-right half of the column empty. On phones the home timeline steps down one
+On the home page the label, heading and dates start on the page's left
+edge. From `sm` the timeline and its link take at most 60% of the column
+(owner: the section must not span the full width), and the rail sits midway
+between the dates and the roles: the date column is the longest date plus
+2.5rem (`splitGrid`: 7.5rem, 8rem from `lg`) and the roles are padded 2.5rem
+past the rail, measured equal at about 40px each side. Long places wrap to a
+second line. "Show all work experiences" is centred under the timeline. Phones keep the dates column (`5.5rem`) with 1.5rem to the
+roles. The work page keeps the ledger gutter. On phones the home timeline steps down one
 size: role 17px, company 15px, dates and place 12px, 28px between roles
 (before the 90% page scale). The work page keeps its sizes.
 
@@ -284,14 +308,15 @@ never holds a second copy.
 
 ## Motion
 
-| Interaction    | Technique                                            | Cost     |
-| -------------- | ---------------------------------------------------- | -------- |
-| Smooth scroll  | Lenis, driven by the GSAP ticker, touch stays native | JS, late |
-| Section reveal | ScrollTrigger batch, 16px rise and fade, once        | JS, late |
-| Stagger        | 60ms inside a batch that enters together             | JS, late |
-| Nav label      | 180ms translate and opacity inside an overflow mask  | CSS      |
-| Row expand     | `grid-rows-[0fr]` to `[1fr]`, 300ms                  | CSS      |
-| Caret          | opacity blink                                        | CSS      |
+| Interaction    | Technique                                            | Cost         |
+| -------------- | ---------------------------------------------------- | ------------ |
+| Smooth scroll  | Lenis, driven by the GSAP ticker, touch stays native | JS, late     |
+| Section reveal | ScrollTrigger batch, 16px rise and fade, once        | JS, late     |
+| Stagger        | 60ms inside a batch that enters together             | JS, late     |
+| Nav label      | 180ms translate and opacity inside an overflow mask  | CSS          |
+| Row expand     | `grid-rows-[0fr]` to `[1fr]`, 300ms                  | CSS          |
+| Caret          | opacity blink                                        | CSS          |
+| Portrait scan  | `--cut` 0% to 62% once, dots on a canvas below it    | CSS + canvas |
 
 Lenis owns wheel and trackpad scrolling once loaded; the native scroll position
 stays the source of truth, so `scroll` listeners keep working. Anchors go

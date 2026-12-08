@@ -10,6 +10,7 @@
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
   --font-mono:
     var(--font-jetbrains), ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-accent: var(--font-instrument), ui-serif, Georgia, serif;
 
   --color-ring: var(--ring);
   --color-input: var(--input);
@@ -18,6 +19,7 @@
   --color-accent-foreground: var(--accent-foreground);
   --color-accent: var(--accent);
   --color-brand: var(--brand);
+  --color-ember: var(--ember);
   --color-muted-foreground: var(--muted-foreground);
   --color-muted: var(--muted);
   --color-secondary-foreground: var(--secondary-foreground);
@@ -72,6 +74,8 @@
 
   /* 朱, the one hue. Darkened until it clears 4.5:1 on the paper surface. */
   --brand: oklch(0.48 0.16 35);
+  /* The hero's accent phrase (owner pick: thin orange italic). */
+  --ember: oklch(0.56 0.17 42);
 
   --border: oklch(0.16 0 0 / 0.11);
   --input: oklch(0.16 0 0 / 0.13);
@@ -101,6 +105,7 @@
 
   /* 琥珀, the same hue raised until it reads on near black. */
   --brand: oklch(0.78 0.12 70);
+  --ember: oklch(0.74 0.16 50);
 
   --border: oklch(1 0 0 / 0.11);
   --input: oklch(1 0 0 / 0.14);
@@ -512,6 +517,60 @@ html {
   .portrait-glint > span {
     animation: none;
   }
+}
+
+/* ── Halftone portrait ──────────────────────────────────────────────── */
+
+/*
+ * The photo ends at `--cut`; below it the portrait is drawn in dots on a
+ * canvas (useHalftone.ts), and the dots spread into a fine grid behind the
+ * words. On load the cut sweeps down from the top, so the photo resolves out
+ * of the dots like a scan. It runs in CSS, not JS, so it starts with the first
+ * paint and there is no flash of the full photo before hydration.
+ *
+ * `--cut` is registered so it can animate; the canvas reads its live value.
+ * The final value is mirrored as FINAL_CUT in useHalftone.ts.
+ */
+@property --cut {
+  syntax: '<percentage>';
+  inherits: true;
+  initial-value: 62%;
+}
+
+.portrait-face {
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    #000 calc(var(--cut) - 8%),
+    transparent var(--cut)
+  );
+  mask-image: linear-gradient(
+    to bottom,
+    #000 calc(var(--cut) - 8%),
+    transparent var(--cut)
+  );
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .portrait {
+    animation: portrait-scan 1.6s cubic-bezier(0.65, 0, 0.35, 1) 0.2s both;
+  }
+}
+
+@keyframes portrait-scan {
+  from {
+    --cut: 0%;
+  }
+  to {
+    --cut: 62%;
+  }
+}
+
+.portrait-dots {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
 }
 
 @keyframes breathe {

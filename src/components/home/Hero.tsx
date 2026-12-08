@@ -2,12 +2,13 @@
 
 import { heroConfig, socialLinks } from '@/config/Hero';
 import { cn } from '@/lib/utils';
-import { ArrowUpRight, Check, Copy } from 'lucide-react';
+import { ArrowUpRight, Check, Copy, Mail } from 'lucide-react';
 import Image from 'next/image';
 import { useEffect, useRef, useState } from 'react';
 
 import { ActionLink } from '../common/ActionLink';
 import { gutterGrid } from '../common/Section';
+import { useHalftone } from './useHalftone';
 
 /**
  * The portrait turns toward the cursor, or toward the finger on a phone.
@@ -33,9 +34,21 @@ import { gutterGrid } from '../common/Section';
  * Driven from ONE rAF. Writing a style per pointermove event would schedule work
  * faster than the display can paint.
  */
-function Portrait({ className }: { className?: string }) {
+function Portrait({
+  className,
+  fieldRef,
+  textRef,
+}: {
+  className?: string;
+  /** The dot grid behind the hero's words, drawn with the portrait's dots. */
+  fieldRef: React.RefObject<HTMLCanvasElement | null>;
+  /** The name and line; on phones the dot grid starts at their top edge. */
+  textRef: React.RefObject<HTMLDivElement | null>;
+}) {
   const ref = useRef<HTMLDivElement>(null);
+  const dotsRef = useRef<HTMLCanvasElement>(null);
   const frame = useRef(0);
+  useHalftone(ref, dotsRef, fieldRef, textRef);
 
   useEffect(() => {
     const node = ref.current;
@@ -160,7 +173,7 @@ function Portrait({ className }: { className?: string }) {
             fill
             priority
             quality={90}
-            sizes="(min-width: 640px) 312px, 208px"
+            sizes="(min-width: 640px) 280px, 144px"
             // Stands on the hairline below it and fades into it: see
             // `.portrait-cutout` in globals.css.
             className="portrait-cutout object-contain object-bottom"
@@ -175,6 +188,10 @@ function Portrait({ className }: { className?: string }) {
             <span />
           </span>
         </div>
+        {/* Below the photo's cut the portrait continues in dots; outside the
+            face layer so the cut's mask does not hide them, inside the 3D
+            layer so they turn with the head. See useHalftone.ts. */}
+        <canvas ref={dotsRef} aria-hidden="true" className="portrait-dots" />
       </div>
     </div>
   );
@@ -195,25 +212,34 @@ function CopyEmail() {
           window.location.href = `mailto:${heroConfig.email}`;
         }
       }}
-      className="group/mail text-muted-foreground hover:text-foreground inline-flex min-h-11 items-center gap-1.5 text-sm transition-colors sm:min-h-0"
+      className="group/mail text-muted-foreground hover:text-foreground inline-flex min-h-11 items-center gap-1.5 text-sm transition-colors max-[390px]:min-w-8! max-sm:min-w-9 max-sm:justify-center sm:min-h-0"
       aria-label={`Copy email address ${heroConfig.email}`}
     >
-      <span className="font-mono">{heroConfig.email}</span>
+      {/* On a phone the address does not fit the one row Reach keeps, so it
+          is an envelope there; the button still copies the address. */}
+      <span className="font-mono max-sm:sr-only">{heroConfig.email}</span>
       {/* Always visible rather than hover only: touch has no hover, so a
           hover-revealed affordance would be invisible to half the visitors. */}
       {copied ? (
-        <Check className="text-foreground size-3.5" />
+        <Check className="text-foreground size-3.5 max-sm:size-4" />
       ) : (
-        <Copy className="size-3.5 opacity-50 transition-opacity group-hover/mail:opacity-100" />
+        <>
+          <Mail className="size-4 sm:hidden" aria-hidden="true" />
+          <Copy className="size-3.5 opacity-50 transition-opacity group-hover/mail:opacity-100 max-sm:hidden" />
+        </>
       )}
     </button>
   );
 }
 
-/** The gutter label of a ledger row: same register as the Experience dates. */
+/**
+ * The gutter label of a ledger row: same register as the Experience dates. It
+ * sits in the left column at every width, the content beside it (owner wanted
+ * phones to match the desktop ledger rather than stack the label on top).
+ */
 function RowLabel({ children }: { children: React.ReactNode }) {
   return (
-    <p className="text-muted-foreground col-span-2 font-mono text-[11px] leading-5 tracking-[0.14em] uppercase sm:col-span-1">
+    <p className="text-muted-foreground font-mono text-[11px] leading-5 tracking-[0.14em] uppercase">
       {children}
     </p>
   );
@@ -240,34 +266,58 @@ const profiles = socialLinks.filter((link) => link.href.startsWith('http'));
  */
 export function Hero() {
   const rule = 'border-border/70 border-b';
+  const fieldRef = useRef<HTMLCanvasElement>(null);
+  const textRef = useRef<HTMLDivElement>(null);
 
   return (
-    <section className="relative mx-auto w-full max-w-3xl px-4 pt-7 pb-4 sm:pt-11 sm:pb-12">
+    <section className="relative mx-auto w-full max-w-3xl px-4 pt-7 pb-4 sm:pt-16 sm:pb-12">
       {/* The title sits at the top right, just under the header line, in the
           section's top padding, so it labels the whole hero without adding
           height or crowding the name. */}
-      <p className="text-muted-foreground absolute top-1.5 right-4 font-mono text-[11px] leading-5 tracking-[0.14em] uppercase sm:top-3">
+      <p className="text-muted-foreground absolute top-1.5 right-4 font-mono text-[11px] leading-5 tracking-[0.14em] uppercase sm:top-5">
         {heroConfig.title}
       </p>
-      {/* Who. On a phone the photo sits at the left above the words, smaller,
-          and the name is tucked into its faded feet so photo and words read as
-          one block; everything is left aligned. The line is sized to the screen
-          (the column width over 24.6, capped at 15px) so it always fits in two
-          lines on a phone; measured, the copy needs a ratio of about 24. From sm the two share one
-          grid cell: the row takes its height from the photo, the head meets
-          the top of the row, and the photo stands at the right edge fading
-          toward the text, and the words are centred beside it vertically. The box keeps the cutout's aspect ratio, so there is
-          no empty band above the head. The left fade is a mask, and a mask
-          clips at the box by default; `no-clip` and the repeat let the hair
-          lean past the top, and the mask runs 6rem past the right edge so the
-          shadow is not cut off in a straight line there. */}
+      {/* Who. Photo and words share one grid cell at every width; the row
+          takes its height from the photo, which stands on the hairline.
+          On a phone the photo is at the left at min(9rem, 36%) and the words
+          take the rest after a 1rem gap, sitting on the photo's base; the
+          text box is a size container so the name shrinks only when it would
+          not fit one line, and the line is sized to the column (width over
+          16.8, so about 5.95cqw, capped at 15px) so it always fits in three
+          lines. From sm the photo (17.5rem) stands at the right edge fading
+          toward the text, and the name starts level with the top of the head
+          (the negative margin moves the cap height, not the line box, to the
+          hair), the line 1.25rem under it in two lines; the dot grid fills
+          the space below (owner pick A). The box keeps the cutout's aspect
+          ratio, so there is no empty band above the head. The left fade is a
+          mask, and a mask clips at the box by default; `no-clip` and the
+          repeat let the hair lean past the top, and the mask runs 6rem past
+          the right edge so the shadow is not cut off in a straight line
+          there. */}
       <div className={cn(rule, 'relative isolate grid')}>
-        <Portrait className="col-start-1 row-start-1 aspect-[1167/1190] w-[min(13rem,62%)] self-end justify-self-start sm:w-[19.5rem] sm:justify-self-end sm:[mask-image:linear-gradient(to_right,transparent,#000_8.75rem)] sm:[mask-size:calc(100%_+_6rem)_100%] sm:[mask-clip:no-clip] sm:[mask-repeat:repeat-y]" />
-        <div className="relative col-start-1 row-start-2 self-end max-sm:-mt-6 sm:row-start-1 sm:self-center sm:py-6">
-          <h1 className="text-foreground text-[2.25rem] leading-none font-bold tracking-[-0.03em] sm:text-[3.25rem]">
+        {/* The dot grid that spreads from the portrait's shoulders behind the
+            words and fades out at this block's hairline. */}
+        <canvas
+          ref={fieldRef}
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 -z-10 size-full"
+        />
+        <Portrait
+          fieldRef={fieldRef}
+          textRef={textRef}
+          className="col-start-1 row-start-1 aspect-[1167/1190] w-[min(9rem,36%)] self-end justify-self-start sm:w-[17.5rem] sm:justify-self-end sm:[mask-image:linear-gradient(to_right,transparent,#000_8.75rem)] sm:[mask-size:calc(100%_+_6rem)_100%] sm:[mask-clip:no-clip] sm:[mask-repeat:repeat-y]"
+        />
+        <div
+          ref={textRef}
+          className="relative col-start-1 row-start-1 self-end pb-3 max-sm:@container max-sm:ml-[calc(min(9rem,36%)_+_1rem)] sm:-mt-2.5 sm:self-start sm:pb-0"
+        >
+          <h1 className="text-foreground text-[min(2.25rem,15cqw)] leading-none font-bold tracking-[-0.03em] sm:text-[4.5rem]">
             {heroConfig.name}
           </h1>
-          <p className="mt-5 text-[clamp(12px,calc((100vw_-_2rem)/24.6),15px)] leading-relaxed font-medium tracking-tight sm:max-w-[24rem] sm:text-lg sm:leading-[1.6] sm:text-balance">
+          <p className="mt-3 text-[clamp(12px,5.95cqw,15px)] leading-relaxed font-medium tracking-tight sm:mt-5 sm:max-w-[33.75rem] sm:text-[22px] sm:leading-[1.5]">
+            <span className="font-accent text-ember text-[1.24em] leading-none">
+              {heroConfig.line.accent}
+            </span>{' '}
             <span className="text-foreground">{heroConfig.line.lead}</span>{' '}
             <span className="text-muted-foreground">
               {heroConfig.line.rest}
@@ -279,7 +329,7 @@ export function Hero() {
       {/* Status */}
       <div className={cn(gutterGrid, rule, 'gap-y-1 py-3 max-sm:mt-4')}>
         <RowLabel>Status</RowLabel>
-        <p className="text-foreground col-span-2 flex items-center gap-2 text-sm leading-5 sm:col-span-1 sm:col-start-2">
+        <p className="text-foreground col-start-2 flex items-center gap-2 text-sm leading-5">
           <span
             aria-hidden="true"
             className="size-1.5 shrink-0 rounded-full bg-emerald-500"
@@ -288,28 +338,31 @@ export function Hero() {
         </p>
       </div>
 
-      {/* Reach: the one primary action, then the quiet ways in. */}
-      <div className={cn(gutterGrid, 'items-center gap-y-2 pt-4')}>
+      {/* Reach: the one primary action, then the quiet ways in, on one row at
+          every width (owner asked phones to match desktop). A phone has room
+          for the button and four icons only, so there the email and profiles
+          show their icons, each a 36px target, and keep their names for
+          screen readers. Below 390px the targets narrow to 32px and the
+          button's padding to 12px, so the row stays inside the column. */}
+      <div className={cn(gutterGrid, 'items-center pt-4')}>
         <RowLabel>Reach</RowLabel>
-        <div className="col-span-2 flex flex-wrap items-center gap-x-5 gap-y-1 max-sm:justify-between sm:col-span-1 sm:col-start-2 sm:gap-y-3">
+        <div className="col-start-2 flex items-center gap-x-5 max-sm:gap-x-1 sm:flex-wrap sm:gap-y-3">
           <ActionLink
             href="/projects"
+            className="shrink-0 whitespace-nowrap max-[390px]:px-3! max-sm:px-3.5"
             icon={<ArrowUpRight className="size-3.5" aria-hidden="true" />}
           >
             See the work
           </ActionLink>
           <CopyEmail />
-          <span className="flex items-center gap-5 max-sm:w-full sm:gap-4">
+          <span className="flex items-center gap-4 max-sm:gap-0">
             {profiles.map((link) => (
               <a
                 key={link.name}
                 href={link.href}
                 target="_blank"
                 rel="noopener noreferrer"
-                className={`text-muted-foreground hover:text-foreground inline-flex min-h-11 items-center gap-1.5 text-sm transition-colors sm:min-h-0 [&>svg]:size-3.5 ${
-                  // Icon only, so it needs its own touch width.
-                  link.name === 'Twitter' ? 'min-w-11 sm:min-w-0' : ''
-                }`}
+                className="text-muted-foreground hover:text-foreground inline-flex min-h-11 items-center gap-1.5 text-sm transition-colors max-[390px]:min-w-8! max-sm:min-w-9 max-sm:justify-center sm:min-h-0 [&>svg]:size-3.5 max-sm:[&>svg]:size-4"
               >
                 {link.icon}
                 {/* The X logo already reads as the name; a visible "X" beside
@@ -317,7 +370,7 @@ export function Hero() {
                 {link.name === 'Twitter' ? (
                   <span className="sr-only">X</span>
                 ) : (
-                  link.name
+                  <span className="max-sm:sr-only">{link.name}</span>
                 )}
               </a>
             ))}

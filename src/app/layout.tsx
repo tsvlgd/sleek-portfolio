@@ -7,7 +7,7 @@ import { SpotlightProvider } from '@/components/common/SpotlightProvider';
 import { ThemeProvider } from '@/components/common/ThemeProviders';
 import { TrailingCat } from '@/components/common/TrailingCat';
 import { generateMetadata as getMetadata } from '@/config/Meta';
-import { Inter, JetBrains_Mono } from 'next/font/google';
+import { Instrument_Serif, Inter, JetBrains_Mono } from 'next/font/google';
 
 import './globals.css';
 
@@ -28,6 +28,15 @@ const jetbrains = JetBrains_Mono({
   variable: '--font-jetbrains',
 });
 
+/** The hero's accent phrase only: a thin italic, set in `--ember`. */
+const instrument = Instrument_Serif({
+  weight: '400',
+  style: 'italic',
+  subsets: ['latin'],
+  display: 'swap',
+  variable: '--font-instrument',
+});
+
 export const metadata = getMetadata('/');
 
 export default function RootLayout({
@@ -38,7 +47,7 @@ export default function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning>
       <body
-        className={`${inter.variable} ${jetbrains.variable} font-sans antialiased`}
+        className={`${inter.variable} ${jetbrains.variable} ${instrument.variable} font-sans antialiased`}
       >
         <a
           href="#main"

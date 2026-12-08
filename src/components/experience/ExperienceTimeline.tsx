@@ -19,6 +19,25 @@ import { StatusLabel } from '../common/StatusLabel';
  * not on the `li`: the scroll reveal leaves an inline opacity on the `li`
  * when it finishes, which would override a class on the same element.
  */
+/**
+ * The timeline's columns on top of the shared gutter grid. The date column is
+ * a little wider on phones so "to Oct 2026" stays on one line, and the gap
+ * between the rail and the roles is wider than the ledger's (owner asked for
+ * clear separation between dates and roles).
+ */
+const timelineGrid =
+  'max-sm:grid-cols-[5.5rem_minmax(0,1fr)] max-sm:gap-x-6 sm:gap-x-12';
+
+/**
+ * Home page only, from sm: the rail sits midway between the dates and the
+ * roles. The date column is the longest date ("to Oct 2026", 79px at 12px and
+ * 86px at 13px) plus 2.5rem, and the roles are padded 2.5rem past the rail, so
+ * the space is the same on both sides of it (owner asked for the rail in the
+ * middle of dates and roles).
+ */
+const splitGrid =
+  'sm:grid-cols-[7.5rem_minmax(0,1fr)] sm:gap-x-0 lg:grid-cols-[8rem_minmax(0,1fr)]';
+
 export function ExperienceTimeline({
   detailed = false,
 }: {
@@ -35,8 +54,8 @@ export function ExperienceTimeline({
             <div
               className={cn(
                 gutterGrid,
-                // A little wider on phones so "to Oct 2026" stays on one line.
-                'max-sm:grid-cols-[5.5rem_minmax(0,1fr)]',
+                timelineGrid,
+                !detailed && splitGrid,
                 'transition-opacity duration-300 group-hover/list:opacity-35 hover:!opacity-100',
                 detailed ? 'pb-12' : 'pb-7 sm:pb-9',
               )}
@@ -81,7 +100,7 @@ export function ExperienceTimeline({
                 </span>
               </div>
 
-              <div className="min-w-0">
+              <div className={cn('min-w-0', !detailed && 'sm:pl-10')}>
                 {/* Role first, the company under it with its mark, then the
                     place. Every line, the highlights and the tools share one
                     left edge; the mark sits inline with the company name it

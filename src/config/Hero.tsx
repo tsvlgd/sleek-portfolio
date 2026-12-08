@@ -23,10 +23,13 @@ export const heroConfig = {
   /**
    * The same words as `statement`, set as one sentence for the hero, so it
    * reads as a line rather than a keyword list. `statement` stays as written
-   * because llms.txt quotes it. `lead` is in ink, `rest` in the supporting tone.
+   * because llms.txt quotes it. `accent` is set in the thin orange italic,
+   * `lead` in ink, `rest` in the supporting tone; read together they are one
+   * sentence.
    */
   line: {
-    lead: 'Full stack AI engineer and AI agent engineer,',
+    accent: 'Full stack AI engineer',
+    lead: 'and AI agent engineer,',
     rest: 'working across LLMs, agentic systems and LLMOps.',
   },
 
