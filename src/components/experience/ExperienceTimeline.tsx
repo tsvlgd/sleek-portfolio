@@ -29,12 +29,14 @@ const timelineGrid =
   'max-sm:grid-cols-[5.5rem_minmax(0,1fr)] max-sm:gap-x-6 sm:gap-x-12';
 
 /**
- * Home page only, from sm: dates on the left half, the rail on the centre
- * line of the column, roles in the right half (owner's pick: a clear left
- * and right split). The roles' padding is the gap, so the rail sits exactly
- * on the centre.
+ * Home page only, from sm: the rail sits midway between the dates and the
+ * roles. The date column is the longest date ("to Oct 2026", 79px at 12px and
+ * 86px at 13px) plus 2.5rem, and the roles are padded 2.5rem past the rail, so
+ * the space is the same on both sides of it (owner asked for the rail in the
+ * middle of dates and roles).
  */
-const splitGrid = 'sm:grid-cols-2 sm:gap-x-0';
+const splitGrid =
+  'sm:grid-cols-[7.5rem_minmax(0,1fr)] sm:gap-x-0 lg:grid-cols-[8rem_minmax(0,1fr)]';
 
 export function ExperienceTimeline({
   detailed = false,
@@ -98,7 +100,7 @@ export function ExperienceTimeline({
                 </span>
               </div>
 
-              <div className={cn('min-w-0', !detailed && 'sm:pl-12')}>
+              <div className={cn('min-w-0', !detailed && 'sm:pl-10')}>
                 {/* Role first, the company under it with its mark, then the
                     place. Every line, the highlights and the tools share one
                     left edge; the mark sits inline with the company name it

@@ -247,10 +247,12 @@ background the original file had. A new company needs its mask generated from
 the original logo the same way.
 
 On the home page the label, heading and dates start on the page's left
-edge. From `sm` the timeline splits the column in half: dates in the left
-half, the rail on the centre line, roles in the right half 3rem past it
-(`splitGrid`, owner pick of two layouts), and "Show all work experiences" is
-centred under it. Phones keep the dates column (`5.5rem`) with 1.5rem to the
+edge. From `sm` the timeline and its link take at most 60% of the column
+(owner: the section must not span the full width), and the rail sits midway
+between the dates and the roles: the date column is the longest date plus
+2.5rem (`splitGrid`: 7.5rem, 8rem from `lg`) and the roles are padded 2.5rem
+past the rail, measured equal at about 40px each side. Long places wrap to a
+second line. "Show all work experiences" is centred under the timeline. Phones keep the dates column (`5.5rem`) with 1.5rem to the
 roles. The work page keeps the ledger gutter. On phones the home timeline steps down one
 size: role 17px, company 15px, dates and place 12px, 28px between roles
 (before the 90% page scale). The work page keeps its sizes.
