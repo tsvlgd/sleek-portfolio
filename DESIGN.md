@@ -153,8 +153,9 @@ same register as the Experience dates (Status, Reach).
   photo's base, `0.75rem` above the hairline (owner's rule, phones and
   desktop). The title (`heroConfig.title`) sits at the top right of the hero,
   just under the header line, in the section's top padding.
-  On a phone the portrait is at the left at `min(12rem, 48%)` and the name and
-  line take the right 60%, overlapping the photo's faded right shoulder. The
+  On a phone the portrait is at the left at `min(9rem, 36%)` and the name and
+  line take the rest after a `1rem` gap (owner wanted a clear gap, no
+  overlap). The
   text box is a size container: the name is `min(2.25rem, 15cqw)` so it only
   shrinks when one line would not fit, and the line is
   `clamp(12px, 5.95cqw, 15px)` so it always runs to three lines (measured at
@@ -204,10 +205,9 @@ same register as the Experience dates (Status, Reach).
 - **Reach**: the one primary action, the email with its copy control, and the
   profiles as quiet text links. Status and Reach keep the ledger on phones
   too: the mono label in the left column, the content beside it (owner asked
-  phones to match desktop). On a phone Reach wraps: the action and the email
-  on the first line (the email drops to its own line below 390px), the
-  profiles on the next; the label stays on the first line, centred on the
-  button. Status is `1rem` below the hero's hairline on phones.
+  phones to match desktop). Reach is one row at every width; on a phone that
+  only fits as the button plus four 36px icons (email copy, GitHub, LinkedIn,
+  X), names kept for screen readers. Status is `1rem` below the hero's hairline on phones.
 
 `heroConfig.statement` keeps the LinkedIn wording because llms.txt quotes it;
 the hero reads `heroConfig.line`, which uses the same words.

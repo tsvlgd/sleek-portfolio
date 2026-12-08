@@ -2,7 +2,7 @@
 
 import { heroConfig, socialLinks } from '@/config/Hero';
 import { cn } from '@/lib/utils';
-import { ArrowUpRight, Check, Copy } from 'lucide-react';
+import { ArrowUpRight, Check, Copy, Mail } from 'lucide-react';
 import Image from 'next/image';
 import { useEffect, useRef, useState } from 'react';
 
@@ -212,16 +212,21 @@ function CopyEmail() {
           window.location.href = `mailto:${heroConfig.email}`;
         }
       }}
-      className="group/mail text-muted-foreground hover:text-foreground inline-flex min-h-11 items-center gap-1.5 text-sm transition-colors sm:min-h-0"
+      className="group/mail text-muted-foreground hover:text-foreground inline-flex min-h-11 items-center gap-1.5 text-sm transition-colors max-sm:min-w-9 max-sm:justify-center sm:min-h-0"
       aria-label={`Copy email address ${heroConfig.email}`}
     >
-      <span className="font-mono">{heroConfig.email}</span>
+      {/* On a phone the address does not fit the one row Reach keeps, so it
+          is an envelope there; the button still copies the address. */}
+      <span className="font-mono max-sm:sr-only">{heroConfig.email}</span>
       {/* Always visible rather than hover only: touch has no hover, so a
           hover-revealed affordance would be invisible to half the visitors. */}
       {copied ? (
-        <Check className="text-foreground size-3.5" />
+        <Check className="text-foreground size-3.5 max-sm:size-4" />
       ) : (
-        <Copy className="size-3.5 opacity-50 transition-opacity group-hover/mail:opacity-100" />
+        <>
+          <Mail className="size-4 sm:hidden" aria-hidden="true" />
+          <Copy className="size-3.5 opacity-50 transition-opacity group-hover/mail:opacity-100 max-sm:hidden" />
+        </>
       )}
     </button>
   );
@@ -232,20 +237,9 @@ function CopyEmail() {
  * sits in the left column at every width, the content beside it (owner wanted
  * phones to match the desktop ledger rather than stack the label on top).
  */
-function RowLabel({
-  children,
-  className,
-}: {
-  children: React.ReactNode;
-  className?: string;
-}) {
+function RowLabel({ children }: { children: React.ReactNode }) {
   return (
-    <p
-      className={cn(
-        'text-muted-foreground font-mono text-[11px] leading-5 tracking-[0.14em] uppercase',
-        className,
-      )}
-    >
+    <p className="text-muted-foreground font-mono text-[11px] leading-5 tracking-[0.14em] uppercase">
       {children}
     </p>
   );
@@ -308,11 +302,11 @@ export function Hero() {
         <Portrait
           fieldRef={fieldRef}
           textRef={textRef}
-          className="col-start-1 row-start-1 aspect-[1167/1190] w-[min(12rem,48%)] self-end justify-self-start sm:w-[19.5rem] sm:justify-self-end sm:[mask-image:linear-gradient(to_right,transparent,#000_8.75rem)] sm:[mask-size:calc(100%_+_6rem)_100%] sm:[mask-clip:no-clip] sm:[mask-repeat:repeat-y]"
+          className="col-start-1 row-start-1 aspect-[1167/1190] w-[min(9rem,36%)] self-end justify-self-start sm:w-[19.5rem] sm:justify-self-end sm:[mask-image:linear-gradient(to_right,transparent,#000_8.75rem)] sm:[mask-size:calc(100%_+_6rem)_100%] sm:[mask-clip:no-clip] sm:[mask-repeat:repeat-y]"
         />
         <div
           ref={textRef}
-          className="relative col-start-1 row-start-1 self-end pb-3 max-sm:@container max-sm:ml-[40%]"
+          className="relative col-start-1 row-start-1 self-end pb-3 max-sm:@container max-sm:ml-[calc(min(9rem,36%)_+_1rem)]"
         >
           <h1 className="text-foreground text-[min(2.25rem,15cqw)] leading-none font-bold tracking-[-0.03em] sm:text-[3.25rem]">
             {heroConfig.name}
@@ -338,30 +332,30 @@ export function Hero() {
         </p>
       </div>
 
-      {/* Reach: the one primary action, then the quiet ways in. */}
-      {/* On a phone the links wrap to a second line, so the label stays on the
-          first one, centred on the button, rather than floating between. */}
-      <div className={cn(gutterGrid, 'items-center pt-4 max-sm:items-start')}>
-        <RowLabel className="max-sm:mt-2.5">Reach</RowLabel>
-        <div className="col-start-2 flex flex-wrap items-center gap-x-5 gap-y-1 sm:gap-y-3">
+      {/* Reach: the one primary action, then the quiet ways in, on one row at
+          every width (owner asked phones to match desktop). A phone has room
+          for the button and four icons only, so there the email and profiles
+          show their icons, each a 36px target, and keep their names for
+          screen readers. */}
+      <div className={cn(gutterGrid, 'items-center pt-4')}>
+        <RowLabel>Reach</RowLabel>
+        <div className="col-start-2 flex items-center gap-x-5 max-sm:gap-x-1 sm:flex-wrap sm:gap-y-3">
           <ActionLink
             href="/projects"
+            className="shrink-0 whitespace-nowrap max-sm:px-3.5"
             icon={<ArrowUpRight className="size-3.5" aria-hidden="true" />}
           >
             See the work
           </ActionLink>
           <CopyEmail />
-          <span className="flex items-center gap-5 sm:gap-4">
+          <span className="flex items-center gap-4 max-sm:gap-0">
             {profiles.map((link) => (
               <a
                 key={link.name}
                 href={link.href}
                 target="_blank"
                 rel="noopener noreferrer"
-                className={`text-muted-foreground hover:text-foreground inline-flex min-h-11 items-center gap-1.5 text-sm transition-colors sm:min-h-0 [&>svg]:size-3.5 ${
-                  // Icon only, so it needs its own touch width.
-                  link.name === 'Twitter' ? 'min-w-11 sm:min-w-0' : ''
-                }`}
+                className="text-muted-foreground hover:text-foreground inline-flex min-h-11 items-center gap-1.5 text-sm transition-colors max-sm:min-w-9 max-sm:justify-center sm:min-h-0 [&>svg]:size-3.5 max-sm:[&>svg]:size-4"
               >
                 {link.icon}
                 {/* The X logo already reads as the name; a visible "X" beside
@@ -369,7 +363,7 @@ export function Hero() {
                 {link.name === 'Twitter' ? (
                   <span className="sr-only">X</span>
                 ) : (
-                  link.name
+                  <span className="max-sm:sr-only">{link.name}</span>
                 )}
               </a>
             ))}
