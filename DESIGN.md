@@ -246,12 +246,12 @@ and 65% ink by `CompanyMark`. All four read as one greyscale set in both themes,
 background the original file had. A new company needs its mask generated from
 the original logo the same way.
 
-On the home page the label, heading, timeline and link are centred as one
-block in the column (`w-fit`, `mx-auto`, `max-w-full`), as wide as the
-timeline's longest line, so the roles do not leave the right half of the
-column empty and the heading starts on the timeline's left edge. The gap
-between the rail and the roles is wider than the ledger's (`timelineGrid`:
-1.5rem on phones, 3rem from `sm`), so dates and roles read as two sides. On phones the home timeline steps down one
+On the home page the label, heading and dates start on the page's left
+edge. From `sm` the timeline splits the column in half: dates in the left
+half, the rail on the centre line, roles in the right half 3rem past it
+(`splitGrid`, owner pick of two layouts), and "Show all work experiences" is
+centred under it. Phones keep the dates column (`5.5rem`) with 1.5rem to the
+roles. The work page keeps the ledger gutter. On phones the home timeline steps down one
 size: role 17px, company 15px, dates and place 12px, 28px between roles
 (before the 90% page scale). The work page keeps its sizes.
 

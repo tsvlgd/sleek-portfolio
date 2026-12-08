@@ -23,11 +23,18 @@ import { StatusLabel } from '../common/StatusLabel';
  * The timeline's columns on top of the shared gutter grid. The date column is
  * a little wider on phones so "to Oct 2026" stays on one line, and the gap
  * between the rail and the roles is wider than the ledger's (owner asked for
- * clear separation between dates and roles). Shared with the link under the
- * home timeline so it starts on the roles' edge.
+ * clear separation between dates and roles).
  */
-export const timelineGrid =
+const timelineGrid =
   'max-sm:grid-cols-[5.5rem_minmax(0,1fr)] max-sm:gap-x-6 sm:gap-x-12';
+
+/**
+ * Home page only, from sm: dates on the left half, the rail on the centre
+ * line of the column, roles in the right half (owner's pick: a clear left
+ * and right split). The roles' padding is the gap, so the rail sits exactly
+ * on the centre.
+ */
+const splitGrid = 'sm:grid-cols-2 sm:gap-x-0';
 
 export function ExperienceTimeline({
   detailed = false,
@@ -46,6 +53,7 @@ export function ExperienceTimeline({
               className={cn(
                 gutterGrid,
                 timelineGrid,
+                !detailed && splitGrid,
                 'transition-opacity duration-300 group-hover/list:opacity-35 hover:!opacity-100',
                 detailed ? 'pb-12' : 'pb-7 sm:pb-9',
               )}
@@ -90,7 +98,7 @@ export function ExperienceTimeline({
                 </span>
               </div>
 
-              <div className="min-w-0">
+              <div className={cn('min-w-0', !detailed && 'sm:pl-12')}>
                 {/* Role first, the company under it with its mark, then the
                     place. Every line, the highlights and the tools share one
                     left edge; the mark sits inline with the company name it
