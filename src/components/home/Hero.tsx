@@ -7,7 +7,6 @@ import Image from 'next/image';
 import { useEffect, useRef, useState } from 'react';
 
 import { ActionLink } from '../common/ActionLink';
-import { gutterGrid } from '../common/Section';
 import { useHalftone } from './useHalftone';
 
 /**
@@ -212,7 +211,7 @@ function CopyEmail() {
           window.location.href = `mailto:${heroConfig.email}`;
         }
       }}
-      className="group/mail text-muted-foreground hover:text-foreground inline-flex min-h-11 items-center gap-1.5 text-sm transition-colors max-[390px]:min-w-8! max-sm:min-w-9 max-sm:justify-center sm:min-h-0"
+      className="group/mail text-muted-foreground hover:text-foreground inline-flex min-h-11 items-center gap-1.5 text-sm transition-colors max-sm:min-w-9 max-sm:justify-center sm:min-h-0"
       aria-label={`Copy email address ${heroConfig.email}`}
     >
       {/* On a phone the address does not fit the one row Reach keeps, so it
@@ -233,15 +232,56 @@ function CopyEmail() {
 }
 
 /**
- * The gutter label of a ledger row: same register as the Experience dates. It
- * sits in the left column at every width, the content beside it (owner wanted
- * phones to match the desktop ledger rather than stack the label on top).
+ * Availability, then the one primary action and the quiet ways in. Rendered
+ * twice by the hero, once per layout, because the two places differ in more
+ * than position: on desktop it continues the text column; on a phone it runs
+ * full width under the hero, the button at the left and the email and
+ * profiles as icons pushed to the right edge (names kept for screen readers),
+ * so the row spans the column instead of stopping halfway (owner).
  */
-function RowLabel({ children }: { children: React.ReactNode }) {
+function Reach({ className }: { className?: string }) {
   return (
-    <p className="text-muted-foreground font-mono text-[11px] leading-5 tracking-[0.14em] uppercase">
-      {children}
-    </p>
+    <div className={className}>
+      <p className="text-foreground flex items-center gap-2 text-sm leading-5">
+        <span
+          aria-hidden="true"
+          className="size-1.5 shrink-0 rounded-full bg-emerald-500"
+        />
+        {heroConfig.availability}
+      </p>
+      <div className="mt-3 flex items-center justify-between gap-x-5 sm:mt-4 sm:justify-start">
+        <ActionLink
+          href="/projects"
+          className="shrink-0 whitespace-nowrap max-sm:px-3.5"
+          icon={<ArrowUpRight className="size-3.5" aria-hidden="true" />}
+        >
+          See the work
+        </ActionLink>
+        <span className="flex items-center gap-5 max-sm:gap-1">
+          <CopyEmail />
+          <span className="flex items-center gap-4 max-sm:gap-1">
+            {profiles.map((link) => (
+              <a
+                key={link.name}
+                href={link.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-muted-foreground hover:text-foreground inline-flex min-h-11 items-center gap-1.5 text-sm transition-colors max-sm:min-w-9 max-sm:justify-center sm:min-h-0 [&>svg]:size-3.5 max-sm:[&>svg]:size-4"
+              >
+                {link.icon}
+                {/* The X logo already reads as the name; a visible "X" beside
+                    it read as the link twice. */}
+                {link.name === 'Twitter' ? (
+                  <span className="sr-only">X</span>
+                ) : (
+                  <span className="max-sm:sr-only">{link.name}</span>
+                )}
+              </a>
+            ))}
+          </span>
+        </span>
+      </div>
+    </div>
   );
 }
 
@@ -294,7 +334,10 @@ export function Hero() {
           repeat let the hair lean past the top, and the mask runs 6rem past
           the right edge so the shadow is not cut off in a straight line
           there. */}
-      <div className={cn(rule, 'relative isolate grid')}>
+      {/* On desktop the hero has no hairline of its own: the actions moved
+          up beside the photo, and a second line above the section divider
+          left an empty band (owner). Phones keep it between hero and actions. */}
+      <div className={cn(rule, 'relative isolate grid sm:border-b-0')}>
         {/* The dot grid that spreads from the portrait's shoulders behind the
             words and fades out at this block's hairline. */}
         <canvas
@@ -311,7 +354,7 @@ export function Hero() {
           ref={textRef}
           className="relative col-start-1 row-start-1 self-end pb-3 max-sm:@container max-sm:ml-[calc(min(9rem,36%)_+_1rem)] sm:-mt-2.5 sm:self-start sm:pb-0"
         >
-          <h1 className="text-foreground text-[min(2.25rem,15cqw)] leading-none font-bold tracking-[-0.03em] sm:text-[4.5rem]">
+          <h1 className="text-foreground pt-5 text-[min(2.25rem,15cqw)] leading-none font-bold tracking-[-0.05em] sm:text-[4.5rem]">
             {heroConfig.name}
           </h1>
           <p className="mt-3 text-[clamp(12px,5.95cqw,15px)] leading-relaxed font-medium tracking-tight sm:mt-5 sm:max-w-[33.75rem] sm:text-[22px] sm:leading-[1.5]">
@@ -323,60 +366,14 @@ export function Hero() {
               {heroConfig.line.rest}
             </span>
           </p>
+          {/* Desktop: status and actions continue the text column, in the
+              space beside the photo's shoulders (owner pick A). */}
+          <Reach className="mt-8 max-sm:hidden" />
         </div>
       </div>
 
-      {/* Status */}
-      <div className={cn(gutterGrid, rule, 'gap-y-1 py-3 max-sm:mt-4')}>
-        <RowLabel>Status</RowLabel>
-        <p className="text-foreground col-start-2 flex items-center gap-2 text-sm leading-5">
-          <span
-            aria-hidden="true"
-            className="size-1.5 shrink-0 rounded-full bg-emerald-500"
-          />
-          {heroConfig.availability}
-        </p>
-      </div>
-
-      {/* Reach: the one primary action, then the quiet ways in, on one row at
-          every width (owner asked phones to match desktop). A phone has room
-          for the button and four icons only, so there the email and profiles
-          show their icons, each a 36px target, and keep their names for
-          screen readers. Below 390px the targets narrow to 32px and the
-          button's padding to 12px, so the row stays inside the column. */}
-      <div className={cn(gutterGrid, 'items-center pt-4')}>
-        <RowLabel>Reach</RowLabel>
-        <div className="col-start-2 flex items-center gap-x-5 max-sm:gap-x-1 sm:flex-wrap sm:gap-y-3">
-          <ActionLink
-            href="/projects"
-            className="shrink-0 whitespace-nowrap max-[390px]:px-3! max-sm:px-3.5"
-            icon={<ArrowUpRight className="size-3.5" aria-hidden="true" />}
-          >
-            See the work
-          </ActionLink>
-          <CopyEmail />
-          <span className="flex items-center gap-4 max-sm:gap-0">
-            {profiles.map((link) => (
-              <a
-                key={link.name}
-                href={link.href}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-muted-foreground hover:text-foreground inline-flex min-h-11 items-center gap-1.5 text-sm transition-colors max-[390px]:min-w-8! max-sm:min-w-9 max-sm:justify-center sm:min-h-0 [&>svg]:size-3.5 max-sm:[&>svg]:size-4"
-              >
-                {link.icon}
-                {/* The X logo already reads as the name; a visible "X" beside
-                    it read as the link twice. */}
-                {link.name === 'Twitter' ? (
-                  <span className="sr-only">X</span>
-                ) : (
-                  <span className="max-sm:sr-only">{link.name}</span>
-                )}
-              </a>
-            ))}
-          </span>
-        </div>
-      </div>
+      {/* Phones: status and actions sit under the hero, full width. */}
+      <Reach className="pt-4 sm:hidden" />
     </section>
   );
 }

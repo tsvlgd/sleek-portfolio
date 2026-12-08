@@ -206,14 +206,15 @@ same register as the Experience dates (Status, Reach).
   resolution (1167 by 1190), served through `next/image` at quality 90, so it
   stays sharp on 3x screens and under browser zoom. Regenerate the mask and the
   glint ring (`me2-cutout-edge.png`) from its alpha whenever it changes.
-- **Status**: the green dot and `heroConfig.availability`. Must stay true.
-- **Reach**: the one primary action, the email with its copy control, and the
-  profiles as quiet text links. Status and Reach keep the ledger on phones
-  too: the mono label in the left column, the content beside it (owner asked
-  phones to match desktop). Reach is one row at every width; on a phone that
-  only fits as the button plus four 36px icons (email copy, GitHub, LinkedIn,
-  X), names kept for screen readers. Below 390px the icons narrow to 32px and
-  the button's side padding to 12px so the row stays inside the column at 360. Status is `1rem` below the hero's hairline on phones.
+- **Status and Reach** (owner pick A of three): no labels and no ledger rows.
+  The green dot with `heroConfig.availability`, then the one primary action,
+  the email with its copy control and the profiles. On desktop they continue
+  the hero's text column under the line, beside the photo's shoulders, and the
+  hero has no hairline of its own (a second line above the section divider
+  made an empty band). On phones they sit full width under the hero's
+  hairline: the button at the left, the email and profiles as 36px icons
+  pushed to the right edge, names kept for screen readers. One `Reach`
+  component in `Hero.tsx`, rendered once per layout.
 
 `heroConfig.statement` keeps the LinkedIn wording because llms.txt quotes it;
 the hero reads `heroConfig.line`, which uses the same words.
