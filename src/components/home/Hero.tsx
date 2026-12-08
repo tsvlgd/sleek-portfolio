@@ -173,7 +173,7 @@ function Portrait({
             fill
             priority
             quality={90}
-            sizes="(min-width: 640px) 312px, 208px"
+            sizes="(min-width: 640px) 280px, 144px"
             // Stands on the hairline below it and fades into it: see
             // `.portrait-cutout` in globals.css.
             className="portrait-cutout object-contain object-bottom"
@@ -277,20 +277,23 @@ export function Hero() {
       <p className="text-muted-foreground absolute top-1.5 right-4 font-mono text-[11px] leading-5 tracking-[0.14em] uppercase sm:top-3">
         {heroConfig.title}
       </p>
-      {/* Who. Photo and words share one grid cell at every width, and both
-          stand on the hairline: the row takes its height from the photo, and
-          the words sit at the bottom, on the photo's base (owner's rule).
-          On a phone the photo is at the left at min(12rem, 48%) and the words
-          take the right 60%, overlapping the photo's faded right shoulder; the
+      {/* Who. Photo and words share one grid cell at every width; the row
+          takes its height from the photo, which stands on the hairline.
+          On a phone the photo is at the left at min(9rem, 36%) and the words
+          take the rest after a 1rem gap, sitting on the photo's base; the
           text box is a size container so the name shrinks only when it would
           not fit one line, and the line is sized to the column (width over
           16.8, so about 5.95cqw, capped at 15px) so it always fits in three
-          lines. From sm the photo stands at the right edge fading toward the
-          text. The box keeps the cutout's aspect ratio, so there is no empty
-          band above the head. The left fade is a mask, and a mask clips at the
-          box by default; `no-clip` and the repeat let the hair lean past the
-          top, and the mask runs 6rem past the right edge so the shadow is not
-          cut off in a straight line there. */}
+          lines. From sm the photo (17.5rem) stands at the right edge fading
+          toward the text, and the name starts level with the top of the head
+          (the negative margin moves the cap height, not the line box, to the
+          hair), the line 1.25rem under it in two lines; the dot grid fills
+          the space below (owner pick A). The box keeps the cutout's aspect
+          ratio, so there is no empty band above the head. The left fade is a
+          mask, and a mask clips at the box by default; `no-clip` and the
+          repeat let the hair lean past the top, and the mask runs 6rem past
+          the right edge so the shadow is not cut off in a straight line
+          there. */}
       <div className={cn(rule, 'relative isolate grid')}>
         {/* The dot grid that spreads from the portrait's shoulders behind the
             words and fades out at this block's hairline. */}
@@ -302,16 +305,19 @@ export function Hero() {
         <Portrait
           fieldRef={fieldRef}
           textRef={textRef}
-          className="col-start-1 row-start-1 aspect-[1167/1190] w-[min(9rem,36%)] self-end justify-self-start sm:w-[19.5rem] sm:justify-self-end sm:[mask-image:linear-gradient(to_right,transparent,#000_8.75rem)] sm:[mask-size:calc(100%_+_6rem)_100%] sm:[mask-clip:no-clip] sm:[mask-repeat:repeat-y]"
+          className="col-start-1 row-start-1 aspect-[1167/1190] w-[min(9rem,36%)] self-end justify-self-start sm:w-[17.5rem] sm:justify-self-end sm:[mask-image:linear-gradient(to_right,transparent,#000_8.75rem)] sm:[mask-size:calc(100%_+_6rem)_100%] sm:[mask-clip:no-clip] sm:[mask-repeat:repeat-y]"
         />
         <div
           ref={textRef}
-          className="relative col-start-1 row-start-1 self-end pb-3 max-sm:@container max-sm:ml-[calc(min(9rem,36%)_+_1rem)]"
+          className="relative col-start-1 row-start-1 self-end pb-3 max-sm:@container max-sm:ml-[calc(min(9rem,36%)_+_1rem)] sm:-mt-2.5 sm:self-start sm:pb-0"
         >
-          <h1 className="text-foreground text-[min(2.25rem,15cqw)] leading-none font-bold tracking-[-0.03em] sm:text-[3.25rem]">
+          <h1 className="text-foreground text-[min(2.25rem,15cqw)] leading-none font-bold tracking-[-0.03em] sm:text-[4.5rem]">
             {heroConfig.name}
           </h1>
-          <p className="mt-3 text-[clamp(12px,5.95cqw,15px)] leading-relaxed font-medium tracking-tight sm:mt-5 sm:max-w-[24rem] sm:text-lg sm:leading-[1.6] sm:text-balance">
+          <p className="mt-3 text-[clamp(12px,5.95cqw,15px)] leading-relaxed font-medium tracking-tight sm:mt-5 sm:max-w-[33.75rem] sm:text-[22px] sm:leading-[1.5]">
+            <span className="font-accent text-ember text-[1.24em] leading-none">
+              {heroConfig.line.accent}
+            </span>{' '}
             <span className="text-foreground">{heroConfig.line.lead}</span>{' '}
             <span className="text-muted-foreground">
               {heroConfig.line.rest}

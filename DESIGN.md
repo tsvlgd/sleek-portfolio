@@ -148,10 +148,14 @@ same register as the Experience dates (Status, Reach).
 
 - **Who**: the name (`h1`, `2.25rem`, `3.25rem` from `sm`, bold, `-0.03em`)
   and the statement as one sentence (`heroConfig.line`, first clause in ink,
-  rest muted). Photo and words share one grid cell at every width and both
-  stand on the hairline: the words sit at the bottom of the row, on the
-  photo's base, `0.75rem` above the hairline (owner's rule, phones and
-  desktop). The title (`heroConfig.title`) sits at the top right of the hero,
+  rest muted), with the opening phrase (`heroConfig.line.accent`, "Full stack
+  AI engineer") in a thin orange italic: Instrument Serif Italic at 1.24em in
+  `--ember`, the one place either is used. No text effects on it (owner
+  rejected a write on reveal). Photo and words share one grid cell at every
+  width. On phones the words sit on the photo's base, `0.75rem` above the
+  hairline. From `sm` the name (4.5rem) starts level with the top of the head
+  and the line (22px, two lines, max 33.75rem) follows `1.25rem` below; the
+  dot grid fills the space beneath (owner pick A of two desktop GIFs). The title (`heroConfig.title`) sits at the top right of the hero,
   just under the header line, in the section's top padding.
   On a phone the portrait is at the left at `min(9rem, 36%)` and the name and
   line take the rest after a `1rem` gap (owner wanted a clear gap, no
@@ -160,7 +164,7 @@ same register as the Experience dates (Status, Reach).
   shrinks when one line would not fit, and the line is
   `clamp(12px, 5.95cqw, 15px)` so it always runs to three lines (measured at
   360, 390 and 430); change the factor if the copy changes length. The dot
-  grid starts at the top of the words on phones. From `sm` the head meets the
+  grid starts at the top of the words on phones. From `sm` the photo is 17.5rem and the head meets the
   top of the row (the box keeps the cutout's `1167 / 1190` aspect
   ratio); the photo stands at the right edge and fades out toward the text (an
   8.75rem ramp in a mask with `no-clip` that runs 6rem past the box's right
