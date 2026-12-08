@@ -154,8 +154,10 @@ same register as the Experience dates (Status, Reach).
   the hairline. The name
   and line are `1.25rem` apart. The title (`heroConfig.title`) sits at the top
   right of the hero, just under the header line, in the section's top padding.
-  On a phone the portrait sits at the left above the words at
-  `min(13rem, 62%)`, the name tucked `1.5rem` into its faded feet so photo and
+  On a phone the portrait sits above the words at `min(13rem, 62%)`, moved
+  35% of the free width from the left edge toward the centre (owner asked for
+  "a little centred, not fully"; the words stay full width and left aligned),
+  the name tucked `1.5rem` into its faded feet so photo and
   words read as one block, all left aligned. The line is sized to the screen
   (`clamp(12px, (100vw - 2rem) / 24.6, 15px)`) so it fits in two lines on every
   phone; change the divisor if the copy changes length. From `sm` the portrait and words
@@ -174,6 +176,18 @@ same register as the Experience dates (Status, Reach).
   soft light blend, lit near the pointer and shaded on the far side). Both are
   clipped by `me2-cutout-mask.png`, a 15 KB alpha mask; never use the photo
   itself as a CSS mask, because CSS images skip the image optimiser.
+- **Halftone portrait** (owner pick E from the dot portrait mockups, phones
+  and desktop): the photo ends at `--cut` (62% of its height) and below it the
+  portrait continues in dots drawn from `me2-dots.png` (a 72 column greyscale
+  map of the cutout, 3 KB), inside the 3D layer so they turn with the head.
+  The dots spread into a fine grid behind the words that fades out at the
+  hero's hairline, with a slow wave. On load the cut sweeps down once in CSS
+  (`portrait-scan`, 1.6s) behind a 1px brand line, so the photo resolves out
+  of the dots. `useHalftone.ts` draws both canvases at about 30fps only while
+  the hero is on screen; under reduced motion it draws the final state once.
+  Dot size follows ink per theme (bright on dark, dark on light, capped on
+  light so the shirt does not fill in), and the dots fade toward the box's
+  sides and feet so nothing ends in a straight line.
 - **Portrait motion**: the portrait turns toward the pointer anywhere on the
   page, and toward a finger on touch screens (`--rx`, `--ry`, `--lx`, `--ly`,
   pivoted near the head so it reads as a neck turning; `--sx`, `--sy` move the
@@ -284,14 +298,15 @@ never holds a second copy.
 
 ## Motion
 
-| Interaction    | Technique                                            | Cost     |
-| -------------- | ---------------------------------------------------- | -------- |
-| Smooth scroll  | Lenis, driven by the GSAP ticker, touch stays native | JS, late |
-| Section reveal | ScrollTrigger batch, 16px rise and fade, once        | JS, late |
-| Stagger        | 60ms inside a batch that enters together             | JS, late |
-| Nav label      | 180ms translate and opacity inside an overflow mask  | CSS      |
-| Row expand     | `grid-rows-[0fr]` to `[1fr]`, 300ms                  | CSS      |
-| Caret          | opacity blink                                        | CSS      |
+| Interaction    | Technique                                            | Cost         |
+| -------------- | ---------------------------------------------------- | ------------ |
+| Smooth scroll  | Lenis, driven by the GSAP ticker, touch stays native | JS, late     |
+| Section reveal | ScrollTrigger batch, 16px rise and fade, once        | JS, late     |
+| Stagger        | 60ms inside a batch that enters together             | JS, late     |
+| Nav label      | 180ms translate and opacity inside an overflow mask  | CSS          |
+| Row expand     | `grid-rows-[0fr]` to `[1fr]`, 300ms                  | CSS          |
+| Caret          | opacity blink                                        | CSS          |
+| Portrait scan  | `--cut` 0% to 62% once, dots on a canvas below it    | CSS + canvas |
 
 Lenis owns wheel and trackpad scrolling once loaded; the native scroll position
 stays the source of truth, so `scroll` listeners keep working. Anchors go

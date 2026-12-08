@@ -8,6 +8,7 @@ import { useEffect, useRef, useState } from 'react';
 
 import { ActionLink } from '../common/ActionLink';
 import { gutterGrid } from '../common/Section';
+import { useHalftone } from './useHalftone';
 
 /**
  * The portrait turns toward the cursor, or toward the finger on a phone.
@@ -33,9 +34,18 @@ import { gutterGrid } from '../common/Section';
  * Driven from ONE rAF. Writing a style per pointermove event would schedule work
  * faster than the display can paint.
  */
-function Portrait({ className }: { className?: string }) {
+function Portrait({
+  className,
+  fieldRef,
+}: {
+  className?: string;
+  /** The dot grid behind the hero's words, drawn with the portrait's dots. */
+  fieldRef: React.RefObject<HTMLCanvasElement | null>;
+}) {
   const ref = useRef<HTMLDivElement>(null);
+  const dotsRef = useRef<HTMLCanvasElement>(null);
   const frame = useRef(0);
+  useHalftone(ref, dotsRef, fieldRef);
 
   useEffect(() => {
     const node = ref.current;
@@ -175,6 +185,10 @@ function Portrait({ className }: { className?: string }) {
             <span />
           </span>
         </div>
+        {/* Below the photo's cut the portrait continues in dots; outside the
+            face layer so the cut's mask does not hide them, inside the 3D
+            layer so they turn with the head. See useHalftone.ts. */}
+        <canvas ref={dotsRef} aria-hidden="true" className="portrait-dots" />
       </div>
     </div>
   );
@@ -240,6 +254,7 @@ const profiles = socialLinks.filter((link) => link.href.startsWith('http'));
  */
 export function Hero() {
   const rule = 'border-border/70 border-b';
+  const fieldRef = useRef<HTMLCanvasElement>(null);
 
   return (
     <section className="relative mx-auto w-full max-w-3xl px-4 pt-7 pb-4 sm:pt-11 sm:pb-12">
@@ -249,8 +264,9 @@ export function Hero() {
       <p className="text-muted-foreground absolute top-1.5 right-4 font-mono text-[11px] leading-5 tracking-[0.14em] uppercase sm:top-3">
         {heroConfig.title}
       </p>
-      {/* Who. On a phone the photo sits at the left above the words, smaller,
-          and the name is tucked into its faded feet so photo and words read as
+      {/* Who. On a phone the photo sits above the words, smaller, moved about
+          a third of the way from the left edge toward the centre so the space
+          beside it is not left empty, and the name is tucked into its faded feet so photo and words read as
           one block; everything is left aligned. The line is sized to the screen
           (the column width over 24.6, capped at 15px) so it always fits in two
           lines on a phone; measured, the copy needs a ratio of about 24. From sm the two share one
@@ -262,7 +278,17 @@ export function Hero() {
           lean past the top, and the mask runs 6rem past the right edge so the
           shadow is not cut off in a straight line there. */}
       <div className={cn(rule, 'relative isolate grid')}>
-        <Portrait className="col-start-1 row-start-1 aspect-[1167/1190] w-[min(13rem,62%)] self-end justify-self-start sm:w-[19.5rem] sm:justify-self-end sm:[mask-image:linear-gradient(to_right,transparent,#000_8.75rem)] sm:[mask-size:calc(100%_+_6rem)_100%] sm:[mask-clip:no-clip] sm:[mask-repeat:repeat-y]" />
+        {/* The dot grid that spreads from the portrait's shoulders behind the
+            words and fades out at this block's hairline. */}
+        <canvas
+          ref={fieldRef}
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 -z-10 size-full"
+        />
+        <Portrait
+          fieldRef={fieldRef}
+          className="col-start-1 row-start-1 aspect-[1167/1190] w-[min(13rem,62%)] self-end justify-self-start max-sm:ml-[calc((100%_-_min(13rem,62%))*0.35)] sm:w-[19.5rem] sm:justify-self-end sm:[mask-image:linear-gradient(to_right,transparent,#000_8.75rem)] sm:[mask-size:calc(100%_+_6rem)_100%] sm:[mask-clip:no-clip] sm:[mask-repeat:repeat-y]"
+        />
         <div className="relative col-start-1 row-start-2 self-end max-sm:-mt-6 sm:row-start-1 sm:self-center sm:py-6">
           <h1 className="text-foreground text-[2.25rem] leading-none font-bold tracking-[-0.03em] sm:text-[3.25rem]">
             {heroConfig.name}

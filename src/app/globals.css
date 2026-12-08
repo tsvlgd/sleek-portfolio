@@ -514,6 +514,60 @@ html {
   }
 }
 
+/* ── Halftone portrait ──────────────────────────────────────────────── */
+
+/*
+ * The photo ends at `--cut`; below it the portrait is drawn in dots on a
+ * canvas (useHalftone.ts), and the dots spread into a fine grid behind the
+ * words. On load the cut sweeps down from the top, so the photo resolves out
+ * of the dots like a scan. It runs in CSS, not JS, so it starts with the first
+ * paint and there is no flash of the full photo before hydration.
+ *
+ * `--cut` is registered so it can animate; the canvas reads its live value.
+ * The final value is mirrored as FINAL_CUT in useHalftone.ts.
+ */
+@property --cut {
+  syntax: '<percentage>';
+  inherits: true;
+  initial-value: 62%;
+}
+
+.portrait-face {
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    #000 calc(var(--cut) - 8%),
+    transparent var(--cut)
+  );
+  mask-image: linear-gradient(
+    to bottom,
+    #000 calc(var(--cut) - 8%),
+    transparent var(--cut)
+  );
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .portrait {
+    animation: portrait-scan 1.6s cubic-bezier(0.65, 0, 0.35, 1) 0.2s both;
+  }
+}
+
+@keyframes portrait-scan {
+  from {
+    --cut: 0%;
+  }
+  to {
+    --cut: 62%;
+  }
+}
+
+.portrait-dots {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
 @keyframes breathe {
   0%,
   100% {
