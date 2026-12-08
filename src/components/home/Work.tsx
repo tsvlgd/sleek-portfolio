@@ -23,7 +23,7 @@ export function Work() {
           Where I have worked
         </h2>
 
-        <div className="mt-8 sm:ml-8 sm:max-w-[60%]">
+        <div className="mt-8 ml-2 sm:ml-8 sm:max-w-[60%]">
           <ExperienceTimeline />
 
           <div className="flex justify-center">

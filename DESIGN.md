@@ -73,16 +73,16 @@ Rules:
 
 ## Typography
 
-| Role                   | Family         | Size                                              |
-| ---------------------- | -------------- | ------------------------------------------------- |
-| Page title `h1`        | Inter          | `text-2xl`, `sm:text-3xl`, bold, `tracking-tight` |
-| Section heading `h2`   | Inter          | `text-xl`, `sm:text-2xl`, semibold                |
-| Card or row title `h3` | Inter          | `text-base`, semibold                             |
-| Body                   | Inter          | `text-[15px]`, `leading-7`                        |
-| Supporting copy        | Inter          | `text-sm`                                         |
-| Metadata               | JetBrains Mono | `text-xs` or `text-[11px]`                        |
-| Section label          | JetBrains Mono | `.micro-label`: 11px, uppercase, `0.14em`         |
-| Japanese labels        | system stack   | never a webfont                                   |
+| Role                   | Family         | Size                                                                                                                                                     |
+| ---------------------- | -------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Page title `h1`        | Inter          | `text-2xl`, `sm:text-3xl`, bold, `tracking-tight`                                                                                                        |
+| Section heading `h2`   | Inter          | `text-xl`, `sm:text-2xl`, semibold                                                                                                                       |
+| Card or row title `h3` | Inter          | `text-base`, semibold                                                                                                                                    |
+| Body                   | Inter          | `text-[15px]`, `leading-7`                                                                                                                               |
+| Supporting copy        | Inter          | `text-sm`                                                                                                                                                |
+| Metadata               | JetBrains Mono | `text-xs` or `text-[11px]`                                                                                                                               |
+| Section label          | JetBrains Mono | `.micro-label`: 11px, uppercase, `0.14em`; the section name itself is Instrument Serif Italic 15px, normal case, same grey (owner), as is the hero title |
+| Japanese labels        | system stack   | never a webfont                                                                                                                                          |
 
 - Half sizes (`text-[15px]`, `text-[13px]`, `text-[11px]`) are deliberate. Do not
   round them to the nearest Tailwind step; the document reads lighter at these
@@ -109,7 +109,9 @@ Rules:
 - Section labels: numeral, a 16px hairline, then the label. Never a dash
   character.
 - The GitHub contribution grid is the one element wider than a phone. Keep it in
-  an `overflow-x-auto` wrapper so it never widens the document.
+  an `overflow-x-auto` wrapper so it never widens the document. Squares are
+  CSS variables: 10px with 3px gaps from `sm`, 7px with 2px on phones, so the
+  phone swipe is short (about 50 to 130px) but still there (owner).
 
 ## Components
 
@@ -213,7 +215,8 @@ same register as the Experience dates (Status, Reach).
   hero has no hairline of its own (a second line above the section divider
   made an empty band). On phones they sit full width under the hero's
   hairline: the button at the left, the email and profiles as 36px icons
-  pushed to the right edge, names kept for screen readers. One `Reach`
+  pushed to the right edge, names kept for screen readers. On phones the status line is centred between the hero's
+  hairline and one of its own, 18px from each, both at full hairline strength. One `Reach`
   component in `Hero.tsx`, rendered once per layout.
 
 `heroConfig.statement` keeps the LinkedIn wording because llms.txt quotes it;
@@ -286,8 +289,9 @@ set apart after a hairline with an arrow icon), search and theme.
   the hovered one shows its label below.
 - **Phones**: the header keeps the mark and theme; a dock (`PhoneDock`) is
   pinned to the bottom within thumb reach: Home, Experience, Projects, GitHub,
-  Contact. The scroll to top button sits above it, and the footer's bottom
-  padding clears it.
+  Contact. The scroll to top button sits level with it in the bottom right
+  corner (centred on the dock's height, never touching it at 360px), and the
+  footer's bottom padding clears it.
 - The section in view is lit with a brand dot (`aria-current`), read from the
   home page sections; elsewhere Home is lit.
 - Docks are the only rounded `2xl` surface, frosted like the header, with one

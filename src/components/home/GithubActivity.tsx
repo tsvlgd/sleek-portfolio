@@ -18,8 +18,14 @@ const MONTHS = [
 
 const WEEKDAYS = ['', 'Mon', '', 'Wed', '', 'Fri', ''];
 
-const CELL = 10;
-const GAP = 3;
+/**
+ * Square size and gap come from CSS variables set on the grid's box: 10px and
+ * 3px from sm, 7px and 2px on phones, where the 686px desktop grid needed a
+ * long swipe (owner). At the phone size it is about 500px: still a short
+ * swipe on every phone, which the owner wants, but a third of the old one.
+ */
+const CELL = 'var(--cell)';
+const GAP = 'var(--gap)';
 
 /**
  * Contribution grid, rendered on the server.
@@ -128,10 +134,10 @@ export async function GithubActivity() {
           scrollbar on the whole document is the classic mobile bug.
           On phones the box is reversed, so it opens scrolled to its end and
           shows the most recent months first; swiping goes back in time. */}
-      <div className="overflow-x-auto pb-1 max-sm:flex max-sm:flex-row-reverse">
+      <div className="overflow-x-auto pb-1 [--cell:7px] [--gap:2px] max-sm:flex max-sm:flex-row-reverse sm:[--cell:10px] sm:[--gap:3px]">
         <div className="flex gap-2">
           {/* Weekday labels */}
-          <div className="text-muted-foreground/60 grid shrink-0 grid-rows-7 font-mono text-[10px] leading-3">
+          <div className="text-muted-foreground/60 grid shrink-0 grid-rows-7 font-mono text-[8px] leading-[8px] sm:text-[10px] sm:leading-3">
             {WEEKDAYS.map((day, i) => (
               <span key={i}>{day}</span>
             ))}
@@ -141,13 +147,15 @@ export async function GithubActivity() {
             {/* Month labels */}
             <div
               className="text-muted-foreground/60 relative mb-1 h-3 font-mono text-[10px]"
-              style={{ width: weeks.length * CELL + (weeks.length - 1) * GAP }}
+              style={{
+                width: `calc(${weeks.length} * ${CELL} + ${weeks.length - 1} * ${GAP})`,
+              }}
             >
               {monthLabels.map((entry) => (
                 <span
                   key={entry.index}
                   className="absolute top-0 whitespace-nowrap"
-                  style={{ left: entry.index * (CELL + GAP) }}
+                  style={{ left: `calc(${entry.index} * (${CELL} + ${GAP}))` }}
                 >
                   {entry.label}
                 </span>
