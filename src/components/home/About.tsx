@@ -31,7 +31,7 @@ export function About() {
         <ScrollLitText
           lead={lead}
           tail={tail}
-          className="col-span-2 max-w-xl text-lg leading-relaxed font-medium tracking-tight text-balance sm:col-span-1 sm:col-start-2 sm:max-w-none sm:text-[22px] sm:leading-[1.55]"
+          className="col-span-2 max-w-xl text-lg leading-relaxed font-medium tracking-tight text-balance max-sm:text-center sm:col-span-1 sm:col-start-2 sm:max-w-none sm:text-[22px] sm:leading-[1.55]"
         />
       </AnimateInView>
     </Section>

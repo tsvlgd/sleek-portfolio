@@ -108,8 +108,12 @@ export function ExperienceTimeline({
                 <div className="flex flex-wrap items-center gap-x-2.5">
                   <Heading
                     className={cn(
-                      'text-foreground leading-6 font-semibold tracking-tight sm:text-xl lg:text-[22px]',
-                      detailed ? 'text-lg' : 'text-[17px]',
+                      'text-foreground leading-6 font-semibold tracking-tight',
+                      // The home timeline's role names are 3px under the work
+                      // page's at every width (owner asked).
+                      detailed
+                        ? 'text-lg sm:text-xl lg:text-[22px]'
+                        : 'text-sm sm:text-[17px] lg:text-[19px]',
                     )}
                   >
                     {e.position}

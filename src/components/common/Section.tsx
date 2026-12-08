@@ -30,7 +30,12 @@ export function SectionLabel({
           <span aria-hidden="true" className="bg-border h-px w-4" />
         </>
       ) : null}
-      <span>{label}</span>
+      {/* The section's name in the hero's accent italic, same grey as the rest
+          of the label (owner). Normal case at 15px: a thin italic does not
+          read at the mono's 11px in capitals. */}
+      <span className="font-accent text-[15px] leading-none tracking-normal normal-case">
+        {label}
+      </span>
       {jp ? (
         <span className="micro-label-jp text-muted-foreground/60">{jp}</span>
       ) : null}

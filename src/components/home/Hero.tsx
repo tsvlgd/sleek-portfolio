@@ -242,14 +242,14 @@ function CopyEmail() {
 function Reach({ className }: { className?: string }) {
   return (
     <div className={className}>
-      <p className="text-foreground flex items-center gap-2 text-sm leading-5">
+      <p className="text-foreground border-border flex items-center gap-2 text-sm leading-5 max-sm:justify-center max-sm:border-b max-sm:pb-[18px]">
         <span
           aria-hidden="true"
           className="size-1.5 shrink-0 rounded-full bg-emerald-500"
         />
         {heroConfig.availability}
       </p>
-      <div className="mt-3 flex items-center justify-between gap-x-5 sm:mt-4 sm:justify-start">
+      <div className="mt-4 flex items-center justify-between gap-x-5 sm:justify-start">
         <ActionLink
           href="/projects"
           className="shrink-0 whitespace-nowrap max-sm:px-3.5"
@@ -305,7 +305,9 @@ const profiles = socialLinks.filter((link) => link.href.startsWith('http'));
  * Nothing here waits on a reveal; the name and the line paint at once.
  */
 export function Hero() {
-  const rule = 'border-border/70 border-b';
+  // Full hairline strength, the same as the section dividers: at 70% the
+  // lines around the phone status line disappeared on a phone (owner).
+  const rule = 'border-border border-b';
   const fieldRef = useRef<HTMLCanvasElement>(null);
   const textRef = useRef<HTMLDivElement>(null);
 
@@ -313,8 +315,9 @@ export function Hero() {
     <section className="relative mx-auto w-full max-w-3xl px-4 pt-7 pb-4 sm:pt-16 sm:pb-12">
       {/* The title sits at the top right, just under the header line, in the
           section's top padding, so it labels the whole hero without adding
-          height or crowding the name. */}
-      <p className="text-muted-foreground absolute top-1.5 right-4 font-mono text-[11px] leading-5 tracking-[0.14em] uppercase sm:top-5">
+          height or crowding the name. Set in the accent italic like the
+          section names (owner). */}
+      <p className="text-muted-foreground font-accent absolute top-1.5 right-4 text-[15px] leading-5 sm:top-5">
         {heroConfig.title}
       </p>
       {/* Who. Photo and words share one grid cell at every width; the row
@@ -372,8 +375,10 @@ export function Hero() {
         </div>
       </div>
 
-      {/* Phones: status and actions sit under the hero, full width. */}
-      <Reach className="pt-4 sm:hidden" />
+      {/* Phones: status and actions sit under the hero, full width; the
+          status is centred between the hero's hairline and one of its own,
+          18px from each (owner). */}
+      <Reach className="pt-[18px] sm:hidden" />
     </section>
   );
 }

@@ -16,6 +16,11 @@ const CIRCUMFERENCE = 2 * Math.PI * RADIUS;
  *
  * Hidden until there is somewhere to scroll back to, and the label is not
  * rendered twice for screen readers: the button itself is the control.
+ *
+ * On phones it sits level with the bottom dock, in the corner beside it, not
+ * stacked above it (owner): the dock's bottom offset plus 7px, which centres
+ * the 44px button on the dock's 58px height. The dock is centred and at most
+ * 218px wide, so the two never touch, even at 360px.
  */
 export function ScrollTopButton() {
   const { progress, scrollToTop } = useScroll();
@@ -26,7 +31,7 @@ export function ScrollTopButton() {
       onClick={scrollToTop}
       aria-label="Back to top"
       title="Back to top"
-      className="glass-button group text-foreground fixed right-5 bottom-[5.25rem] z-40 flex size-11 items-center justify-center rounded-full transition-all duration-300 hover:-translate-y-0.5 sm:right-8 sm:bottom-8"
+      className="glass-button group text-foreground fixed right-5 bottom-[calc(max(1rem,env(safe-area-inset-bottom))_+_7px)] z-40 flex size-11 items-center justify-center rounded-full transition-all duration-300 hover:-translate-y-0.5 sm:right-8 sm:bottom-8"
       style={{
         opacity: visible ? 1 : 0,
         transform: visible
