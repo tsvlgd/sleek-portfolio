@@ -215,8 +215,10 @@ same register as the Experience dates (Status, Reach).
   hero has no hairline of its own (a second line above the section divider
   made an empty band). On phones they sit full width under the hero's
   hairline: the button at the left, the email and profiles as 36px icons
-  pushed to the right edge, names kept for screen readers. On phones the status line is centred between the hero's
-  hairline and one of its own, 18px from each, both at full hairline strength. One `Reach`
+  pushed to the right edge, names kept for screen readers. On phones status and actions are one block as wide as its
+  content and centred (`w-fit`, `mx-auto`), the status between the hero's
+  hairline and one of its own, 18px from each, the icons 32px targets with no
+  gap. One `Reach`
   component in `Hero.tsx`, rendered once per layout.
 
 `heroConfig.statement` keeps the LinkedIn wording because llms.txt quotes it;

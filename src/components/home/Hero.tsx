@@ -211,7 +211,7 @@ function CopyEmail() {
           window.location.href = `mailto:${heroConfig.email}`;
         }
       }}
-      className="group/mail text-muted-foreground hover:text-foreground inline-flex min-h-11 items-center gap-1.5 text-sm transition-colors max-sm:min-w-9 max-sm:justify-center sm:min-h-0"
+      className="group/mail text-muted-foreground hover:text-foreground inline-flex min-h-11 items-center gap-1.5 text-sm transition-colors max-sm:min-w-8 max-sm:justify-center sm:min-h-0"
       aria-label={`Copy email address ${heroConfig.email}`}
     >
       {/* On a phone the address does not fit the one row Reach keeps, so it
@@ -257,16 +257,16 @@ function Reach({ className }: { className?: string }) {
         >
           See the work
         </ActionLink>
-        <span className="flex items-center gap-5 max-sm:gap-1">
+        <span className="flex items-center gap-5 max-sm:gap-0">
           <CopyEmail />
-          <span className="flex items-center gap-4 max-sm:gap-1">
+          <span className="flex items-center gap-4 max-sm:gap-0">
             {profiles.map((link) => (
               <a
                 key={link.name}
                 href={link.href}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-muted-foreground hover:text-foreground inline-flex min-h-11 items-center gap-1.5 text-sm transition-colors max-sm:min-w-9 max-sm:justify-center sm:min-h-0 [&>svg]:size-3.5 max-sm:[&>svg]:size-4"
+                className="text-muted-foreground hover:text-foreground inline-flex min-h-11 items-center gap-1.5 text-sm transition-colors max-sm:min-w-8 max-sm:justify-center sm:min-h-0 [&>svg]:size-3.5 max-sm:[&>svg]:size-4"
               >
                 {link.icon}
                 {/* The X logo already reads as the name; a visible "X" beside
@@ -375,10 +375,12 @@ export function Hero() {
         </div>
       </div>
 
-      {/* Phones: status and actions sit under the hero, full width; the
-          status is centred between the hero's hairline and one of its own,
-          18px from each (owner). */}
-      <Reach className="pt-[18px] sm:hidden" />
+      {/* Phones: status and actions sit under the hero as one block as wide
+          as its content and centred (w-fit, mx-auto; owner's DevTools edit),
+          the status between the hero's hairline and one of its own, 18px
+          from each. The icons are 32px targets with no gap, so they read as
+          one group. */}
+      <Reach className="mx-auto w-fit pt-[18px] sm:hidden" />
     </section>
   );
 }
