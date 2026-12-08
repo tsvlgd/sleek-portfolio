@@ -37,15 +37,18 @@ import { useHalftone } from './useHalftone';
 function Portrait({
   className,
   fieldRef,
+  textRef,
 }: {
   className?: string;
   /** The dot grid behind the hero's words, drawn with the portrait's dots. */
   fieldRef: React.RefObject<HTMLCanvasElement | null>;
+  /** The name and line; on phones the dot grid starts at their top edge. */
+  textRef: React.RefObject<HTMLDivElement | null>;
 }) {
   const ref = useRef<HTMLDivElement>(null);
   const dotsRef = useRef<HTMLCanvasElement>(null);
   const frame = useRef(0);
-  useHalftone(ref, dotsRef, fieldRef);
+  useHalftone(ref, dotsRef, fieldRef, textRef);
 
   useEffect(() => {
     const node = ref.current;
@@ -224,10 +227,25 @@ function CopyEmail() {
   );
 }
 
-/** The gutter label of a ledger row: same register as the Experience dates. */
-function RowLabel({ children }: { children: React.ReactNode }) {
+/**
+ * The gutter label of a ledger row: same register as the Experience dates. It
+ * sits in the left column at every width, the content beside it (owner wanted
+ * phones to match the desktop ledger rather than stack the label on top).
+ */
+function RowLabel({
+  children,
+  className,
+}: {
+  children: React.ReactNode;
+  className?: string;
+}) {
   return (
-    <p className="text-muted-foreground col-span-2 font-mono text-[11px] leading-5 tracking-[0.14em] uppercase sm:col-span-1">
+    <p
+      className={cn(
+        'text-muted-foreground font-mono text-[11px] leading-5 tracking-[0.14em] uppercase',
+        className,
+      )}
+    >
       {children}
     </p>
   );
@@ -255,6 +273,7 @@ const profiles = socialLinks.filter((link) => link.href.startsWith('http'));
 export function Hero() {
   const rule = 'border-border/70 border-b';
   const fieldRef = useRef<HTMLCanvasElement>(null);
+  const textRef = useRef<HTMLDivElement>(null);
 
   return (
     <section className="relative mx-auto w-full max-w-3xl px-4 pt-7 pb-4 sm:pt-11 sm:pb-12">
@@ -264,19 +283,20 @@ export function Hero() {
       <p className="text-muted-foreground absolute top-1.5 right-4 font-mono text-[11px] leading-5 tracking-[0.14em] uppercase sm:top-3">
         {heroConfig.title}
       </p>
-      {/* Who. On a phone the photo sits above the words, smaller, moved about
-          a third of the way from the left edge toward the centre so the space
-          beside it is not left empty, and the name is tucked into its faded feet so photo and words read as
-          one block; everything is left aligned. The line is sized to the screen
-          (the column width over 24.6, capped at 15px) so it always fits in two
-          lines on a phone; measured, the copy needs a ratio of about 24. From sm the two share one
-          grid cell: the row takes its height from the photo, the head meets
-          the top of the row, and the photo stands at the right edge fading
-          toward the text, and the words are centred beside it vertically. The box keeps the cutout's aspect ratio, so there is
-          no empty band above the head. The left fade is a mask, and a mask
-          clips at the box by default; `no-clip` and the repeat let the hair
-          lean past the top, and the mask runs 6rem past the right edge so the
-          shadow is not cut off in a straight line there. */}
+      {/* Who. Photo and words share one grid cell at every width, and both
+          stand on the hairline: the row takes its height from the photo, and
+          the words sit at the bottom, on the photo's base (owner's rule).
+          On a phone the photo is at the left at min(12rem, 48%) and the words
+          take the right 60%, overlapping the photo's faded right shoulder; the
+          text box is a size container so the name shrinks only when it would
+          not fit one line, and the line is sized to the column (width over
+          16.8, so about 5.95cqw, capped at 15px) so it always fits in three
+          lines. From sm the photo stands at the right edge fading toward the
+          text. The box keeps the cutout's aspect ratio, so there is no empty
+          band above the head. The left fade is a mask, and a mask clips at the
+          box by default; `no-clip` and the repeat let the hair lean past the
+          top, and the mask runs 6rem past the right edge so the shadow is not
+          cut off in a straight line there. */}
       <div className={cn(rule, 'relative isolate grid')}>
         {/* The dot grid that spreads from the portrait's shoulders behind the
             words and fades out at this block's hairline. */}
@@ -287,13 +307,17 @@ export function Hero() {
         />
         <Portrait
           fieldRef={fieldRef}
-          className="col-start-1 row-start-1 aspect-[1167/1190] w-[min(13rem,62%)] self-end justify-self-start max-sm:ml-[calc((100%_-_min(13rem,62%))*0.35)] sm:w-[19.5rem] sm:justify-self-end sm:[mask-image:linear-gradient(to_right,transparent,#000_8.75rem)] sm:[mask-size:calc(100%_+_6rem)_100%] sm:[mask-clip:no-clip] sm:[mask-repeat:repeat-y]"
+          textRef={textRef}
+          className="col-start-1 row-start-1 aspect-[1167/1190] w-[min(12rem,48%)] self-end justify-self-start sm:w-[19.5rem] sm:justify-self-end sm:[mask-image:linear-gradient(to_right,transparent,#000_8.75rem)] sm:[mask-size:calc(100%_+_6rem)_100%] sm:[mask-clip:no-clip] sm:[mask-repeat:repeat-y]"
         />
-        <div className="relative col-start-1 row-start-2 self-end max-sm:-mt-6 sm:row-start-1 sm:self-center sm:py-6">
-          <h1 className="text-foreground text-[2.25rem] leading-none font-bold tracking-[-0.03em] sm:text-[3.25rem]">
+        <div
+          ref={textRef}
+          className="relative col-start-1 row-start-1 self-end pb-3 max-sm:@container max-sm:ml-[40%]"
+        >
+          <h1 className="text-foreground text-[min(2.25rem,15cqw)] leading-none font-bold tracking-[-0.03em] sm:text-[3.25rem]">
             {heroConfig.name}
           </h1>
-          <p className="mt-5 text-[clamp(12px,calc((100vw_-_2rem)/24.6),15px)] leading-relaxed font-medium tracking-tight sm:max-w-[24rem] sm:text-lg sm:leading-[1.6] sm:text-balance">
+          <p className="mt-3 text-[clamp(12px,5.95cqw,15px)] leading-relaxed font-medium tracking-tight sm:mt-5 sm:max-w-[24rem] sm:text-lg sm:leading-[1.6] sm:text-balance">
             <span className="text-foreground">{heroConfig.line.lead}</span>{' '}
             <span className="text-muted-foreground">
               {heroConfig.line.rest}
@@ -305,7 +329,7 @@ export function Hero() {
       {/* Status */}
       <div className={cn(gutterGrid, rule, 'gap-y-1 py-3 max-sm:mt-4')}>
         <RowLabel>Status</RowLabel>
-        <p className="text-foreground col-span-2 flex items-center gap-2 text-sm leading-5 sm:col-span-1 sm:col-start-2">
+        <p className="text-foreground col-start-2 flex items-center gap-2 text-sm leading-5">
           <span
             aria-hidden="true"
             className="size-1.5 shrink-0 rounded-full bg-emerald-500"
@@ -315,9 +339,11 @@ export function Hero() {
       </div>
 
       {/* Reach: the one primary action, then the quiet ways in. */}
-      <div className={cn(gutterGrid, 'items-center gap-y-2 pt-4')}>
-        <RowLabel>Reach</RowLabel>
-        <div className="col-span-2 flex flex-wrap items-center gap-x-5 gap-y-1 max-sm:justify-between sm:col-span-1 sm:col-start-2 sm:gap-y-3">
+      {/* On a phone the links wrap to a second line, so the label stays on the
+          first one, centred on the button, rather than floating between. */}
+      <div className={cn(gutterGrid, 'items-center pt-4 max-sm:items-start')}>
+        <RowLabel className="max-sm:mt-2.5">Reach</RowLabel>
+        <div className="col-start-2 flex flex-wrap items-center gap-x-5 gap-y-1 sm:gap-y-3">
           <ActionLink
             href="/projects"
             icon={<ArrowUpRight className="size-3.5" aria-hidden="true" />}
@@ -325,7 +351,7 @@ export function Hero() {
             See the work
           </ActionLink>
           <CopyEmail />
-          <span className="flex items-center gap-5 max-sm:w-full sm:gap-4">
+          <span className="flex items-center gap-5 sm:gap-4">
             {profiles.map((link) => (
               <a
                 key={link.name}

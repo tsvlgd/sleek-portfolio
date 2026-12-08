@@ -88,6 +88,7 @@ export function useHalftone(
   portraitRef: RefObject<HTMLDivElement | null>,
   dotsRef: RefObject<HTMLCanvasElement | null>,
   fieldRef: RefObject<HTMLCanvasElement | null>,
+  textRef: RefObject<HTMLElement | null>,
 ) {
   useEffect(() => {
     const portrait = portraitRef.current;
@@ -95,7 +96,10 @@ export function useHalftone(
     const field = fieldRef.current;
     if (!portrait || !dotsCanvas || !field) return;
 
+    const text = textRef.current;
     const root = document.documentElement;
+    // Phones put the words beside the photo; the grid starts where they do.
+    const phone = window.matchMedia('(width < 40rem)');
     const still = window.matchMedia('(prefers-reduced-motion: reduce)');
     let dots: Dot[] = [];
     let raf = 0;
@@ -169,7 +173,9 @@ export function useHalftone(
       if (!ctx || strength <= 0) return;
       // The field starts at the shoulders, where the photo hands over, and
       // fades out by the hairline at the bottom of the hero block.
-      const y0 = portrait.offsetTop + portrait.offsetHeight * FINAL_CUT;
+      const shoulders = portrait.offsetTop + portrait.offsetHeight * FINAL_CUT;
+      const y0 =
+        phone.matches && text ? Math.min(shoulders, text.offsetTop) : shoulders;
       const span = h - y0;
       if (span <= 0) return;
       ctx.fillStyle = colours().fg;
@@ -251,5 +257,5 @@ export function useHalftone(
       document.removeEventListener('visibilitychange', kick);
       still.removeEventListener('change', redraw);
     };
-  }, [portraitRef, dotsRef, fieldRef]);
+  }, [portraitRef, dotsRef, fieldRef, textRef]);
 }

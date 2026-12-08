@@ -19,6 +19,16 @@ import { StatusLabel } from '../common/StatusLabel';
  * not on the `li`: the scroll reveal leaves an inline opacity on the `li`
  * when it finishes, which would override a class on the same element.
  */
+/**
+ * The timeline's columns on top of the shared gutter grid. The date column is
+ * a little wider on phones so "to Oct 2026" stays on one line, and the gap
+ * between the rail and the roles is wider than the ledger's (owner asked for
+ * clear separation between dates and roles). Shared with the link under the
+ * home timeline so it starts on the roles' edge.
+ */
+export const timelineGrid =
+  'max-sm:grid-cols-[5.5rem_minmax(0,1fr)] max-sm:gap-x-6 sm:gap-x-12';
+
 export function ExperienceTimeline({
   detailed = false,
 }: {
@@ -35,8 +45,7 @@ export function ExperienceTimeline({
             <div
               className={cn(
                 gutterGrid,
-                // A little wider on phones so "to Oct 2026" stays on one line.
-                'max-sm:grid-cols-[5.5rem_minmax(0,1fr)]',
+                timelineGrid,
                 'transition-opacity duration-300 group-hover/list:opacity-35 hover:!opacity-100',
                 detailed ? 'pb-12' : 'pb-7 sm:pb-9',
               )}
