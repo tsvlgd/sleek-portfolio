@@ -180,14 +180,19 @@ export function useHalftone(
       if (span <= 0) return;
       ctx.fillStyle = colours().fg;
       const x0 = (w % GRID) / 2 + GRID / 2;
+      // The grid grows in over its first rows and its outer columns, so its
+      // top and sides fade the way its foot does instead of ending in a line.
+      const ramp = GRID * 3;
       for (let y = y0; y < h; y += GRID) {
         const fall = (y - y0) / span;
+        const top = clamp((y - y0 + GRID / 2) / ramp);
         for (let x = x0; x < w; x += GRID) {
+          const edge = top * clamp(x / ramp) * clamp((w - x) / ramp);
           const wave =
             0.5 + 0.5 * Math.sin(x * 0.018 + y * 0.03 - seconds * 0.75);
-          const r = (1 - fall) * (0.45 + 0.75 * wave);
+          const r = edge * (1 - fall) * (0.45 + 0.75 * wave);
           if (r < 0.15) continue;
-          ctx.globalAlpha = strength * (0.16 + 0.22 * wave) * (1 - fall);
+          ctx.globalAlpha = strength * edge * (0.16 + 0.22 * wave) * (1 - fall);
           ctx.beginPath();
           ctx.arc(x, y, r, 0, Math.PI * 2);
           ctx.fill();

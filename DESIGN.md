@@ -186,7 +186,8 @@ same register as the Experience dates (Status, Reach).
   the hero is on screen; under reduced motion it draws the final state once.
   Dot size follows ink per theme (bright on dark, dark on light, capped on
   light so the shirt does not fill in), and the dots fade toward the box's
-  sides and feet so nothing ends in a straight line.
+  sides and feet so nothing ends in a straight line; the grid behind the words
+  likewise grows in over its first rows and outer columns.
 - **Portrait motion**: the portrait turns toward the pointer anywhere on the
   page, and toward a finger on touch screens (`--rx`, `--ry`, `--lx`, `--ly`,
   pivoted near the head so it reads as a neck turning; `--sx`, `--sy` move the
@@ -207,7 +208,8 @@ same register as the Experience dates (Status, Reach).
   too: the mono label in the left column, the content beside it (owner asked
   phones to match desktop). Reach is one row at every width; on a phone that
   only fits as the button plus four 36px icons (email copy, GitHub, LinkedIn,
-  X), names kept for screen readers. Status is `1rem` below the hero's hairline on phones.
+  X), names kept for screen readers. Below 390px the icons narrow to 32px and
+  the button's side padding to 12px so the row stays inside the column at 360. Status is `1rem` below the hero's hairline on phones.
 
 `heroConfig.statement` keeps the LinkedIn wording because llms.txt quotes it;
 the hero reads `heroConfig.line`, which uses the same words.

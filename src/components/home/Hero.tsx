@@ -212,7 +212,7 @@ function CopyEmail() {
           window.location.href = `mailto:${heroConfig.email}`;
         }
       }}
-      className="group/mail text-muted-foreground hover:text-foreground inline-flex min-h-11 items-center gap-1.5 text-sm transition-colors max-sm:min-w-9 max-sm:justify-center sm:min-h-0"
+      className="group/mail text-muted-foreground hover:text-foreground inline-flex min-h-11 items-center gap-1.5 text-sm transition-colors max-[390px]:min-w-8! max-sm:min-w-9 max-sm:justify-center sm:min-h-0"
       aria-label={`Copy email address ${heroConfig.email}`}
     >
       {/* On a phone the address does not fit the one row Reach keeps, so it
@@ -336,13 +336,14 @@ export function Hero() {
           every width (owner asked phones to match desktop). A phone has room
           for the button and four icons only, so there the email and profiles
           show their icons, each a 36px target, and keep their names for
-          screen readers. */}
+          screen readers. Below 390px the targets narrow to 32px and the
+          button's padding to 12px, so the row stays inside the column. */}
       <div className={cn(gutterGrid, 'items-center pt-4')}>
         <RowLabel>Reach</RowLabel>
         <div className="col-start-2 flex items-center gap-x-5 max-sm:gap-x-1 sm:flex-wrap sm:gap-y-3">
           <ActionLink
             href="/projects"
-            className="shrink-0 whitespace-nowrap max-sm:px-3.5"
+            className="shrink-0 whitespace-nowrap max-[390px]:px-3! max-sm:px-3.5"
             icon={<ArrowUpRight className="size-3.5" aria-hidden="true" />}
           >
             See the work
@@ -355,7 +356,7 @@ export function Hero() {
                 href={link.href}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-muted-foreground hover:text-foreground inline-flex min-h-11 items-center gap-1.5 text-sm transition-colors max-sm:min-w-9 max-sm:justify-center sm:min-h-0 [&>svg]:size-3.5 max-sm:[&>svg]:size-4"
+                className="text-muted-foreground hover:text-foreground inline-flex min-h-11 items-center gap-1.5 text-sm transition-colors max-[390px]:min-w-8! max-sm:min-w-9 max-sm:justify-center sm:min-h-0 [&>svg]:size-3.5 max-sm:[&>svg]:size-4"
               >
                 {link.icon}
                 {/* The X logo already reads as the name; a visible "X" beside
