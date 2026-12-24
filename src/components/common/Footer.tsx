@@ -35,8 +35,11 @@ export default function Footer() {
       className="relative mx-auto w-full max-w-3xl px-4 pt-4 pb-24 lg:pb-10"
     >
       <div className="border-border border-t pt-8">
-        <div className="flex flex-wrap items-baseline justify-between gap-x-8 gap-y-4 text-sm">
-          <nav aria-label="Footer" className="flex flex-wrap gap-x-5 gap-y-2">
+        <div className="grid gap-x-8 text-sm sm:flex sm:flex-wrap sm:items-baseline sm:justify-between sm:gap-y-4">
+          <nav
+            aria-label="Footer"
+            className="grid grid-cols-3 gap-x-5 sm:flex sm:flex-wrap sm:gap-y-2"
+          >
             {navItemsForHost(onResumeHost).map((item) => (
               <HostLink
                 key={item.href}
@@ -47,7 +50,7 @@ export default function Footer() {
               </HostLink>
             ))}
           </nav>
-          <div className="flex flex-wrap gap-x-5 gap-y-2">
+          <div className="grid grid-cols-3 gap-x-5 sm:flex sm:flex-wrap sm:gap-y-2">
             {external.map((link) => (
               <a
                 key={link.name}
@@ -65,14 +68,17 @@ export default function Footer() {
           </div>
         </div>
 
-        <p
-          aria-hidden="true"
-          className="text-foreground/[0.07] mt-10 overflow-hidden text-[clamp(2.5rem,10.5vw,5.75rem)] leading-[0.85] font-bold tracking-[-0.04em] whitespace-nowrap select-none"
-        >
-          {footerConfig.developer}
-        </p>
+        {/* Sized to the column, so the name spans it edge to edge. */}
+        <div className="@container mt-10">
+          <p
+            aria-hidden="true"
+            className="text-foreground/[0.07] -ml-[0.05em] overflow-x-clip pb-[0.12em] text-[16cqw] leading-[0.85] font-bold tracking-[-0.04em] whitespace-nowrap select-none"
+          >
+            {footerConfig.developer}
+          </p>
+        </div>
 
-        <div className="text-muted-foreground mt-4 flex flex-wrap justify-between gap-2 font-mono text-[11px]">
+        <div className="text-muted-foreground mt-2 flex flex-wrap justify-between gap-2 font-mono text-[13px]">
           <span>
             © {year} {footerConfig.developer}
           </span>

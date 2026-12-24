@@ -5,8 +5,7 @@ name: Resume PDF
 # because Vercel has no LaTeX toolchain and installing one would add hundreds of
 # megabytes to every build.
 #
-# The source of truth is this repository, not ResumeVersions. ResumeVersions is
-# where the PDF is published for sharing; this is what the website renders.
+# The source of truth is this repository; this PDF is what the website renders.
 
 on:
   push:

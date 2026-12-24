@@ -7,6 +7,14 @@ import type { NextConfig } from 'next';
  * no environment flag that has to be set in the right dashboard and remembered.
  */
 const nextConfig: NextConfig = {
+  // Removed case study; keeps shared and indexed links to it working.
+  redirects: async () => [
+    {
+      source: '/projects/agentic-patterns',
+      destination: '/projects',
+      permanent: true,
+    },
+  ],
   images: {
     remotePatterns: [
       {

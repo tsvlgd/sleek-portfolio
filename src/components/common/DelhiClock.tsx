@@ -20,7 +20,7 @@ export function DelhiClock() {
 
   // Rendered after mount only, so server and client never disagree on the minute.
   return (
-    <span className="font-mono text-[11px] tabular-nums">
+    <span className="font-mono text-[13px] tabular-nums">
       {time ? `New Delhi ${time} IST` : 'New Delhi'}
     </span>
   );

@@ -1,38 +1,74 @@
-import { ActionLink } from '../common/ActionLink';
-import { Section, SectionLabel } from '../common/Section';
-import { ExperienceTimeline } from '../experience/ExperienceTimeline';
+import { experiences } from '@/config/Experience';
+import Link from 'next/link';
+
+import { AnimateInView } from '../common/AnimateInView';
+import {
+  Section,
+  SectionLabel,
+  compactSection,
+  sectionHeading,
+} from '../common/Section';
+import { JobRow } from './JobRow';
+
+/** "Chicago, Illinois, United States (Remote)" reads "Chicago (Remote)". */
+function shortPlace(place: string) {
+  const city = place.split(',')[0];
+  return place.endsWith('(Remote)') ? `${city} (Remote)` : city;
+}
+
+/** Counts both end months, as LinkedIn does: Jul to Oct is 4 months. */
+function duration(from: string, to: string) {
+  const month = (date: string) => {
+    const [name, year] = date.split(' ');
+    return (
+      Number(year) * 12 +
+      'JanFebMarAprMayJunJulAugSepOctNovDec'.indexOf(name) / 3
+    );
+  };
+  const months = month(to) - month(from) + 1;
+  return months === 1 ? '1 month' : `${months} months`;
+}
 
 /**
- * Experience on the home page is a timeline index, not a CV. Highlights and
- * tools live on the work page, which renders the same timeline opened up. The
- * label, heading and dates sit on the page's left edge; from sm the timeline
- * takes at most 60% of the column, with the rail midway between dates and
- * roles.
+ * Experience on the home page, kept casual: what the work was, how long it
+ * lasted, and the company and city under it; a press opens the rest. Exact titles, dates, highlights
+ * and tools are on the work page, one link away. A thin rail joins the dots,
+ * which sit on the same line as the project rows' dots.
  */
 export function Work() {
   return (
-    <Section id="experience">
-      {/* The heading and the dates start on the page's left edge. From sm the
-          timeline and its link take at most 60% of the column (owner: the
-          section should not span the full width), set 2rem in from the
-          heading's edge (owner: a little to the right), the link centred under
-          the timeline. Sizes step down one notch on phones. */}
-      <div>
-        <SectionLabel index="02" label="Experience" jp="経歴" />
-        <h2 className="mt-4 text-xl font-semibold tracking-tight sm:text-2xl">
-          Where I have worked
-        </h2>
-
-        <div className="mt-8 ml-2 sm:ml-8 sm:max-w-[60%]">
-          <ExperienceTimeline />
-
-          <div className="flex justify-center">
-            <ActionLink href="/work-experience" variant="secondary">
-              Show all work experiences
-            </ActionLink>
-          </div>
-        </div>
+    <Section id="experience" className={compactSection}>
+      <SectionLabel index="02" label="Experience" jp="経歴" />
+      <div className="flex items-baseline justify-between gap-4">
+        <h2 className={sectionHeading}>Where I have worked</h2>
+        <Link
+          href="/work-experience"
+          aria-label="Show all work experiences"
+          className="text-muted-foreground hover:text-foreground relative shrink-0 font-mono text-[13px] transition-colors after:absolute after:-inset-x-2 after:-inset-y-3"
+        >
+          all details →
+        </Link>
       </div>
+
+      <ol className="group/list mt-6">
+        {experiences.map((job, i) => (
+          <AnimateInView as="li" key={job.company}>
+            <JobRow
+              headline={job.headline}
+              company={job.company}
+              place={shortPlace(job.location)}
+              length={
+                job.isCurrent ? 'current' : duration(job.startDate, job.endDate)
+              }
+              logo={job.logo}
+              isCurrent={job.isCurrent}
+              isLast={i === experiences.length - 1}
+              doing={job.doing}
+              highlights={job.highlights}
+            />
+          </AnimateInView>
+        ))}
+      </ol>
     </Section>
   );
 }

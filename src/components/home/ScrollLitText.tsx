@@ -12,15 +12,18 @@ import { useEffect, useRef, useState } from 'react';
  *
  * Starts fully lit, so the server render, a visitor without JS and anyone with
  * reduced motion all read the sentence normally. The first two clauses keep
- * their tones: `lead` in ink, `tail` in the supporting grey.
+ * their tones: `lead` in ink, `tail` in the supporting grey. Phrases listed in
+ * `accents` are set in the hero's thin italic, in the tone they already have.
  */
 export function ScrollLitText({
   lead,
   tail,
+  accents = [],
   className,
 }: {
   lead: string;
   tail: string;
+  accents?: readonly string[];
   className?: string;
 }) {
   const ref = useRef<HTMLParagraphElement>(null);
@@ -56,21 +59,31 @@ export function ScrollLitText({
 
   // Split once over the whole sentence, so the comma that opens `tail` stays
   // attached to the word before it; tone is decided by position.
+  const sentence = `${lead}${tail}`;
+  const ranges = accents.map((phrase) => {
+    const from = sentence.indexOf(phrase);
+    return [from, from + phrase.length];
+  });
   let offset = 0;
-  const words = `${lead}${tail}`.split(' ').map((w) => {
-    const word = { w, lead: offset < lead.length };
+  const words = sentence.split(' ').map((w) => {
+    const at = offset;
+    const word = {
+      w,
+      lead: at < lead.length,
+      accent: ranges.some(([from, to]) => at >= from && at < to),
+    };
     offset += w.length + 1;
     return word;
   });
 
   return (
     <p ref={ref} className={className}>
-      {words.map(({ w, lead: isLead }, i) => {
+      {words.map(({ w, lead: isLead, accent }, i) => {
         const on = (i + 0.5) / words.length <= lit;
         return (
           <span
             key={i}
-            className={`transition-colors duration-500 ease-out ${
+            className={`transition-colors duration-500 ease-out ${accent ? 'font-accent text-[1.24em] leading-none' : ''} ${
               on
                 ? isLead
                   ? 'text-foreground'

@@ -1,5 +1,10 @@
 import { Divider } from '@/components/common/Divider';
-import { Section, SectionLabel } from '@/components/common/Section';
+import {
+  Section,
+  SectionLabel,
+  compactSection,
+  sectionHeading,
+} from '@/components/common/Section';
 import { About } from '@/components/home/About';
 import { Contact } from '@/components/home/Contact';
 import { GithubSection } from '@/components/home/GithubSection';
@@ -23,12 +28,10 @@ export default function HomePage() {
       <Divider />
       <Projects />
       <Divider />
-      <Section id="stack">
+      <Section id="stack" className={compactSection}>
         <SectionLabel index="04" label="Stack" jp="技術" />
-        <h2 className="mt-4 text-xl font-semibold tracking-tight sm:text-2xl">
-          What I work with
-        </h2>
-        <div className="mt-6">
+        <h2 className={sectionHeading}>What I work with</h2>
+        <div className="mt-5">
           <Stack />
         </div>
       </Section>

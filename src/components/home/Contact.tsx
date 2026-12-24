@@ -11,9 +11,14 @@ export function Contact() {
       <h2 className="mt-4 max-w-lg text-xl leading-snug font-semibold tracking-tight sm:text-2xl">
         Open to AI engineering and product work.
       </h2>
-      <p className="text-muted-foreground mt-3 max-w-md text-[15px] leading-7">
+      {/* The same tones and accent as About: grey sentence, one phrase in the
+          thin italic, in ink. */}
+      <p className="text-foreground/75 mt-3 max-w-xl text-base leading-relaxed text-pretty lg:text-[17px]">
         If you are building an agent, an AI product, or the backend that keeps
-        it running, I would like to hear about it.
+        it running,{' '}
+        <span className="font-accent text-foreground text-[1.24em] leading-none">
+          I would like to hear about it.
+        </span>
       </p>
 
       <div className="mt-6 flex flex-wrap items-center gap-3">

@@ -28,8 +28,8 @@ type ContactFormValues = z.infer<typeof contactFormSchema>;
 
 const fieldClass =
   'w-full min-h-11 rounded-lg border border-input bg-transparent px-3 py-2.5 text-[15px] ' +
-  'transition-colors placeholder:text-muted-foreground/60 ' +
-  'focus-visible:border-brand/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40';
+  'transition-colors placeholder:text-muted-foreground ' +
+  'focus-visible:border-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring';
 
 export default function ContactForm() {
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -103,12 +103,20 @@ export default function ContactForm() {
             id="contact-name"
             autoComplete="name"
             placeholder={contactConfig.form.placeholders.name}
+            aria-required
             aria-invalid={!!errors.name}
+            aria-describedby={errors.name ? 'contact-name-error' : undefined}
             className={fieldClass}
             {...register('name')}
           />
           {errors.name ? (
-            <p className="text-destructive text-xs">{errors.name.message}</p>
+            <p
+              id="contact-name-error"
+              role="alert"
+              className="text-destructive text-xs"
+            >
+              {errors.name.message}
+            </p>
           ) : null}
         </div>
 
@@ -124,12 +132,20 @@ export default function ContactForm() {
             type="email"
             autoComplete="email"
             placeholder={contactConfig.form.placeholders.email}
+            aria-required
             aria-invalid={!!errors.email}
+            aria-describedby={errors.email ? 'contact-email-error' : undefined}
             className={fieldClass}
             {...register('email')}
           />
           {errors.email ? (
-            <p className="text-destructive text-xs">{errors.email.message}</p>
+            <p
+              id="contact-email-error"
+              role="alert"
+              className="text-destructive text-xs"
+            >
+              {errors.email.message}
+            </p>
           ) : null}
         </div>
       </div>
@@ -145,12 +161,22 @@ export default function ContactForm() {
           id="contact-message"
           rows={6}
           placeholder={contactConfig.form.placeholders.message}
+          aria-required
           aria-invalid={!!errors.message}
+          aria-describedby={
+            errors.message ? 'contact-message-error' : undefined
+          }
           className={`${fieldClass} resize-y`}
           {...register('message')}
         />
         {errors.message ? (
-          <p className="text-destructive text-xs">{errors.message.message}</p>
+          <p
+            id="contact-message-error"
+            role="alert"
+            className="text-destructive text-xs"
+          >
+            {errors.message.message}
+          </p>
         ) : null}
       </div>
 

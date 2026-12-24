@@ -61,7 +61,7 @@ export default async function ProjectCaseStudyPage({ params }: PageProps) {
       />
       <Link
         href="/projects"
-        className="text-muted-foreground hover:text-brand font-mono text-xs transition-colors"
+        className="text-muted-foreground hover:text-brand font-mono text-xs transition-colors max-sm:relative max-sm:after:absolute max-sm:after:-inset-x-1.5 max-sm:after:-inset-y-3.5 max-sm:after:content-['']"
       >
         ← all projects
       </Link>
@@ -78,19 +78,19 @@ export default async function ProjectCaseStudyPage({ params }: PageProps) {
 
         <dl className="border-border mt-6 grid grid-cols-2 gap-x-6 gap-y-3 border-y py-5 font-mono text-xs sm:grid-cols-4">
           <div>
-            <dt className="text-muted-foreground/70 tracking-[0.14em] uppercase">
+            <dt className="text-muted-foreground tracking-[0.14em] uppercase">
               Period
             </dt>
             <dd className="text-foreground mt-1">{project.period}</dd>
           </div>
           <div>
-            <dt className="text-muted-foreground/70 tracking-[0.14em] uppercase">
+            <dt className="text-muted-foreground tracking-[0.14em] uppercase">
               Role
             </dt>
             <dd className="text-foreground mt-1">{project.role}</dd>
           </div>
           <div>
-            <dt className="text-muted-foreground/70 tracking-[0.14em] uppercase">
+            <dt className="text-muted-foreground tracking-[0.14em] uppercase">
               Status
             </dt>
             <dd className="text-foreground mt-1">
@@ -98,7 +98,7 @@ export default async function ProjectCaseStudyPage({ params }: PageProps) {
             </dd>
           </div>
           <div>
-            <dt className="text-muted-foreground/70 tracking-[0.14em] uppercase">
+            <dt className="text-muted-foreground tracking-[0.14em] uppercase">
               Links
             </dt>
             <dd className="mt-1 flex gap-3">
@@ -107,7 +107,7 @@ export default async function ProjectCaseStudyPage({ params }: PageProps) {
                   href={project.github}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="hover:text-brand"
+                  className="hover:text-brand max-sm:relative max-sm:after:absolute max-sm:after:-inset-x-1.5 max-sm:after:-inset-y-3.5 max-sm:after:content-['']"
                 >
                   GitHub
                 </a>
@@ -117,7 +117,7 @@ export default async function ProjectCaseStudyPage({ params }: PageProps) {
                   href={project.live}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="hover:text-brand"
+                  className="hover:text-brand max-sm:relative max-sm:after:absolute max-sm:after:-inset-x-1.5 max-sm:after:-inset-y-3.5 max-sm:after:content-['']"
                 >
                   Live
                 </a>

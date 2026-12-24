@@ -37,16 +37,21 @@ export function SectionLabel({
         {label}
       </span>
       {jp ? (
-        <span className="micro-label-jp text-muted-foreground/60">{jp}</span>
+        <span className="micro-label-jp text-muted-foreground">{jp}</span>
       ) : null}
     </p>
   );
 }
 
+/** Experience, Projects and Stack: a smaller heading and tighter padding, so
+ * the long lists do not outweigh the rest of the page (owner). */
+export const sectionHeading =
+  'mt-3 text-lg font-medium tracking-tight sm:text-xl';
+export const compactSection = 'py-8 sm:py-10';
+
 /**
- * The index gutter. The hero portrait, the About quote's hanging indent and
- * every Experience date sit in this left column, so the name, the quote and the
- * company names share one second edge. One definition, so the column never
+ * The index gutter on the work page: labels sit in this left column and the
+ * text starts on one second edge. One definition, so the column never
  * drifts between sections or pages.
  */
 export const gutterGrid =

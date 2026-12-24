@@ -22,6 +22,16 @@ const inter = Inter({
   variable: '--font-inter',
 });
 
+// A real italic for the few plain lines set in it. Not preloaded: it is used
+// below the fold only.
+const interItalic = Inter({
+  subsets: ['latin'],
+  style: 'italic',
+  display: 'swap',
+  preload: false,
+  variable: '--font-inter-italic',
+});
+
 const jetbrains = JetBrains_Mono({
   subsets: ['latin'],
   display: 'swap',
@@ -47,7 +57,7 @@ export default function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning>
       <body
-        className={`${inter.variable} ${jetbrains.variable} ${instrument.variable} font-sans antialiased`}
+        className={`${inter.variable} ${interItalic.variable} ${jetbrains.variable} ${instrument.variable} font-sans antialiased`}
       >
         <a
           href="#main"
@@ -70,7 +80,9 @@ export default function RootLayout({
 
           <SmoothScroll>
             <Header />
-            <main id="main">{children}</main>
+            <main id="main" className="overflow-x-clip">
+              {children}
+            </main>
             <Footer />
             <ScrollTopButton />
           </SmoothScroll>

@@ -1,5 +1,5 @@
 const Docker = () => (
-  <svg viewBox="0 0 128 128" className="size-5">
+  <svg viewBox="0 0 128 128" className="size-5 dark:brightness-200">
     <path
       fillRule="evenodd"
       clipRule="evenodd"

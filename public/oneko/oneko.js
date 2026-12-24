@@ -99,7 +99,13 @@
     nekoEl.style.width = '32px';
     nekoEl.style.height = '32px';
     nekoEl.style.position = 'fixed';
-    nekoEl.style.pointerEvents = 'auto';
+    // On a touch screen there is no pointer to follow, so the cat sits still over
+    // the page. Taps go through it to whatever is underneath.
+    nekoEl.style.pointerEvents = window.matchMedia(
+      '(hover: hover) and (pointer: fine)',
+    ).matches
+      ? 'auto'
+      : 'none';
     nekoEl.style.cursor = 'pointer';
     nekoEl.style.imageRendering = 'pixelated';
     nekoEl.style.left = `${(nekoPosX - 16) / pageZoom()}px`;

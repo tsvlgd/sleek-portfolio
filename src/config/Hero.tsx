@@ -21,16 +21,21 @@ export const heroConfig = {
     'Full Stack AI Engineer | AI Agent Engineer | LLMs, Agentic Systems & LLMOps',
 
   /**
-   * The same words as `statement`, set as one sentence for the hero, so it
-   * reads as a line rather than a keyword list. `statement` stays as written
+   * `statement` as one short sentence for the hero, without the second job
+   * title, which repeated the first (owner). `statement` stays as written
    * because llms.txt quotes it. `accent` is set in the thin orange italic,
    * `lead` in ink, `rest` in the supporting tone; read together they are one
    * sentence.
    */
   line: {
     accent: 'Full stack AI engineer',
-    lead: 'and AI agent engineer,',
-    rest: 'working across LLMs, agentic systems and LLMOps.',
+    lead: 'working across',
+    rest: 'LLMs, agentic systems and LLMOps.',
+    /** Phones keep the longer line (owner), which fills three lines there. */
+    phone: {
+      lead: 'and AI agent engineer,',
+      rest: 'working across LLMs, agentic systems and LLMOps.',
+    },
   },
 
   links: [

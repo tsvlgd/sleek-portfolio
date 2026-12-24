@@ -158,7 +158,7 @@ export function SmoothScroll({ children }: { children: ReactNode }) {
     }
     const top =
       target.getBoundingClientRect().top + window.scrollY + HEADER_OFFSET;
-    window.scrollTo({ top, behavior: 'smooth' });
+    window.scrollTo({ top });
   }, []);
 
   const scrollToTop = useCallback(() => {
@@ -166,7 +166,9 @@ export function SmoothScroll({ children }: { children: ReactNode }) {
       motion.current.lenis.scrollTo(0);
       return;
     }
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    // No `behavior` here or above: the stylesheet decides, and it turns smooth
+    // scrolling off under reduced motion.
+    window.scrollTo({ top: 0 });
   }, []);
 
   return (
@@ -190,13 +192,16 @@ function reveal({ gsap, ScrollTrigger }: Motion) {
   ).filter((el) => el.getBoundingClientRect().top > fold);
   if (!items.length) return;
 
-  gsap.set(items, { autoAlpha: 0, y: 16 });
+  // Opacity only, never `autoAlpha`: that also sets `visibility: hidden`, which
+  // takes every link that has not scrolled into view yet out of the tab order.
+  // Tabbing to one scrolls it into view, and that triggers its reveal.
+  gsap.set(items, { opacity: 0, y: 16 });
   ScrollTrigger.batch(items, {
     start: 'top 90%',
     once: true,
     onEnter: (batch) =>
       gsap.to(batch, {
-        autoAlpha: 1,
+        opacity: 1,
         y: 0,
         duration: 0.7,
         ease: 'power3.out',
