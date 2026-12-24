@@ -17,13 +17,15 @@ export default function ProjectsPage() {
       <h1 className="text-foreground text-2xl font-bold tracking-tight sm:text-3xl">
         Projects
       </h1>
-      <p className="text-muted-foreground mt-3 max-w-xl text-[15px] leading-7">
+      <p className="text-foreground/75 mt-3 max-w-xl text-base leading-relaxed lg:text-[17px]">
         {projects.length} projects, ordered by conviction rather than date. The
         featured set is what I would open in a conversation; the rest is
         reference work and first principles builds.
       </p>
 
-      <h2 className="micro-label mt-14">Featured</h2>
+      <h2 className="text-muted-foreground font-accent mt-14 text-xl leading-none">
+        Featured
+      </h2>
       <ul className="mt-4">
         {featured.map((project) => (
           <li key={project.slug}>
@@ -32,7 +34,9 @@ export default function ProjectsPage() {
         ))}
       </ul>
 
-      <h2 className="micro-label mt-14">Also</h2>
+      <h2 className="text-muted-foreground font-accent mt-14 text-xl leading-none">
+        Also
+      </h2>
       <ul className="mt-4">
         {rest.map((project) => (
           <li key={project.slug}>

@@ -24,9 +24,12 @@ const STATUS: Record<Status, { label: string; dot: string }> = {
 
 export function StatusLabel({
   status,
+  dotOnly = false,
   className,
 }: {
   status: Status;
+  /** For dense lists: the dot alone, with the word kept for screen readers. */
+  dotOnly?: boolean;
   className?: string;
 }) {
   const config = STATUS[status];
@@ -34,7 +37,7 @@ export function StatusLabel({
   return (
     <span
       className={cn(
-        'text-muted-foreground inline-flex items-center gap-1.5 font-mono text-[11px] tracking-[0.14em] uppercase',
+        'text-muted-foreground inline-flex items-center gap-1.5 font-mono text-xs tracking-[0.12em] uppercase',
         className,
       )}
     >
@@ -42,7 +45,7 @@ export function StatusLabel({
         aria-hidden="true"
         className={cn('size-1.5 rounded-full', config.dot)}
       />
-      {config.label}
+      {dotOnly ? <span className="sr-only">{config.label}</span> : config.label}
     </span>
   );
 }

@@ -1,5 +1,7 @@
 'use client';
 
+import { openCommandBar } from '@/lib/commandBar';
+import { useResumeHost } from '@/lib/useResumeHost';
 import { cn } from '@/lib/utils';
 import {
   Briefcase,
@@ -13,6 +15,7 @@ import { usePathname } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 
 import Github from '../svgs/Github';
+import { AskMark } from './AskMark';
 import { HostLink } from './HostLink';
 import { ThemeToggleButton } from './ThemeSwitch';
 
@@ -25,7 +28,8 @@ import { ThemeToggleButton } from './ThemeSwitch';
  * Phones: a dock pinned to the bottom of the screen, within thumb reach.
  *
  * The current section is lit with a dot. It is read from the page itself, so
- * it only applies on the home page; elsewhere Home is the lit item.
+ * it only applies on the home page; elsewhere Home is the lit item, for the eye
+ * only: it is not announced as the current page there.
  */
 
 type DockItem = {
@@ -64,17 +68,30 @@ const SECTIONS = [
   'contact',
 ];
 
+/** True on the home page itself. The resume host answers `/` with the resume. */
+function useOnHome(): boolean {
+  const onResumeHost = useResumeHost();
+  return usePathname() === '/' && !onResumeHost;
+}
+
 /** Which part of the home page is in view. */
 function useActiveSection(): string {
-  const pathname = usePathname();
+  const onHome = useOnHome();
   const [active, setActive] = useState('home');
 
   useEffect(() => {
-    if (pathname !== '/') {
+    if (!onHome) {
       setActive('home');
       return;
     }
+    let address = window.location.hash;
+    let followed = address.slice(1);
     const read = () => {
+      // The command palette changes the address without a click or an event.
+      if (window.location.hash !== address) {
+        address = window.location.hash;
+        followed = address.slice(1);
+      }
       // The section whose top has passed the upper third of the screen.
       const line = window.innerHeight * 0.35;
       let current = 'home';
@@ -82,16 +99,40 @@ function useActiveSection(): string {
         const el = document.getElementById(id);
         if (el && el.getBoundingClientRect().top <= line) current = id;
       }
+      // On tall screens the page ends before the last sections reach the line,
+      // so several jumps stop at the same place. There the link the visitor
+      // followed decides, and a plain scroll to the end means the last section.
+      const end = document.body.getBoundingClientRect().bottom;
+      if (window.scrollY > 0 && end <= window.innerHeight + 2) {
+        const reached = SECTIONS.indexOf(current);
+        const asked = SECTIONS.indexOf(followed);
+        current = SECTIONS[asked >= reached ? asked : SECTIONS.length - 1];
+      }
       setActive(current === 'about' ? 'home' : current);
+    };
+    // Read from the click, since two jumps that stop at the same place cause no
+    // scroll, and the address changes only after the click.
+    const onClick = (event: MouseEvent) => {
+      const link = (event.target as Element | null)?.closest?.('a');
+      if (!link?.hash) return;
+      // The last jump may have changed the address with no scroll to notice it.
+      // Left unread, it would override this click with the previous one.
+      address = window.location.hash;
+      followed = link.hash.slice(1);
+      read();
     };
     read();
     window.addEventListener('scroll', read, { passive: true });
     window.addEventListener('resize', read);
+    window.addEventListener('hashchange', read);
+    document.addEventListener('click', onClick);
     return () => {
       window.removeEventListener('scroll', read);
       window.removeEventListener('resize', read);
+      window.removeEventListener('hashchange', read);
+      document.removeEventListener('click', onClick);
     };
-  }, [pathname]);
+  }, [onHome]);
 
   return active;
 }
@@ -99,10 +140,13 @@ function useActiveSection(): string {
 function DockLink({
   item,
   active,
+  current = active,
   size = 'md',
 }: {
   item: DockItem;
   active: boolean;
+  /** Lit and announced are the same thing, except away from the home page. */
+  current?: boolean;
   size?: 'md' | 'lg';
 }) {
   const Icon = item.icon;
@@ -110,7 +154,8 @@ function DockLink({
     <HostLink
       href={item.href}
       aria-label={item.label}
-      aria-current={active ? 'true' : undefined}
+      aria-current={current ? 'true' : undefined}
+      data-active={active ? '' : undefined}
       data-dock-item=""
       className={cn(
         'group/dock relative flex items-center justify-center rounded-xl transition-colors',
@@ -120,12 +165,6 @@ function DockLink({
       )}
     >
       <Icon className={size === 'md' ? 'size-[18px]' : 'size-5'} />
-      {active ? (
-        <span
-          aria-hidden="true"
-          className="bg-brand absolute bottom-0.5 left-1/2 size-1 -translate-x-1/2 rounded-full"
-        />
-      ) : null}
       {size === 'md' ? (
         <span
           aria-hidden="true"
@@ -138,12 +177,54 @@ function DockLink({
   );
 }
 
+/**
+ * The dot under the current section. One dot per dock that travels between the
+ * icons, so a change of section reads as movement rather than a blink.
+ */
+function DockMarker({ active }: { active: string }) {
+  const ref = useRef<HTMLSpanElement>(null);
+
+  useEffect(() => {
+    const dot = ref.current;
+    const dock = dot?.parentElement;
+    if (!dot || !dock) return;
+    const place = () => {
+      const item = dock.querySelector<HTMLElement>('[data-active]');
+      // No icon for this section (Stack, on phones), or a dock that this
+      // screen size hides and so has no layout to measure.
+      if (!item?.offsetWidth) {
+        dot.style.opacity = '0';
+        return;
+      }
+      const x = item.offsetLeft + item.offsetWidth / 2;
+      dot.style.transform = `translateX(${x}px)`;
+      dot.style.opacity = '1';
+    };
+    place();
+    const observer = new ResizeObserver(place);
+    observer.observe(dock);
+    return () => observer.disconnect();
+  }, [active]);
+
+  return (
+    <span
+      ref={ref}
+      aria-hidden="true"
+      className="bg-brand pointer-events-none absolute bottom-2 left-0 -ml-0.5 size-1 rounded-full opacity-0 transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none"
+    />
+  );
+}
+
 const dockSurface =
   'border-border flex items-center gap-0.5 rounded-2xl border bg-[color-mix(in_oklab,var(--background)_72%,transparent)] p-1.5 shadow-[0_14px_34px_-14px_rgb(0_0_0/0.45)] backdrop-blur-xl';
 
 /** Desktop: the floating dock that replaces the header once scrolled. */
 export function DesktopDock({ shown }: { shown: boolean }) {
   const active = useActiveSection();
+  // The resume host shows nothing but the resume, so its own entry is dropped
+  // there, as `navItemsForHost` does for the header.
+  const onResumeHost = useResumeHost();
+  const onHome = useOnHome();
   const ref = useRef<HTMLDivElement>(null);
   const frame = useRef(0);
 
@@ -199,19 +280,39 @@ export function DesktopDock({ shown }: { shown: boolean }) {
           key={item.section}
           item={item}
           active={active === item.section}
+          current={onHome && active === item.section}
         />
       ))}
       <span aria-hidden="true" className="bg-border mx-1 h-6 w-px" />
-      <DockLink
-        item={{
-          label: 'Resume',
-          href: '/resume',
-          section: 'resume',
-          icon: FileText,
-        }}
-        active={false}
-      />
+      {onResumeHost ? null : (
+        <DockLink
+          item={{
+            label: 'Resume',
+            href: '/resume',
+            section: 'resume',
+            icon: FileText,
+          }}
+          active={false}
+        />
+      )}
+      {/* The bar's button folds away with the header, so the dock carries it. */}
+      <button
+        type="button"
+        data-dock-item=""
+        onClick={() => openCommandBar()}
+        aria-label="Open the command bar"
+        className="group/dock text-foreground/85 hover:text-foreground focus-visible:text-foreground relative flex size-10 items-center justify-center rounded-xl transition-colors"
+      >
+        <AskMark className="size-[18px]" />
+        <span
+          aria-hidden="true"
+          className="bg-foreground text-background pointer-events-none absolute top-full mt-3 rounded-md px-2 py-1 text-xs font-medium whitespace-nowrap opacity-0 transition-opacity group-hover/dock:opacity-100 group-focus-visible/dock:opacity-100"
+        >
+          Ask or jump, press /
+        </span>
+      </button>
       <ThemeToggleButton className="size-10 rounded-xl sm:size-10" />
+      <DockMarker active={active} />
     </nav>
   );
 }
@@ -219,6 +320,7 @@ export function DesktopDock({ shown }: { shown: boolean }) {
 /** Phones: the dock pinned to the bottom of the screen. */
 export function PhoneDock() {
   const active = useActiveSection();
+  const onHome = useOnHome();
   return (
     <nav
       aria-label="Site"
@@ -232,9 +334,11 @@ export function PhoneDock() {
           key={item.section}
           item={item}
           active={active === item.section}
+          current={onHome && active === item.section}
           size="lg"
         />
       ))}
+      <DockMarker active={active} />
     </nav>
   );
 }

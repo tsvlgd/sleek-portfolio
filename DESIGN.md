@@ -38,7 +38,9 @@ coloured to look busy.
    Elements marked `data-reveal` (`AnimateInView`) that start below the fold
    rise 16px and fade in once, 0.7s `power3.out`, 60ms stagger. Anything on
    screen at load, including the hero, is never hidden. There is no CSS hidden
-   state, so without JS everything is visible.
+   state, so without JS everything is visible. The hidden state is opacity
+   only, never `autoAlpha` or `visibility`, so links that have not been
+   revealed yet stay in the tab order.
 6. **No hover only information.** Anything revealed on hover is also visible on
    touch or reachable by keyboard.
 7. **One content axis.** Every page, section, header and footer is `max-w-3xl`
@@ -58,7 +60,7 @@ themes, no per theme component classes.
 | `--card`             | `oklch(1 0 0 / 0.62)`    | `oklch(1 0 0 / 0.045)`     | Bordered regions, not filled cards              |
 | `--accent`           | `oklch(0.16 0 0)`        | `oklch(0.97 0 0)`          | Neutral hover surface for the component library |
 | `--brand`            | `oklch(0.48 0.16 35)` 朱 | `oklch(0.78 0.12 70)` 琥珀 | The one hue: numerals, link hover, focus ring   |
-| `--ring`             | brand at 55%             | brand at 55%               | Focus rings                                     |
+| `--ring`             | same as `--brand`        | same as `--brand`          | Focus rings                                     |
 | `--radius`           | `0.5rem`                 |                            | Tight, not pill round. Pills use `rounded-full` |
 
 Rules:
@@ -80,11 +82,11 @@ Rules:
 | Card or row title `h3` | Inter          | `text-base`, semibold                                                                                                                                    |
 | Body                   | Inter          | `text-[15px]`, `leading-7`                                                                                                                               |
 | Supporting copy        | Inter          | `text-sm`                                                                                                                                                |
-| Metadata               | JetBrains Mono | `text-xs` or `text-[11px]`                                                                                                                               |
-| Section label          | JetBrains Mono | `.micro-label`: 11px, uppercase, `0.14em`; the section name itself is Instrument Serif Italic 15px, normal case, same grey (owner), as is the hero title |
+| Metadata               | JetBrains Mono | `text-[13px]`, `lg:text-sm`                                                                                                                              |
+| Section label          | JetBrains Mono | `.micro-label`: 12px, uppercase, `0.14em`; the section name itself is Instrument Serif Italic 15px, normal case, same grey (owner), as is the hero title |
 | Japanese labels        | system stack   | never a webfont                                                                                                                                          |
 
-- Half sizes (`text-[15px]`, `text-[13px]`, `text-[11px]`) are deliberate. Do not
+- Half sizes (`text-[15px]`, `text-[13px]`) are deliberate. Do not
   round them to the nearest Tailwind step; the document reads lighter at these
   sizes.
 - `micro-label` is the only uppercase register. Form labels, buttons and nav use
@@ -144,36 +146,25 @@ an optional Japanese word in the system stack. Used nowhere else.
 
 ### Hero
 
-The hero is the first entry of the index: three ledger rows on the gutter
-grid, separated by hairlines. The gutter carries mono uppercase labels in the
-same register as the Experience dates (Status, Reach).
+Phones keep the earlier layout (owner): title at the top right, photo at the
+left beside the words with the dot grid behind them, then the status and the
+actions as one centred block. Everything below describes `sm` and up.
 
-- **Who**: the name (`h1`, `2.25rem`, `3.25rem` from `sm`, bold, `-0.03em`)
-  and the statement as one sentence (`heroConfig.line`, first clause in ink,
-  rest muted), with the opening phrase (`heroConfig.line.accent`, "Full stack
-  AI engineer") in a thin orange italic: Instrument Serif Italic at 1.24em in
+Two columns with one fixed gap, so no line of text can run up against the photo
+(owner pick 1 of four, 2026-12-24). No corner title, no dots behind the words.
+
+- **Words**: the name (`h1`, `4.4375rem`, bold, `-0.05em`), then one short
+  sentence (`heroConfig.line`; phones use the longer `line.phone`) whose opening
+  phrase is the thin orange italic: Instrument Serif Italic at 1.24em in
   `--ember`, the one place either is used. No text effects on it (owner
-  rejected a write on reveal). Photo and words share one grid cell at every
-  width. On phones the words sit on the photo's base, `0.75rem` above the
-  hairline. From `sm` the name (4.5rem) starts level with the top of the head
-  and the line (22px, two lines, max 33.75rem) follows `1.25rem` below; the
-  dot grid fills the space beneath (owner pick A of two desktop GIFs). The title (`heroConfig.title`) sits at the top right of the hero,
-  just under the header line, in the section's top padding.
-  On a phone the portrait is at the left at `min(9rem, 36%)` and the name and
-  line take the rest after a `1rem` gap (owner wanted a clear gap, no
-  overlap). The
-  text box is a size container: the name is `min(2.25rem, 15cqw)` so it only
-  shrinks when one line would not fit, and the line is
-  `clamp(12px, 5.95cqw, 15px)` so it always runs to three lines (measured at
-  360, 390 and 430); change the factor if the copy changes length. The dot
-  grid starts at the top of the words on phones. From `sm` the photo is 17.5rem and the head meets the
-  top of the row (the box keeps the cutout's `1167 / 1190` aspect
-  ratio); the photo stands at the right edge and fades out toward the text (an
-  8.75rem ramp in a mask with `no-clip` that runs 6rem past the box's right
-  edge, so the hair and the shadow lean past the box as the head turns
-  instead of being cut off in a straight line). It fades into the hairline at the feet (`.portrait-cutout`). In dark
-  mode a faint ink rim and the glint follow the cutout's edge. No ring, no
-  frame.
+  rejected a write on reveal).
+- **Photo**: the right column, `15.25rem` with a `2.75rem` gap. The box keeps
+  the cutout's `1167 / 1190` aspect ratio, and the name starts level with the
+  hair. In dark mode a faint ink rim and the glint follow the cutout's edge. No
+  ring, no frame.
+- **Actions**: status, then the button at the left and the email and profiles
+  as equal icon squares under the shirt, centred on the photo, on one line. The
+  email icon copies the address.
 - **Portrait depth**: three layers in real 3D space (`preserve-3d` on
   `.portrait-inner`). A soft copy of the silhouette is set back behind the
   photo (`.portrait-shadow`: a shadow on paper, a faint backlight in dark
@@ -185,15 +176,12 @@ same register as the Experience dates (Status, Reach).
   and desktop): the photo ends at `--cut` (62% of its height) and below it the
   portrait continues in dots drawn from `me2-dots.png` (a 72 column greyscale
   map of the cutout, 3 KB), inside the 3D layer so they turn with the head.
-  The dots spread into a fine grid behind the words that fades out at the
-  hero's hairline, with a slow wave. On load the cut sweeps down once in CSS
-  (`portrait-scan`, 1.6s) behind a 1px brand line, so the photo resolves out
-  of the dots. `useHalftone.ts` draws both canvases at about 30fps only while
-  the hero is on screen; under reduced motion it draws the final state once.
-  Dot size follows ink per theme (bright on dark, dark on light, capped on
-  light so the shirt does not fill in), and the dots fade toward the box's
-  sides and feet so nothing ends in a straight line; the grid behind the words
-  likewise grows in over its first rows and outer columns.
+  On load the cut sweeps down once in CSS (`portrait-scan`, 1.6s) behind a 1px
+  brand line, so the photo resolves out of the dots. `useHalftone.ts` draws
+  the portrait only during that sweep and on a resize or theme change; under
+  reduced motion it draws the final state once. Dot size follows ink per theme (bright on
+  dark, dark on light, capped on light so the shirt does not fill in), and the
+  dots fade toward the box's sides and feet so nothing ends in a straight line.
 - **Portrait motion**: the portrait turns toward the pointer anywhere on the
   page, and toward a finger on touch screens (`--rx`, `--ry`, `--lx`, `--ly`,
   pivoted near the head so it reads as a neck turning; `--sx`, `--sy` move the
@@ -208,28 +196,88 @@ same register as the Experience dates (Status, Reach).
   resolution (1167 by 1190), served through `next/image` at quality 90, so it
   stays sharp on 3x screens and under browser zoom. Regenerate the mask and the
   glint ring (`me2-cutout-edge.png`) from its alpha whenever it changes.
-- **Status and Reach** (owner pick A of three): no labels and no ledger rows.
-  The green dot with `heroConfig.availability`, then the one primary action,
-  the email with its copy control and the profiles. On desktop they continue
-  the hero's text column under the line, beside the photo's shoulders, and the
-  hero has no hairline of its own (a second line above the section divider
-  made an empty band). On phones they sit full width under the hero's
-  hairline: the button at the left, the email and profiles as 36px icons
-  pushed to the right edge, names kept for screen readers. On phones status and actions are one block as wide as its
-  content and centred (`w-fit`, `mx-auto`), the status between the hero's
-  hairline and one of its own, 18px from each, the icons 32px targets with no
-  gap. One `Reach`
-  component in `Hero.tsx`, rendered once per layout.
-
-`heroConfig.statement` keeps the LinkedIn wording because llms.txt quotes it;
-the hero reads `heroConfig.line`, which uses the same words.
 
 ### About
 
-The About sentence is a pull quote in the text column. Its words light up as it
-nears the middle of the screen from either direction (`ScrollLitText`), so it
-also plays when a visitor scrolls back up to it. It starts fully lit, so the
-server render, no JS and reduced motion all read it normally.
+One line on the page's left edge, in the regular weight (21px from `sm`, 17px
+and centred on phones), beside three coding agents (owner, 2026-12-24). Two
+phrases are in the hero's thin italic, in the tone they already have, never in
+ember. From `sm` the gap under the label equals the gap above the next rule.
+The words light up as the line nears the middle of the screen from either
+direction (`ScrollLitText`); it starts fully lit, so the server render, no JS
+and reduced motion all read it normally.
+
+`AgentChat` is grey until someone points at it in dark mode; in light mode the
+marks always wear their own colours (owner). The agents drift across the
+whole space, each at its own height; the newest line is bright, the one before
+it dimmed; twice per loop two of them charge, clash in a burst and answer back,
+and twice they go quiet and swap sides. Hover, focus or a tap stops one, draws a
+ring around it in its own colour, plays its small move and says what it does.
+They can be dragged and thrown inside the space, and drift home afterwards.
+Bubbles grow out of the icon and draw back into it; nothing pops. It stops off
+screen and stands still under reduced motion. These are the only third party
+colours on the page, and only while an agent is pointed at. The logos are never
+redrawn.
+
+### Weight and height of sections
+
+Experience, Projects and Stack are compact (owner, 2026-12-24: long, bold lists
+made the scroll painful). They use `sectionHeading` (20px medium, 18px on
+phones) and `compactSection`. GitHub and Contact keep the larger heading and
+padding: the owner likes them as they are, so leave them alone.
+
+List names are 15px medium, descriptions 14px, facts 13px mono; nothing a
+visitor reads is under 12px except the calendar's own axis. Links to the full
+page sit on the heading's line ("all 13", "all details"). Group names inside a
+section are the grey thin italic, not small capitals.
+
+A project is one line on desktop and two on phones: status dot, name, what it
+is, then Code, Live and the case study in fixed slots, so they line up down the
+list. Pressing the line opens the detail, the tools, the status and year. It
+never opens on hover, because a list that grows under the pointer moves the
+next row away.
+
+### Cursor cat
+
+The cat stays. A pixel robot that followed the pointer replaced it for a few
+minutes and the owner asked for the cat back (2026-12-24).
+
+### Portrait
+
+The hero portrait is the owner's own photo, `me2-cutout.png`. Drawn versions
+(engraving, vector) were tried and rejected (owner).
+
+### Command bar
+
+One field that takes a visitor anywhere: a place on the home page, a page, a
+project, a profile. The page behind blurs and holds still; only the bar's own
+list scrolls. Ctrl or Cmd K and `/` open it, `?` (Shift and `/`) opens it on the
+agents, `/` as the first character in the field switches agent, Escape steps
+back, then closes. The single keys do nothing while someone is typing in a form.
+
+A line that names no place goes to the chosen agent, Claude by default. Replies
+are written by hand in `src/lib/agentReplies.ts` and matched in the browser: no
+model is called and nothing typed leaves the page. The bar says so under every
+chat, and that line stays. Facts in replies come from the config files.
+
+It opens on what only it can do, never on a list of sections, because the dock
+already has those (owner, 2026-12-24): questions about Mehfooj, a fun fact, a
+surprise project, the three agents arguing, the theme and the email address.
+"dark mode" or "lights off" typed as a sentence works too. Places, pages and
+projects appear once typed. An answer may state only what the config or the
+resume states; anything else gets "Not in my notes".
+
+Visitors learn it exists in three quiet places: the `Ask /` button in the
+header (the mark alone on phones), the same mark in the dock, and Claude inviting
+them in the About conversation. A click on a floating agent opens the
+bar with that agent, and so does a mouse resting on it until its ring is full
+(1.1s). It counts only while the mouse has really moved onto the agent, and not
+again until it has left. The mark in the header and dock is an
+outlined sparkle in the text's own colour, no brand mark and no accent (owner),
+with one quiet ring every six seconds until the bar has been opened once. No popups or banners.
+A sentence that asks to be moved and names one place goes there on Enter, small
+typing slips included (`src/lib/goTo.ts`); when only part of it fits, the agent
+asks "Did you mean". All rules, no model.
 
 ### Experience
 
@@ -252,16 +300,21 @@ and 65% ink by `CompanyMark`. All four read as one greyscale set in both themes,
 background the original file had. A new company needs its mask generated from
 the original logo the same way.
 
-On the home page the label, heading and dates start on the page's left
-edge. From `sm` the timeline and its link take at most 60% of the column
-(owner: the section must not span the full width), and the rail sits midway
-between the dates and the roles: the date column is the longest date plus
-2.5rem (`splitGrid`: 7.5rem, 8rem from `lg`) and the roles are padded 2.5rem
-past the rail, measured equal at about 40px each side. Long places wrap to a
-second line. "Show all work experiences" is centred under the timeline. Phones keep the dates column (`5.5rem`) with 1.5rem to the
-roles. The work page keeps the ledger gutter. On phones the home timeline steps down one
-size: role 17px, company 15px, dates and place 12px, 28px between roles
-(before the 90% page scale). The work page keeps its sizes.
+On the home page a role is casual and short (owner, 2026-12-24): what the work
+was (`headline`, 17px medium) with its length beside it, "4 months" or
+"current", then the company with its mark and city on the line below. No date
+column. What gets done there (`doing`) is hidden behind a plus on the
+right edge, as on the project rows (owner): a press opens one line in Inter's
+italic and the highlights under it. Never the thin display italic, which was
+hard to read there. A thin rail joins the dots on the left edge. Exact titles, dates,
+highlights and tools are on the work page.
+
+The work page keeps two edges: dates on the page's left edge, and the roles and
+everything under them at 9rem from `sm` (`7.25rem` of dates plus `1.75rem` of
+padding), where the education entry starts. On both pages the first date line,
+the node and the role share one 24px line box, and the rail runs unbroken from
+the first node to the last. A tool with no real mark shows its name only, never
+initials.
 
 ### Rows, not cards
 
@@ -333,7 +386,7 @@ Lenis loads and under reduced motion, anchors use `scroll-behavior: smooth`.
 
 ## Accessibility
 
-- Visible focus ring everywhere: 2px `--ring`, 2px offset. Never
+- Visible focus ring everywhere: 3px `--ring` (2px on screen after the zoom), 2px offset. Never
   `outline: none` without a replacement ring.
 - Body text at least 7:1 against the page. `muted-foreground` at least 4.5:1.
 - Every hover affordance has a focus twin.

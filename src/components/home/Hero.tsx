@@ -2,7 +2,7 @@
 
 import { heroConfig, socialLinks } from '@/config/Hero';
 import { cn } from '@/lib/utils';
-import { ArrowUpRight, Check, Copy, Mail } from 'lucide-react';
+import { ArrowUpRight, Check, Mail } from 'lucide-react';
 import Image from 'next/image';
 import { useEffect, useRef, useState } from 'react';
 
@@ -196,7 +196,14 @@ function Portrait({
   );
 }
 
-/** Email with a copy affordance, the way ramx.in presents it in the hero. */
+/** Profiles as icons, minus email, which has its own copy control. */
+const profiles = socialLinks.filter((link) => link.href.startsWith('http'));
+
+/** One size for every contact icon, so the gaps between them are equal. */
+const contactIcon =
+  'text-muted-foreground hover:text-foreground inline-flex min-h-11 min-w-8 items-center justify-center transition-colors sm:min-w-11 [&>svg]:size-4 sm:[&>svg]:size-[18px]';
+
+/** Copies the address; the icon turns into a tick for two seconds. */
 function CopyEmail() {
   const [copied, setCopied] = useState(false);
 
@@ -211,176 +218,152 @@ function CopyEmail() {
           window.location.href = `mailto:${heroConfig.email}`;
         }
       }}
-      className="group/mail text-muted-foreground hover:text-foreground inline-flex min-h-11 items-center gap-1.5 text-sm transition-colors max-sm:min-w-8 max-sm:justify-center sm:min-h-0"
+      className={contactIcon}
+      title={`Copy ${heroConfig.email}`}
       aria-label={`Copy email address ${heroConfig.email}`}
     >
-      {/* On a phone the address does not fit the one row Reach keeps, so it
-          is an envelope there; the button still copies the address. */}
-      <span className="font-mono max-sm:sr-only">{heroConfig.email}</span>
-      {/* Always visible rather than hover only: touch has no hover, so a
-          hover-revealed affordance would be invisible to half the visitors. */}
       {copied ? (
-        <Check className="text-foreground size-3.5 max-sm:size-4" />
+        <Check className="text-foreground" aria-hidden="true" />
       ) : (
-        <>
-          <Mail className="size-4 sm:hidden" aria-hidden="true" />
-          <Copy className="size-3.5 opacity-50 transition-opacity group-hover/mail:opacity-100 max-sm:hidden" />
-        </>
+        <Mail aria-hidden="true" />
       )}
     </button>
   );
 }
 
-/**
- * Availability, then the one primary action and the quiet ways in. Rendered
- * twice by the hero, once per layout, because the two places differ in more
- * than position: on desktop it continues the text column; on a phone it runs
- * full width under the hero, the button at the left and the email and
- * profiles as icons pushed to the right edge (names kept for screen readers),
- * so the row spans the column instead of stopping halfway (owner).
- */
-function Reach({ className }: { className?: string }) {
+function Status({ className }: { className?: string }) {
   return (
-    <div className={className}>
-      <p className="text-foreground border-border flex items-center gap-2 text-sm leading-5 max-sm:justify-center max-sm:border-b max-sm:pb-[18px]">
-        <span
-          aria-hidden="true"
-          className="size-1.5 shrink-0 rounded-full bg-emerald-500"
-        />
-        {heroConfig.availability}
-      </p>
-      <div className="mt-4 flex items-center justify-between gap-x-5 sm:justify-start">
-        <ActionLink
-          href="/projects"
-          className="shrink-0 whitespace-nowrap max-sm:px-3.5"
-          icon={<ArrowUpRight className="size-3.5" aria-hidden="true" />}
+    <p
+      className={cn(
+        'text-foreground flex items-center gap-2 text-sm leading-5',
+        className,
+      )}
+    >
+      <span
+        aria-hidden="true"
+        className="size-1.5 shrink-0 rounded-full bg-emerald-500"
+      />
+      {heroConfig.availability}
+    </p>
+  );
+}
+
+function SeeTheWork({ className }: { className?: string }) {
+  return (
+    <ActionLink
+      href="/projects"
+      className={cn('shrink-0 whitespace-nowrap', className)}
+      icon={<ArrowUpRight className="size-3.5" aria-hidden="true" />}
+    >
+      See the work
+    </ActionLink>
+  );
+}
+
+function ContactIcons({ className }: { className?: string }) {
+  return (
+    <div className={cn('flex items-center', className)}>
+      <CopyEmail />
+      {profiles.map((link) => (
+        <a
+          key={link.name}
+          href={link.href}
+          target="_blank"
+          rel="noopener noreferrer"
+          className={contactIcon}
+          aria-label={link.name === 'Twitter' ? 'X' : link.name}
         >
-          See the work
-        </ActionLink>
-        <span className="flex items-center gap-5 max-sm:gap-0">
-          <CopyEmail />
-          <span className="flex items-center gap-4 max-sm:gap-0">
-            {profiles.map((link) => (
-              <a
-                key={link.name}
-                href={link.href}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-muted-foreground hover:text-foreground inline-flex min-h-11 items-center gap-1.5 text-sm transition-colors max-sm:min-w-8 max-sm:justify-center sm:min-h-0 [&>svg]:size-3.5 max-sm:[&>svg]:size-4"
-              >
-                {link.icon}
-                {/* The X logo already reads as the name; a visible "X" beside
-                    it read as the link twice. */}
-                {link.name === 'Twitter' ? (
-                  <span className="sr-only">X</span>
-                ) : (
-                  <span className="max-sm:sr-only">{link.name}</span>
-                )}
-              </a>
-            ))}
-          </span>
-        </span>
-      </div>
+          {link.icon}
+        </a>
+      ))}
     </div>
   );
 }
 
-/** Profiles as quiet text links, minus email, which has its own copy control. */
-const profiles = socialLinks.filter((link) => link.href.startsWith('http'));
-
 /**
- * The hero is the first entry of the index.
+ * The hero has two layouts, one per device (owner, 2026-12-24).
  *
- * The top of the page reads as one ruled ledger: a gutter of mono labels on
- * the left, hairlines between rows, the text column on the right. The hero's
- * rows (who, status, reach) use the same gutter and the same label register as
- * the Experience dates below, so hero, About and Experience are one system
- * rather than three blocks.
+ * Phones: the title at the top right, the photo at the left standing on a
+ * hairline with the words beside it and the dot grid behind them, then the
+ * status and the actions as one centred block.
  *
- * The one bold move is the portrait: a large cutout standing behind the name on
- * the first hairline, fading into it at the feet. On a phone it is centred
- * behind the words; from sm it stands at the right edge and fades toward the
- * text. That fade is the page's transparency, done with the paper itself.
+ * From sm: words in one column, the photo in the other, with one fixed gap
+ * between them so no line can run up against the photo. The rows are name,
+ * line, status and actions; the photo spans the first three, and the email and
+ * profiles sit under the shirt on the button's line.
+ *
+ * The photo, name and line are one set of elements placed twice; `sm:contents`
+ * lets the name and the line join the desktop grid. Only the status and the
+ * actions are rendered per layout, because they sit in different places.
  *
  * Nothing here waits on a reveal; the name and the line paint at once.
  */
 export function Hero() {
-  // Full hairline strength, the same as the section dividers: at 70% the
-  // lines around the phone status line disappeared on a phone (owner).
-  const rule = 'border-border border-b';
   const fieldRef = useRef<HTMLCanvasElement>(null);
   const textRef = useRef<HTMLDivElement>(null);
+  const { line } = heroConfig;
 
   return (
-    <section className="relative mx-auto w-full max-w-3xl px-4 pt-7 pb-4 sm:pt-16 sm:pb-12">
-      {/* The title sits at the top right, just under the header line, in the
-          section's top padding, so it labels the whole hero without adding
-          height or crowding the name. Set in the accent italic like the
-          section names (owner). */}
-      <p className="text-muted-foreground font-accent absolute top-1.5 right-4 text-[15px] leading-5 sm:top-5">
+    <section className="relative mx-auto w-full max-w-3xl px-4 pt-7 pb-4 sm:pt-14 sm:pb-12">
+      <p className="text-muted-foreground font-accent absolute top-1.5 right-4 text-[15px] leading-5 sm:hidden">
         {heroConfig.title}
       </p>
-      {/* Who. Photo and words share one grid cell at every width; the row
-          takes its height from the photo, which stands on the hairline.
-          On a phone the photo is at the left at min(9rem, 36%) and the words
-          take the rest after a 1rem gap, sitting on the photo's base; the
-          text box is a size container so the name shrinks only when it would
-          not fit one line, and the line is sized to the column (width over
-          16.8, so about 5.95cqw, capped at 15px) so it always fits in three
-          lines. From sm the photo (17.5rem) stands at the right edge fading
-          toward the text, and the name starts level with the top of the head
-          (the negative margin moves the cap height, not the line box, to the
-          hair), the line 1.25rem under it in two lines; the dot grid fills
-          the space below (owner pick A). The box keeps the cutout's aspect
-          ratio, so there is no empty band above the head. The left fade is a
-          mask, and a mask clips at the box by default; `no-clip` and the
-          repeat let the hair lean past the top, and the mask runs 6rem past
-          the right edge so the shadow is not cut off in a straight line
-          there. */}
-      {/* On desktop the hero has no hairline of its own: the actions moved
-          up beside the photo, and a second line above the section divider
-          left an empty band (owner). Phones keep it between hero and actions. */}
-      <div className={cn(rule, 'relative isolate grid sm:border-b-0')}>
-        {/* The dot grid that spreads from the portrait's shoulders behind the
+      <div className="border-border relative isolate grid border-b sm:grid-cols-[minmax(0,1fr)_14.5rem] sm:grid-rows-[auto_auto_1fr_auto] sm:gap-x-11 sm:border-b-0">
+        {/* Phones: the dot grid that spreads from the shoulders behind the
             words and fades out at this block's hairline. */}
         <canvas
           ref={fieldRef}
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 -z-10 size-full"
+          className="pointer-events-none absolute inset-0 -z-10 size-full sm:hidden"
         />
         <Portrait
           fieldRef={fieldRef}
           textRef={textRef}
-          className="col-start-1 row-start-1 aspect-[1167/1190] w-[min(9rem,36%)] self-end justify-self-start sm:w-[17.5rem] sm:justify-self-end sm:[mask-image:linear-gradient(to_right,transparent,#000_8.75rem)] sm:[mask-size:calc(100%_+_6rem)_100%] sm:[mask-clip:no-clip] sm:[mask-repeat:repeat-y]"
+          className="col-start-1 row-start-1 aspect-[1167/1190] w-[min(9rem,36%)] self-end sm:col-start-2 sm:row-span-3 sm:w-full"
         />
+        {/* On phones the words are a size container: the name shrinks only
+            when it would not fit one line, and the line is sized to the column
+            so it always fits in three. */}
         <div
           ref={textRef}
-          className="relative col-start-1 row-start-1 self-end pb-3 max-sm:@container max-sm:ml-[calc(min(9rem,36%)_+_1rem)] sm:-mt-2.5 sm:self-start sm:pb-0"
+          className="relative col-start-1 row-start-1 self-end pb-3 max-sm:@container max-sm:ml-[calc(min(9rem,36%)_+_1rem)] sm:contents"
         >
-          <h1 className="text-foreground pt-5 text-[min(2.25rem,15cqw)] leading-none font-bold tracking-[-0.05em] sm:text-[4.5rem]">
+          {/* From sm the negative line height puts the capitals level with
+              the hair. */}
+          <h1 className="text-foreground pt-5 text-[min(2.25rem,15cqw)] leading-none font-bold tracking-[-0.05em] sm:col-start-1 sm:row-start-1 sm:pt-0 sm:text-[4.4375rem] sm:leading-[0.82] sm:whitespace-nowrap">
             {heroConfig.name}
           </h1>
-          <p className="mt-3 text-[clamp(12px,5.95cqw,15px)] leading-relaxed font-medium tracking-tight sm:mt-5 sm:max-w-[33.75rem] sm:text-[22px] sm:leading-[1.5]">
+          <p className="mt-3 text-[clamp(12px,5.95cqw,15px)] leading-relaxed font-medium tracking-tight sm:col-start-1 sm:row-start-2 sm:mt-8 sm:text-2xl sm:leading-[1.45] sm:text-pretty">
             <span className="font-accent text-ember text-[1.24em] leading-none">
-              {heroConfig.line.accent}
+              {line.accent}
             </span>{' '}
-            <span className="text-foreground">{heroConfig.line.lead}</span>{' '}
-            <span className="text-muted-foreground">
-              {heroConfig.line.rest}
+            <span className="sm:hidden">
+              <span className="text-foreground">{line.phone.lead}</span>{' '}
+              <span className="text-muted-foreground">{line.phone.rest}</span>
+            </span>
+            <span className="max-sm:hidden">
+              <span className="text-foreground">{line.lead}</span>{' '}
+              <span className="text-muted-foreground">{line.rest}</span>
             </span>
           </p>
-          {/* Desktop: status and actions continue the text column, in the
-              space beside the photo's shoulders (owner pick A). */}
-          <Reach className="mt-8 max-sm:hidden" />
         </div>
+
+        <Status className="col-start-1 row-start-3 mt-6 mb-5 self-end max-sm:hidden" />
+        <div className="col-start-1 row-start-4 flex items-center max-sm:hidden">
+          <SeeTheWork />
+        </div>
+        <ContactIcons className="col-start-2 row-start-4 justify-center max-sm:hidden" />
       </div>
 
-      {/* Phones: status and actions sit under the hero as one block as wide
-          as its content and centred (w-fit, mx-auto; owner's DevTools edit),
-          the status between the hero's hairline and one of its own, 18px
-          from each. The icons are 32px targets with no gap, so they read as
-          one group. */}
-      <Reach className="mx-auto w-fit pt-[18px] sm:hidden" />
+      {/* Phones: one block as wide as its content and centred, the status
+          between the hero's hairline and one of its own, 18px from each. */}
+      <div className="mx-auto w-fit pt-[18px] sm:hidden">
+        <Status className="border-border justify-center border-b pb-[18px]" />
+        <div className="mt-4 flex items-center justify-between gap-x-5">
+          <SeeTheWork className="px-3.5" />
+          <ContactIcons />
+        </div>
+      </div>
     </section>
   );
 }

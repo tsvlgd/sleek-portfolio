@@ -58,24 +58,6 @@ export default function ResumePage() {
             build.
           </dd>
         </div>
-        <div className="grid gap-1 py-3 sm:grid-cols-[7rem_1fr] sm:gap-4">
-          <dt className="text-muted-foreground font-mono text-xs tracking-[0.14em] uppercase">
-            elsewhere
-          </dt>
-          <dd className="text-foreground">
-            A role tailored version lives at{' '}
-            <a
-              href="https://github.com/tsvlgd/ResumeVersions"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-brand hover:underline"
-            >
-              ResumeVersions
-            </a>
-            , which holds the full stack and backend variants built from the
-            same source.
-          </dd>
-        </div>
       </dl>
 
       <p className="text-muted-foreground mt-8 text-[15px] leading-7">

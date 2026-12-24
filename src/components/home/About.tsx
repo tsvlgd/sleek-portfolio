@@ -1,38 +1,37 @@
 import { about } from '@/config/About';
-import { cn } from '@/lib/utils';
 
 import { AnimateInView } from '../common/AnimateInView';
-import { Section, SectionLabel, gutterGrid } from '../common/Section';
+import { Section, SectionLabel } from '../common/Section';
+import { AgentChat } from './AgentChat';
 import { ScrollLitText } from './ScrollLitText';
 
 /**
- * About is set as a pull quote with a hanging indent: the gutter stays empty,
- * so the sentence starts on the same edge as the name above it and the
- * company names below it.
+ * About is one line about the person beside the agents they work with (owner,
+ * 2026-12-24). The line starts on the page's left edge in the regular weight,
+ * a step under the hero's line, so it reads as a sentence rather than a second
+ * headline. The first sentence is in ink and the second in the supporting
+ * tone; its words light up as it nears the middle of the screen.
  *
- * The first clause is in ink and the rest in the supporting tone, so the line
- * has one entry point instead of reading as an even grey block. Its words
- * light up as it nears the middle of the screen (ScrollLitText). From sm it
- * is 22px across the full text column, balanced into three lines (owner asked
- * for it a little larger and wider, still three lines).
+ * From sm the gap under the label equals the gap above the next rule, so the
+ * line sits in the middle of its space (owner). On phones the line is centred
+ * and the agents sit under it.
  */
-const [lead, ...rest] = about.description.split(', and ');
-const tail = rest.length ? `, and ${rest.join(', and ')}` : '';
-
 export function About() {
   return (
-    <Section id="about">
+    <Section id="about" className="pb-7 sm:pb-7">
       <SectionLabel index="01" label="About" jp="紹介" />
       {/* The label above is decorative mono text, not a heading. Without this
           the document outline jumps from the name straight to "Where I have
           worked", and crawlers and screen readers lose the About section. */}
       <h2 className="sr-only">About {about.name}</h2>
-      <AnimateInView className={cn(gutterGrid, 'mt-5')}>
+      <AnimateInView className="mt-6 grid items-center gap-x-10 gap-y-7 sm:mt-7 sm:grid-cols-[minmax(0,1fr)_20.5rem]">
         <ScrollLitText
-          lead={lead}
-          tail={tail}
-          className="col-span-2 max-w-xl text-lg leading-relaxed font-medium tracking-tight text-balance max-sm:text-center sm:col-span-1 sm:col-start-2 sm:max-w-none sm:text-[22px] sm:leading-[1.55]"
+          lead={about.lead}
+          tail={` ${about.rest}`}
+          accents={about.accents}
+          className="text-[17px] leading-relaxed tracking-tight max-sm:text-center max-sm:text-balance sm:text-[21px] sm:leading-[1.5]"
         />
+        <AgentChat className="max-sm:mx-auto" />
       </AnimateInView>
     </Section>
   );

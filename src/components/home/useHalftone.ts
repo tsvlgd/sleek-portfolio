@@ -16,12 +16,13 @@ import { type RefObject, useEffect } from 'react';
  *
  * Two canvases:
  *  - `dots` sits inside the portrait's 3D layer, so it turns with the face
- *  - `field` sits behind the hero's text, from the portrait's shoulders down
- *    to the hairline under the hero; its slow wave is the only ongoing motion
+ *  - `field` sits behind the hero's text on phones, from the words down to the
+ *    hairline under them; its slow wave is the only ongoing motion. From sm it
+ *    is hidden, and nothing is drawn once the sweep has finished
  *
- * Cost: one rAF at about 30fps, only while the hero is on screen and the tab
- * is visible. The portrait dots are redrawn only when the cut or the theme
- * changes. With reduced motion the final state is drawn once and nothing runs.
+ * Cost: one rAF loop, only while the hero is on screen and the tab is visible;
+ * the field is redrawn at about 30fps. The portrait dots are redrawn only when
+ * the cut or the theme changes. With reduced motion the final state is drawn once and nothing runs.
  */
 
 const DOT_MAP = '/assets/me2-dots.png';
@@ -98,8 +99,6 @@ export function useHalftone(
 
     const text = textRef.current;
     const root = document.documentElement;
-    // Phones put the words beside the photo; the grid starts where they do.
-    const phone = window.matchMedia('(width < 40rem)');
     const still = window.matchMedia('(prefers-reduced-motion: reduce)');
     let dots: Dot[] = [];
     let raf = 0;
@@ -171,11 +170,10 @@ export function useHalftone(
     const drawField = (seconds: number, strength: number) => {
       const { ctx, w, h } = prepare(field);
       if (!ctx || strength <= 0) return;
-      // The field starts at the shoulders, where the photo hands over, and
-      // fades out by the hairline at the bottom of the hero block.
+      // The field starts at the words or the shoulders, whichever is higher,
+      // and fades out by the hairline at the bottom of the hero block.
       const shoulders = portrait.offsetTop + portrait.offsetHeight * FINAL_CUT;
-      const y0 =
-        phone.matches && text ? Math.min(shoulders, text.offsetTop) : shoulders;
+      const y0 = text ? Math.min(shoulders, text.offsetTop) : shoulders;
       const span = h - y0;
       if (span <= 0) return;
       ctx.fillStyle = colours().fg;
@@ -211,14 +209,17 @@ export function useHalftone(
         lastTheme = theme;
       }
       const moving = !still.matches;
-      if (!moving || now - lastField > 33) {
+      // Hidden from sm, where only the sweep needs the loop.
+      const hasField = field.offsetWidth > 0;
+      if (hasField && (!moving || now - lastField > 33)) {
         lastField = now;
         drawField(
           moving ? (now - start) / 1000 : 0,
           clamp((cut - 0.45) / (FINAL_CUT - 0.45)),
         );
       }
-      if (moving && visible && !document.hidden)
+      const sweeping = cut < FINAL_CUT - 0.002;
+      if (moving && visible && !document.hidden && (hasField || sweeping))
         raf = requestAnimationFrame(frame);
     };
 
@@ -245,8 +246,9 @@ export function useHalftone(
       visible = entry?.isIntersecting ?? true;
       if (visible) kick();
     });
-    io.observe(field);
+    io.observe(portrait);
     const ro = new ResizeObserver(redraw);
+    ro.observe(portrait);
     ro.observe(field);
     const mo = new MutationObserver(redraw);
     mo.observe(root, { attributes: true, attributeFilter: ['class'] });

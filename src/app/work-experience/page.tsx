@@ -28,7 +28,7 @@ export default function WorkExperiencePage() {
       <div className="mt-10">
         <SectionLabel label="Experience" />
         <div className="mt-8">
-          <ExperienceTimeline detailed />
+          <ExperienceTimeline />
         </div>
       </div>
 
@@ -42,7 +42,7 @@ export default function WorkExperiencePage() {
                 key={item.school}
                 className={`${gutterGrid} border-border/70 gap-y-1.5 border-t py-6`}
               >
-                <p className="text-muted-foreground col-span-2 font-mono text-[11px] leading-5 tabular-nums sm:col-span-1 sm:pt-0.5">
+                <p className="text-muted-foreground col-span-2 font-mono text-xs leading-5 tabular-nums sm:col-span-1 sm:pt-0.5 lg:text-[13px]">
                   <span className="text-foreground/80">{start}</span>{' '}
                   <span className="sm:block">to {end}</span>
                 </p>

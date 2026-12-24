@@ -36,7 +36,13 @@ type PdfViewport = {
   canvas?: HTMLCanvasElement;
 };
 
+type PdfText = {
+  /** Marked content entries carry no string. */
+  items: { str?: string; hasEOL?: boolean }[];
+};
+
 type PdfPage = {
+  getTextContent: () => Promise<PdfText>;
   getViewport: (options: { scale: number }) => PdfViewport;
   render: (options: {
     canvasContext: CanvasRenderingContext2D;
@@ -49,6 +55,9 @@ type PdfDoc = {
   getPage: (pageNumber: number) => Promise<PdfPage>;
 };
 
+/** US Letter, the size main.tex sets. Holds the space until the PDF loads. */
+const SHEET = { width: 612, height: 792 };
+
 /**
  * Opens at fit to width.
  *
@@ -57,15 +66,17 @@ type PdfDoc = {
  * visitor to zoom before they can read the first line, and zoom is still one
  * click away when they want a closer look.
  */
-const DEFAULT_SCALE = 0.75;
-
 const MIN_SCALE = 0.25;
 const MAX_SCALE = 3;
 
 export function ResumeViewer({ src, title }: { src: string; title: string }) {
   const [doc, setDoc] = useState<PdfDoc | null>(null);
   const [page, setPage] = useState(1);
-  const [scale, setScale] = useState(DEFAULT_SCALE);
+  // Null until the first fit, so the sheet is never drawn at a size it does not
+  // keep.
+  const [scale, setScale] = useState<number | null>(null);
+  const [sheet, setSheet] = useState(SHEET);
+  const [lines, setLines] = useState<string[]>([]);
   const [error, setError] = useState<string | null>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const frameRef = useRef<HTMLDivElement>(null);
@@ -103,14 +114,19 @@ export function ResumeViewer({ src, title }: { src: string; title: string }) {
     if (!frame) return;
 
     let cancelled = false;
+    let fittedWidth = 0;
 
+    // Only a new width asks for a new fit. Zooming changes the frame's height,
+    // and refitting on that undid every zoom the visitor made.
     const fit = async () => {
+      const available = frame.clientWidth - 32;
+      if (available <= 0 || available === fittedWidth) return;
+      fittedWidth = available;
       const pdfPage = await doc.getPage(page);
       if (cancelled) return;
-      const pageWidth = pdfPage.getViewport({ scale: 1 }).width;
-      const available = frame.clientWidth - 32;
-      if (available <= 0) return;
-      setScale(Math.min(MAX_SCALE, Math.max(MIN_SCALE, available / pageWidth)));
+      const { width, height } = pdfPage.getViewport({ scale: 1 });
+      setSheet({ width, height });
+      setScale(Math.min(MAX_SCALE, Math.max(MIN_SCALE, available / width)));
     };
 
     void fit();
@@ -123,9 +139,37 @@ export function ResumeViewer({ src, title }: { src: string; title: string }) {
     };
   }, [doc, page]);
 
+  // The canvas is a picture to a screen reader, so the page's own words are read
+  // from the same PDF and rendered beside it, hidden from sight.
+  useEffect(() => {
+    if (!doc) return;
+    let cancelled = false;
+
+    (async () => {
+      const pdfPage = await doc.getPage(page);
+      const { items } = await pdfPage.getTextContent();
+      if (cancelled) return;
+      const text = items
+        .map(({ str = '', hasEOL }) => (hasEOL ? `${str}\n` : str))
+        .join('');
+      setLines(
+        text
+          .split('\n')
+          .map((line) => line.trim())
+          .filter(Boolean),
+      );
+    })().catch(() => {
+      // The sheet still shows and the PDF can still be downloaded.
+    });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [doc, page]);
+
   // Rasterise the current page at the current scale.
   useEffect(() => {
-    if (!doc || !canvasRef.current) return;
+    if (!doc || scale === null || !canvasRef.current) return;
 
     let cancelled = false;
 
@@ -141,8 +185,6 @@ export function ResumeViewer({ src, title }: { src: string; title: string }) {
 
       canvas.width = viewport.width;
       canvas.height = viewport.height;
-      canvas.style.width = `${viewport.width / dpr}px`;
-      canvas.style.height = `${viewport.height / dpr}px`;
 
       const context = canvas.getContext('2d');
       if (!context) return;
@@ -167,10 +209,9 @@ export function ResumeViewer({ src, title }: { src: string; title: string }) {
 
   const zoom = useCallback((delta: number) => {
     setScale((current) =>
-      Math.min(
-        MAX_SCALE,
-        Math.max(MIN_SCALE, Number((current + delta).toFixed(2))),
-      ),
+      current === null
+        ? null
+        : Math.min(MAX_SCALE, Math.max(MIN_SCALE, current + delta)),
     );
   }, []);
 
@@ -211,20 +252,20 @@ export function ResumeViewer({ src, title }: { src: string; title: string }) {
         <div className="flex items-center gap-1">
           <button
             onClick={() => zoom(-0.25)}
-            disabled={scale <= MIN_SCALE}
+            disabled={scale !== null && scale <= MIN_SCALE}
             aria-label="Zoom out"
-            className="text-muted-foreground hover:text-foreground hover:bg-muted flex size-8 items-center justify-center rounded-lg transition-colors disabled:opacity-30 disabled:hover:bg-transparent"
+            className="text-muted-foreground hover:text-foreground hover:bg-muted flex size-8 items-center justify-center rounded-lg transition-colors disabled:opacity-30 disabled:hover:bg-transparent max-sm:size-11"
           >
             <Minus className="size-4" />
           </button>
           <span className="text-muted-foreground min-w-12 text-center font-mono text-xs tabular-nums">
-            {Math.round(scale * 100)}%
+            {scale === null ? null : `${Math.round(scale * 100)}%`}
           </span>
           <button
             onClick={() => zoom(0.25)}
-            disabled={scale >= MAX_SCALE}
+            disabled={scale !== null && scale >= MAX_SCALE}
             aria-label="Zoom in"
-            className="text-muted-foreground hover:text-foreground hover:bg-muted flex size-8 items-center justify-center rounded-lg transition-colors disabled:opacity-30 disabled:hover:bg-transparent"
+            className="text-muted-foreground hover:text-foreground hover:bg-muted flex size-8 items-center justify-center rounded-lg transition-colors disabled:opacity-30 disabled:hover:bg-transparent max-sm:size-11"
           >
             <Plus className="size-4" />
           </button>
@@ -236,7 +277,7 @@ export function ResumeViewer({ src, title }: { src: string; title: string }) {
               onClick={() => setPage((p) => Math.max(1, p - 1))}
               disabled={page <= 1}
               aria-label="Previous page"
-              className="text-muted-foreground hover:text-foreground hover:bg-muted flex size-8 items-center justify-center rounded-lg transition-colors disabled:opacity-30 disabled:hover:bg-transparent"
+              className="text-muted-foreground hover:text-foreground hover:bg-muted flex size-8 items-center justify-center rounded-lg transition-colors disabled:opacity-30 disabled:hover:bg-transparent max-sm:size-11"
             >
               <ChevronLeft className="size-4" />
             </button>
@@ -247,7 +288,7 @@ export function ResumeViewer({ src, title }: { src: string; title: string }) {
               onClick={() => setPage((p) => Math.min(doc.numPages, p + 1))}
               disabled={page >= doc.numPages}
               aria-label="Next page"
-              className="text-muted-foreground hover:text-foreground hover:bg-muted flex size-8 items-center justify-center rounded-lg transition-colors disabled:opacity-30 disabled:hover:bg-transparent"
+              className="text-muted-foreground hover:text-foreground hover:bg-muted flex size-8 items-center justify-center rounded-lg transition-colors disabled:opacity-30 disabled:hover:bg-transparent max-sm:size-11"
             >
               <ChevronRight className="size-4" />
             </button>
@@ -257,7 +298,7 @@ export function ResumeViewer({ src, title }: { src: string; title: string }) {
         <a
           href={src}
           download="Mehfooj-Alam-Resume.pdf"
-          className="text-muted-foreground hover:text-foreground hover:bg-muted inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs transition-colors"
+          className="text-muted-foreground hover:text-foreground hover:bg-muted inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs transition-colors max-sm:min-h-11"
         >
           <Download className="size-3.5" />
           Download PDF
@@ -267,16 +308,33 @@ export function ResumeViewer({ src, title }: { src: string; title: string }) {
       {/* Canvas */}
       <div
         ref={frameRef}
-        className="bg-muted/30 relative flex justify-center overflow-auto p-4"
+        className="bg-muted/30 relative flex overflow-auto p-4"
       >
-        {doc ? (
-          <canvas
-            ref={canvasRef}
-            className="bg-background h-auto max-w-full rounded-sm shadow-sm"
-            aria-label={`${title}, page ${page}`}
-          />
+        {scale !== null ? (
+          <>
+            {/* Auto margins, not `justify-center`, which would push the left
+                edge of a zoomed sheet out of reach of the scroll. */}
+            <canvas
+              ref={canvasRef}
+              className="bg-background mx-auto shrink-0 rounded-sm shadow-sm"
+              style={{
+                width: sheet.width * scale,
+                height: sheet.height * scale,
+              }}
+              role="img"
+              aria-label={`${title}, page ${page}`}
+            />
+            <div className="sr-only">
+              {lines.map((line, index) => (
+                <p key={index}>{line}</p>
+              ))}
+            </div>
+          </>
         ) : (
-          <div className="text-muted-foreground flex items-center gap-2 py-20 text-sm">
+          <div
+            className="text-muted-foreground flex w-full items-start justify-center gap-2 py-20 text-sm"
+            style={{ aspectRatio: `${SHEET.width} / ${SHEET.height}` }}
+          >
             <Loader2 className="size-4 animate-spin" />
             Loading resume
           </div>
@@ -285,7 +343,7 @@ export function ResumeViewer({ src, title }: { src: string; title: string }) {
 
       <p
         className={cn(
-          'text-muted-foreground/70 border-border border-t px-3 py-2 font-mono text-[11px]',
+          'text-muted-foreground border-border border-t px-3 py-2 font-mono text-[11px]',
         )}
       >
         Use the controls, or + and - to zoom and the arrow keys to change page.

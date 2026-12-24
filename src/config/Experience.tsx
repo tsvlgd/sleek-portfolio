@@ -1,6 +1,7 @@
 import Docker from '@/components/technologies/Docker';
 import FastAPI from '@/components/technologies/FastAPI';
 import MongoDB from '@/components/technologies/MongoDB';
+import NodeJs from '@/components/technologies/NodeJs';
 import PostgreSQL from '@/components/technologies/PostgreSQL';
 import Python from '@/components/technologies/Python';
 import ReactIcon from '@/components/technologies/ReactIcon';
@@ -9,12 +10,18 @@ import TypeScript from '@/components/technologies/TypeScript';
 export interface Technology {
   name: string;
   href?: string;
-  icon: React.ReactNode;
+  /** Leave out when there is no real mark: initials only repeat the name. */
+  icon?: React.ReactNode;
 }
 
 export interface Experience {
   company: string;
+  /** The exact title, for the work page and the resume. */
   position: string;
+  /** What the work was, in casual words, for the home page (owner). */
+  headline: string;
+  /** What gets done there, one short line for the home page (owner). */
+  doing: string;
   location: string;
   description: string[];
   /**
@@ -42,7 +49,9 @@ export interface Experience {
 export const experiences: Experience[] = [
   {
     company: 'Stealth Startup',
-    position: 'Developer Intern',
+    position: 'Software Developer',
+    headline: 'Product eng',
+    doing: 'Full stack dev, Astro and GenAI',
     location: 'Delhi, India',
     startDate: 'Nov 2026',
     endDate: 'Present',
@@ -58,6 +67,8 @@ export const experiences: Experience[] = [
   {
     company: 'FlyRank AI',
     position: 'Backend Intern',
+    headline: 'Python backend & AI eng',
+    doing: 'Python services, AI evals and loops',
     location: 'Chicago, Illinois, United States (Remote)',
     startDate: 'Jul 2026',
     endDate: 'Oct 2026',
@@ -78,7 +89,6 @@ export const experiences: Experience[] = [
       {
         name: 'Redis',
         href: 'https://redis.io',
-        icon: <span className="text-[10px] font-semibold">R</span>,
       },
       { name: 'Docker', icon: <Docker /> },
     ],
@@ -88,6 +98,8 @@ export const experiences: Experience[] = [
   {
     company: 'AiGeeks',
     position: 'Software Engineer Intern',
+    headline: 'OSINT & backend',
+    doing: 'OSINT pipelines, cybersecurity, due diligence, backend',
     location: 'Dubai, United Arab Emirates (Remote)',
     startDate: 'May 2026',
     endDate: 'Jul 2026',
@@ -108,12 +120,11 @@ export const experiences: Experience[] = [
       { name: 'Python', icon: <Python /> },
       {
         name: 'Anthropic tool use',
-        icon: <span className="text-[10px] font-semibold">AI</span>,
       },
       {
         name: 'Node.js',
         href: 'https://nodejs.org',
-        icon: <span className="text-[10px] font-semibold">JS</span>,
+        icon: <NodeJs />,
       },
       { name: 'PostgreSQL', icon: <PostgreSQL /> },
       { name: 'MongoDB', icon: <MongoDB /> },
@@ -125,6 +136,8 @@ export const experiences: Experience[] = [
   {
     company: 'KultureHire',
     position: 'Data Analyst Intern',
+    headline: 'Data analyst',
+    doing: 'Data cleaning, pipelines and performance metrics',
     location: 'Vellore, Tamil Nadu, India (Remote)',
     startDate: 'Mar 2025',
     endDate: 'Jul 2025',
@@ -139,7 +152,6 @@ export const experiences: Experience[] = [
       { name: 'Python', icon: <Python /> },
       {
         name: 'SQL',
-        icon: <span className="text-[10px] font-semibold">SQL</span>,
       },
       { name: 'PostgreSQL', icon: <PostgreSQL /> },
     ],

@@ -1,4 +1,5 @@
 import ContactForm from '@/components/contact/ContactForm';
+import { Toaster } from '@/components/ui/sonner';
 import { contactConfig } from '@/config/Contact';
 import { socialLinks } from '@/config/Hero';
 import { generateMetadata as getMetadata } from '@/config/Meta';
@@ -37,6 +38,15 @@ export default function ContactPage() {
       <div className="mt-10">
         <ContactForm />
       </div>
+
+      {/* The form reports success and failure through toasts; without this
+          nothing renders them and a sent message looks like a dead button. */}
+      <Toaster
+        position="top-center"
+        // Below the sticky header, which it would otherwise cover.
+        offset="4.5rem"
+        mobileOffset="4.5rem"
+      />
     </div>
   );
 }

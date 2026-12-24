@@ -29,11 +29,14 @@ export function SpotlightProvider() {
       const card = target?.closest('.spotlight') as HTMLElement | null;
       if (!card) return;
 
+      // The page is scaled with CSS zoom: pointer and rect are in screen
+      // pixels, but a length set on the card is multiplied by the zoom again.
       const rect = card.getBoundingClientRect();
+      const zoom = card.currentCSSZoom ?? 1;
       last = {
         el: card,
-        x: event.clientX - rect.left,
-        y: event.clientY - rect.top,
+        x: (event.clientX - rect.left) / zoom,
+        y: (event.clientY - rect.top) / zoom,
       };
 
       if (!frame) frame = requestAnimationFrame(flush);

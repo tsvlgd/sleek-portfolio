@@ -1,6 +1,8 @@
 import { githubConfig } from '@/config/Github';
 import { getContributions } from '@/lib/github';
 
+import Github from '../svgs/Github';
+
 const MONTHS = [
   'Jan',
   'Feb',
@@ -62,7 +64,7 @@ export async function GithubActivity() {
             @{githubConfig.username}
           </a>
         </div>
-        <p className="text-muted-foreground/70 mt-2 text-[13px] leading-relaxed">
+        <p className="text-muted-foreground mt-2 text-[13px] leading-relaxed">
           {missingToken
             ? 'The graph needs a read only GitHub token on the server. Without one the profile link above is the whole story.'
             : 'GitHub did not answer. This resolves itself within the hour.'}
@@ -123,9 +125,9 @@ export async function GithubActivity() {
           href={`https://github.com/${githubConfig.username}`}
           target="_blank"
           rel="noopener noreferrer"
-          className="text-muted-foreground hover:text-brand inline-flex min-h-11 items-center font-mono text-xs transition-colors sm:min-h-0"
+          className="text-muted-foreground hover:text-brand inline-flex min-h-11 items-center gap-1.5 font-mono text-[13px] transition-colors sm:min-h-0 lg:text-sm"
         >
-          @{githubConfig.username}
+          <Github className="size-3.5" />@{githubConfig.username}
         </a>
       </div>
 
@@ -137,7 +139,7 @@ export async function GithubActivity() {
       <div className="overflow-x-auto pb-1 [--cell:7px] [--gap:2px] max-sm:flex max-sm:flex-row-reverse sm:[--cell:10px] sm:[--gap:3px]">
         <div className="flex gap-2">
           {/* Weekday labels */}
-          <div className="text-muted-foreground/60 grid shrink-0 grid-rows-7 font-mono text-[8px] leading-[8px] sm:text-[10px] sm:leading-3">
+          <div className="text-muted-foreground grid shrink-0 grid-rows-7 font-mono text-[8px] leading-[8px] sm:text-[10px] sm:leading-3">
             {WEEKDAYS.map((day, i) => (
               <span key={i}>{day}</span>
             ))}
@@ -146,7 +148,7 @@ export async function GithubActivity() {
           <div>
             {/* Month labels */}
             <div
-              className="text-muted-foreground/60 relative mb-1 h-3 font-mono text-[10px]"
+              className="text-muted-foreground relative mb-1 h-3 font-mono text-[10px]"
               style={{
                 width: `calc(${weeks.length} * ${CELL} + ${weeks.length - 1} * ${GAP})`,
               }}

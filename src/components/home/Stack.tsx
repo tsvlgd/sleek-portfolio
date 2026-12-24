@@ -48,18 +48,20 @@ const TECHNOLOGIES: Array<{ name: string; icon: React.ComponentType }> = [
  */
 export function Stack() {
   return (
-    <ul className="grid grid-cols-3 gap-x-2 gap-y-6 sm:grid-cols-6">
+    <ul className="grid grid-cols-4 gap-x-1 gap-y-5 min-[24rem]:grid-cols-5 sm:grid-cols-9">
       {TECHNOLOGIES.map((tech) => {
         const Icon = tech.icon;
         return (
           <li
             key={tech.name}
-            className="group text-muted-foreground hover:text-foreground flex flex-col items-center gap-2.5 text-center transition-colors duration-200"
+            className="group text-foreground/75 hover:text-foreground flex flex-col items-center gap-2 text-center transition-colors duration-200"
           >
-            <span className="stack-icon flex size-8 items-center justify-center transition-transform duration-300 ease-out group-hover:-translate-y-1 [&_svg]:size-full">
+            <span className="stack-icon flex size-7 items-center justify-center transition-transform duration-300 ease-out group-hover:-translate-y-1 [&_svg]:size-full">
               <Icon />
             </span>
-            <span className="font-mono text-[11px] leading-4">{tech.name}</span>
+            <span className="text-[13px] leading-4 whitespace-nowrap">
+              {tech.name}
+            </span>
           </li>
         );
       })}
