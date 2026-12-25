@@ -31,13 +31,13 @@ async function portraitDataUri(): Promise<string> {
   return `data:image/png;base64,${file.toString('base64')}`;
 }
 
-export async function renderShareCard({
+async function renderShareCard({
   eyebrow,
   title,
   subtitle,
 }: {
-  /** Small label above the title, for example the page name. */
-  eyebrow: string;
+  /** Small label above the title: the page name. The home card has none. */
+  eyebrow?: string;
   title: string;
   subtitle: string;
 }) {
@@ -67,19 +67,21 @@ export async function renderShareCard({
           }}
         >
           <div style={{ display: 'flex', flexDirection: 'column' }}>
+            {eyebrow ? (
+              <div
+                style={{
+                  marginBottom: 28,
+                  fontSize: 22,
+                  letterSpacing: 4,
+                  textTransform: 'uppercase',
+                  color: MUTED,
+                }}
+              >
+                {eyebrow}
+              </div>
+            ) : null}
             <div
               style={{
-                fontSize: 22,
-                letterSpacing: 4,
-                textTransform: 'uppercase',
-                color: MUTED,
-              }}
-            >
-              {eyebrow}
-            </div>
-            <div
-              style={{
-                marginTop: 28,
                 fontSize: title.length > 28 ? 64 : 80,
                 fontWeight: 700,
                 letterSpacing: -2,
@@ -134,8 +136,8 @@ export async function renderShareCard({
   );
 }
 
-/** The site wide card: name, role and the one line positioning. */
-export function renderPersonCard(eyebrow = heroConfig.title) {
+/** The site wide card: the name and the one line positioning. */
+export function renderPersonCard(eyebrow?: string) {
   return renderShareCard({
     eyebrow,
     title: heroConfig.name,

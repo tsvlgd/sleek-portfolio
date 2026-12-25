@@ -20,7 +20,7 @@ import { HostLink } from './HostLink';
 import { ThemeToggleButton } from './ThemeSwitch';
 
 /**
- * Navigation B, the dock (preview).
+ * Navigation B, the dock. Owner approved as it is: do not restyle it.
  *
  * Desktop: the header carries the full bar at the top of the page. Once the
  * visitor scrolls, it folds away and this small floating dock takes over, with
@@ -215,8 +215,11 @@ function DockMarker({ active }: { active: string }) {
   );
 }
 
+/** `zoom: 0.9` holds the docks at the size the owner approved: they were drawn
+ * when the whole site rendered at 90%, and the rest of the page has grown since
+ * while they have not. */
 const dockSurface =
-  'border-border flex items-center gap-0.5 rounded-2xl border bg-[color-mix(in_oklab,var(--background)_72%,transparent)] p-1.5 shadow-[0_14px_34px_-14px_rgb(0_0_0/0.45)] backdrop-blur-xl';
+  'glass [zoom:0.9] flex items-center gap-0.5 rounded-2xl p-1.5';
 
 /** Desktop: the floating dock that replaces the header once scrolled. */
 export function DesktopDock({ shown }: { shown: boolean }) {
@@ -308,7 +311,7 @@ export function DesktopDock({ shown }: { shown: boolean }) {
           aria-hidden="true"
           className="bg-foreground text-background pointer-events-none absolute top-full mt-3 rounded-md px-2 py-1 text-xs font-medium whitespace-nowrap opacity-0 transition-opacity group-hover/dock:opacity-100 group-focus-visible/dock:opacity-100"
         >
-          Ask or jump, press /
+          Go anywhere or ask, press /
         </span>
       </button>
       <ThemeToggleButton className="size-10 rounded-xl sm:size-10" />

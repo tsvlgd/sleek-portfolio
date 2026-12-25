@@ -97,3 +97,38 @@ The first build kept the portrait in the gutter and the old hero order; the main
 - **Why sections felt uneven**: the hero, About and the dashed dividers each brought their own spacing. Now `Section` owns one padding and the divider is a single hairline, so every gap is the same.
 - **Why the logos looked noisy**: two were dark squares and two were transparent marks in brand colours. They are now transparent masks painted in the text colour, so they are one set in both themes.
 - **How smooth scroll is safe this time**: an earlier Lenis setup broke scrolling because nothing drove its frame loop. Now GSAP's ticker drives it, it loads only after the page has painted, and reduced motion skips it entirely.
+
+## 10. Round 3: one page (2026-12-25, branch `feat/one-pager`)
+
+- [x] Experience rows after deepakmodi.dev, real logos, colour in light mode only
+- [x] Projects: panel on the row's own edges, no case studies, 5 more in place
+- [x] Page zoom removed: sections 10 to 25% larger, hero about 3%
+- [x] Docks restored to live, same size on screen
+- [x] Header: italic name, caret that types the path, grey links, glass, light on the hairline
+- [x] Contact: one compact glass panel, form in the server HTML
+- [x] Footer: centred name in soft blue on light and grey on dark, one row of links that lead elsewhere
+- [x] One set of type roles, no mono outside the caret
+- [x] Portrait cut again from the original, calmer turn, softer light
+- [x] Background light and a section wash (blue on light, faint warm grey on dark), one curve and three durations
+- [x] Projects as a reading list with hairline threads; wires only when something opens
+- [x] Experience "Now first" built as a trial, on clear glass with no grid behind it
+- [x] Leaving: one arrow for every external link, a header light on the way to the resume
+- [ ] Owner: approve the photo; keep "Now first" or go back to the rows
+- [ ] Lighthouse on a production build (main session)
+
+| #   | Decision                                                              | By    | Date       |
+| --- | --------------------------------------------------------------------- | ----- | ---------- |
+| D5  | One page plus the resume; no case studies, no work or contact page    | owner | 2026-12-25 |
+| D6  | Docks stay as they were on live                                       | owner | 2026-12-25 |
+| D7  | Profiles in the footer, not in Contact; a countdown of the year there | owner | 2026-12-25 |
+| D8  | Footer name centred, soft blue in light mode, grey in dark            | owner | 2026-12-25 |
+| D9  | Footer keeps only links that lead elsewhere, in one row               | owner | 2026-12-25 |
+| D10 | No crossfade on the theme switch: it delayed the change               | owner | 2026-12-25 |
+| D11 | Two background lights; the coloured wash is a named exception         | owner | 2026-12-25 |
+| D12 | In dark mode anything bright that moves hurts: go weaker              | owner | 2026-12-25 |
+| D13 | Permanent wires tried and removed; they play only on opening          | owner | 2026-12-25 |
+| D14 | ctxtree and Coupon API removed, GlanceAgent has its links             | owner | 2026-12-25 |
+| D15 | The other projects are one link to GitHub, no expander                | owner | 2026-12-25 |
+| D16 | No grid behind the glass panels                                       | owner | 2026-12-25 |
+
+Lesson: a form that loads when a visitor gets near it is a form that is sometimes not there. Make the thing light enough to ship with the page instead of hiding its weight.

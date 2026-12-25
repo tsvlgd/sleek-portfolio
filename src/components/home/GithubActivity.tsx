@@ -1,7 +1,8 @@
 import { githubConfig } from '@/config/Github';
 import { getContributions } from '@/lib/github';
+import { Github } from 'lucide-react';
 
-import Github from '../svgs/Github';
+import { LinkArrow } from '../common/LinkArrow';
 
 const MONTHS = [
   'Jan',
@@ -50,7 +51,7 @@ export async function GithubActivity() {
     return (
       <div className="border-border/70 rounded-lg border px-4 py-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <p className="text-foreground text-sm">
+          <p className="type-body">
             {missingToken
               ? 'Contribution history is off.'
               : 'GitHub activity could not be loaded.'}
@@ -59,12 +60,13 @@ export async function GithubActivity() {
             href={`https://github.com/${githubConfig.username}`}
             target="_blank"
             rel="noopener noreferrer"
-            className="text-muted-foreground hover:text-brand font-mono text-xs transition-colors"
+            className="type-ui text-foreground/80 hover:text-brand inline-flex items-center gap-1.5 transition-colors"
           >
             @{githubConfig.username}
+            <LinkArrow />
           </a>
         </div>
-        <p className="text-muted-foreground mt-2 text-[13px] leading-relaxed">
+        <p className="type-note text-muted-foreground mt-2">
           {missingToken
             ? 'The graph needs a read only GitHub token on the server. Without one the profile link above is the whole story.'
             : 'GitHub did not answer. This resolves itself within the hour.'}
@@ -116,8 +118,8 @@ export async function GithubActivity() {
 
   return (
     <div>
-      <div className="mb-4 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-        <p className="text-foreground font-mono text-sm tabular-nums">
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
+        <p className="type-note">
           {data.total.toLocaleString()} contributions
           <span className="text-muted-foreground"> in the last year</span>
         </p>
@@ -125,9 +127,11 @@ export async function GithubActivity() {
           href={`https://github.com/${githubConfig.username}`}
           target="_blank"
           rel="noopener noreferrer"
-          className="text-muted-foreground hover:text-brand inline-flex min-h-11 items-center gap-1.5 font-mono text-[13px] transition-colors sm:min-h-0 lg:text-sm"
+          className="type-ui text-foreground/80 hover:text-brand inline-flex min-h-11 items-center gap-1.5 transition-colors"
         >
-          <Github className="size-3.5" />@{githubConfig.username}
+          <Github className="size-4" strokeWidth={1.75} aria-hidden="true" />@
+          {githubConfig.username}
+          <LinkArrow />
         </a>
       </div>
 
@@ -136,10 +140,10 @@ export async function GithubActivity() {
           scrollbar on the whole document is the classic mobile bug.
           On phones the box is reversed, so it opens scrolled to its end and
           shows the most recent months first; swiping goes back in time. */}
-      <div className="overflow-x-auto pb-1 [--cell:7px] [--gap:2px] max-sm:flex max-sm:flex-row-reverse sm:[--cell:10px] sm:[--gap:3px]">
+      <div className="overflow-x-auto pb-1 [--cell:7px] [--gap:2px] max-sm:flex max-sm:flex-row-reverse sm:[--cell:10px] sm:[--gap:3px] md:[--gap:3.35px]">
         <div className="flex gap-2">
           {/* Weekday labels */}
-          <div className="text-muted-foreground grid shrink-0 grid-rows-7 font-mono text-[8px] leading-[8px] sm:text-[10px] sm:leading-3">
+          <div className="text-muted-foreground grid shrink-0 grid-rows-7 text-[8px] leading-[8px] sm:text-[11px] sm:leading-[11px]">
             {WEEKDAYS.map((day, i) => (
               <span key={i}>{day}</span>
             ))}
@@ -148,7 +152,7 @@ export async function GithubActivity() {
           <div>
             {/* Month labels */}
             <div
-              className="text-muted-foreground relative mb-1 h-3 font-mono text-[10px]"
+              className="text-muted-foreground relative mb-1.5 h-3 text-[11px] leading-3"
               style={{
                 width: `calc(${weeks.length} * ${CELL} + ${weeks.length - 1} * ${GAP})`,
               }}

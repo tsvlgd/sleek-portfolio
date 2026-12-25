@@ -21,7 +21,7 @@ const filler = new Set(
   with about please pls plz can could would will should do does is are be it there here now just again
   want like need love let lets take bring get send lead show give go goto going return open see view
   read visit jump navigate scroll head move over find check out where wheres look website site
-  portfolio page pages section part tab screen link case study info information some all one mehfooj
+  portfolio page pages section part tab screen link info information some all one mehfooj
   mehfoojs alam s d ll ok okay hey hi claude opencode deepseek quickly straight right how what stuff
   thing things up down by`.split(/\s+/),
 );

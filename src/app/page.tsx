@@ -1,9 +1,8 @@
 import { Divider } from '@/components/common/Divider';
 import {
   Section,
+  SectionHeading,
   SectionLabel,
-  compactSection,
-  sectionHeading,
 } from '@/components/common/Section';
 import { About } from '@/components/home/About';
 import { Contact } from '@/components/home/Contact';
@@ -28,10 +27,10 @@ export default function HomePage() {
       <Divider />
       <Projects />
       <Divider />
-      <Section id="stack" className={compactSection}>
+      <Section id="stack">
         <SectionLabel index="04" label="Stack" jp="技術" />
-        <h2 className={sectionHeading}>What I work with</h2>
-        <div className="mt-5">
+        <SectionHeading>What I work with</SectionHeading>
+        <div className="mt-6">
           <Stack />
         </div>
       </Section>

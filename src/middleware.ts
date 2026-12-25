@@ -4,13 +4,16 @@ import { NextResponse } from 'next/server';
 
 /**
  * The repository is deployed twice from one build: mehfooj.dev and
- * resume.mehfooh.dev. Same code, different job, so the difference is decided
+ * resume.mehfooj.dev. Same code, different job, so the difference is decided
  * here by hostname rather than by an environment flag that has to be set in the
  * right place and remembered.
  *
  * On the resume host every page route resolves to /resume. Done as a rewrite
  * rather than a redirect so the address bar keeps the bare hostname, with no
  * round trip and no flash of the home page on the way past.
+ *
+ * The redirects for removed pages in `next.config.ts` run before this file, so
+ * they exclude the resume host themselves.
  *
  * Static assets and the API are matched out and left alone. Without that
  * exclusion this would rewrite the PDF and the pdf.js worker to an HTML page

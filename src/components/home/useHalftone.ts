@@ -25,7 +25,7 @@ import { type RefObject, useEffect } from 'react';
  * the cut or the theme changes. With reduced motion the final state is drawn once and nothing runs.
  */
 
-const DOT_MAP = '/assets/me2-dots.png';
+const DOT_MAP = '/assets/me2-portrait-dots.png';
 /** Mirrors the end value of `portrait-scan` in globals.css. */
 const FINAL_CUT = 0.62;
 /** Height of the soft band where the photo hands over to the dots. */
@@ -244,6 +244,7 @@ export function useHalftone(
 
     const io = new IntersectionObserver(([entry]) => {
       visible = entry?.isIntersecting ?? true;
+      portrait.toggleAttribute('data-offscreen', !visible);
       if (visible) kick();
     });
     io.observe(portrait);

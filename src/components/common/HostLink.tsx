@@ -14,7 +14,7 @@ type HostLinkProps = {
  * A `next/link` that knows where it is pointing.
  *
  * On the resume host every site path is rewritten back to the resume, so a plain
- * link to `/` or `/projects` is a dead control. This resolves the href against
+ * link to `/` or `/#projects` is a dead control. This resolves the href against
  * the host being served, and renders a plain anchor when the destination is
  * absolute, because a client transition to another origin is not a thing.
  */

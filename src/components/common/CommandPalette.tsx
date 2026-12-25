@@ -4,7 +4,8 @@ import { type Agent, agents, defaultAgent } from '@/config/Agents';
 import { experiences } from '@/config/Experience';
 import { heroConfig, socialLinks } from '@/config/Hero';
 import { resolveHref } from '@/config/Hosts';
-import { projects } from '@/config/Projects';
+import { navItemsForHost } from '@/config/Navbar';
+import { projectHref, projects } from '@/config/Projects';
 import { type Reply, knows, replyTo, suggestions } from '@/lib/agentReplies';
 import type { CommandBarRequest } from '@/lib/commandBar';
 import { goTo } from '@/lib/goTo';
@@ -44,6 +45,11 @@ type Line = { id: number; agent: Agent; said: string; reply: Reply };
 
 const order = Object.keys(agents) as Agent[];
 
+/** Projects with an address of their own; the rest are found under Projects. */
+const linked = projects.filter((project) => project.live ?? project.github);
+const unlinked = projects.filter((project) => !linked.includes(project));
+
+/** One entry per destination, so no two rows lead to the same spot. */
 const places: Omit<Entry, 'icon' | 'id'>[] = [
   {
     label: 'Home',
@@ -56,13 +62,13 @@ const places: Omit<Entry, 'icon' | 'id'>[] = [
     label: 'Experience',
     href: '/#experience',
     hint: 'section',
-    words: 'work jobs career roles',
+    words: `work jobs career roles history ${experiences.map((job) => job.company).join(' ')}`,
   },
   {
     label: 'Projects',
     href: '/#projects',
     hint: 'section',
-    words: 'built portfolio products',
+    words: `built portfolio products list catalogue ${unlinked.map((project) => project.title).join(' ')}`,
   },
   { label: 'Stack', href: '/#stack', hint: 'section', words: 'tech tools' },
   {
@@ -75,31 +81,14 @@ const places: Omit<Entry, 'icon' | 'id'>[] = [
     label: 'Contact',
     href: '/#contact',
     hint: 'section',
-    words: 'hire talk reach touch bottom footer end',
-  },
-  {
-    label: 'All projects',
-    href: '/projects',
-    hint: 'page',
-    words: 'list catalogue',
-  },
-  {
-    label: 'Work experience',
-    href: '/work-experience',
-    hint: 'page',
-    words: `details history jobs career ${experiences.map((job) => job.company).join(' ')}`,
+    words:
+      'hire talk reach touch message form write email mail bottom footer end',
   },
   {
     label: 'Resume',
     href: '/resume',
     hint: 'page',
     words: 'cv pdf download curriculum',
-  },
-  {
-    label: 'Send a message',
-    href: '/contact',
-    hint: 'page',
-    words: 'contact form write email mail',
   },
 ];
 
@@ -163,11 +152,11 @@ function Typed({ text, wait }: { text: string; wait: number }) {
 }
 
 const keycap =
-  'border-border bg-background/60 text-muted-foreground rounded-md border px-1.5 font-mono text-xs leading-5';
+  'bg-foreground/[0.07] text-muted-foreground rounded px-1.5 text-xs leading-5';
 const groupStyle =
-  '[&_[cmdk-group-heading]]:text-muted-foreground [&_[cmdk-group-heading]]:font-accent [&_[cmdk-group-heading]]:px-3 [&_[cmdk-group-heading]]:pt-3 [&_[cmdk-group-heading]]:pb-1.5 [&_[cmdk-group-heading]]:text-base [&_[cmdk-group-heading]]:leading-none';
+  '[&_[cmdk-group-heading]]:text-muted-foreground [&_[cmdk-group-heading]]:font-accent [&_[cmdk-group-heading]]:px-3 [&_[cmdk-group-heading]]:pt-3 [&_[cmdk-group-heading]]:pb-1.5 [&_[cmdk-group-heading]]:text-lg [&_[cmdk-group-heading]]:leading-none';
 const itemStyle =
-  'text-foreground/75 data-[selected=true]:bg-foreground/[0.07] dark:data-[selected=true]:bg-foreground/10 data-[selected=true]:text-foreground flex min-h-10 cursor-pointer items-center gap-3 rounded-lg px-3 text-[15px]';
+  'text-foreground/80 data-[selected=true]:bg-foreground/[0.07] dark:data-[selected=true]:bg-foreground/10 data-[selected=true]:text-foreground flex min-h-10 cursor-pointer items-center gap-3 rounded-lg px-3 text-[15px]';
 
 /**
  * The command bar: one field that takes a visitor anywhere on the site, and
@@ -258,21 +247,18 @@ export function CommandPalette({
         id: `go ${place.href}`,
         icon: Hash,
       })),
-      ...projects.map((project) => ({
+      ...linked.map((project) => ({
         id: `project ${project.slug}`,
         label: project.title,
-        hint: project.details
-          ? 'case study'
-          : project.live
+        hint:
+          project.status === 'live'
             ? 'live'
-            : project.github
-              ? 'code'
-              : 'in the list',
+            : project.live
+              ? 'website'
+              : 'code',
         words: project.stack.join(' '),
         icon: ArrowUpRight,
-        href: project.details
-          ? `/projects/${project.slug}`
-          : (project.live ?? project.github ?? '/projects'),
+        href: projectHref(project),
       })),
       ...socialLinks
         .filter((link) => link.href.startsWith('http'))
@@ -309,6 +295,11 @@ export function CommandPalette({
       },
     ],
     [resolvedTheme, setTheme, copied],
+  );
+
+  // The header's own list, minus the resume for someone already reading it.
+  const jumps = navItemsForHost(onResumeHost || pathname === '/resume').flatMap(
+    (item) => entries.find((entry) => entry.href === item.href) ?? [],
   );
 
   const line = strip(query);
@@ -480,7 +471,7 @@ export function CommandPalette({
         aria-hidden="true"
       />
       <span className="truncate">{label}</span>
-      <span className="text-muted-foreground ml-auto shrink-0 text-[13px]">
+      <span className="type-note text-muted-foreground ml-auto shrink-0">
         {entry.hint}
       </span>
     </Command.Item>
@@ -516,7 +507,7 @@ export function CommandPalette({
         aria-label="Close command bar"
         tabIndex={-1}
         onClick={onClose}
-        className="bg-background/60 absolute inset-0 backdrop-blur-md transition-opacity duration-300 starting:opacity-0"
+        className="bg-background/50 absolute inset-0 transition-opacity duration-300 starting:opacity-0"
       />
       <Command
         label="Command bar"
@@ -524,7 +515,7 @@ export function CommandPalette({
         value={selected}
         onValueChange={setSelected}
         loop
-        className="border-border bg-background relative w-full max-w-2xl rounded-xl border shadow-[0_24px_60px_-24px_rgb(0_0_0/0.28)] transition-[opacity,scale,translate] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] dark:bg-[color-mix(in_oklab,var(--background),var(--foreground)_5%)] dark:shadow-[0_24px_60px_-20px_rgb(0_0_0/0.6)] starting:-translate-y-2 starting:scale-[0.98] starting:opacity-0"
+        className="glass relative w-full max-w-2xl rounded-2xl transition-[opacity,scale,translate] duration-300 starting:-translate-y-2 starting:scale-[0.98] starting:opacity-0"
       >
         <div className="flex items-center gap-3 px-4">
           <Search
@@ -536,17 +527,20 @@ export function CommandPalette({
             autoFocus
             value={query}
             onValueChange={onType}
-            placeholder="Ask me anything, or say hi"
+            placeholder="Go anywhere, ask anything"
             className="placeholder:text-muted-foreground h-16 w-full min-w-0 bg-transparent text-lg outline-none"
           />
           <button
             type="button"
             tabIndex={-1}
             onClick={onClose}
-            className={cn(keycap, 'hover:text-foreground py-1 uppercase')}
+            className={cn(
+              keycap,
+              'hover:text-foreground cursor-pointer px-2 py-1',
+            )}
             aria-label="Close"
           >
-            esc
+            Esc
           </button>
         </div>
 
@@ -572,7 +566,7 @@ export function CommandPalette({
               aria-hidden="true"
             />
           </button>
-          <span className="text-muted-foreground flex items-center gap-1.5 text-[13px] max-sm:hidden">
+          <span className="type-note text-muted-foreground flex items-center gap-1.5 max-sm:hidden">
             <kbd className={keycap}>/</kbd> switch agent
             <kbd className={cn(keycap, 'ml-3 py-1')}>
               <CornerDownLeft className="size-3" aria-label="Enter" />
@@ -652,7 +646,7 @@ export function CommandPalette({
                   />
                   <span>
                     <span className="block leading-5">{agents[id].name}</span>
-                    <span className="text-muted-foreground block text-[13px] leading-4">
+                    <span className="type-note text-muted-foreground block">
                       {agents[id].does}
                     </span>
                   </span>
@@ -676,15 +670,38 @@ export function CommandPalette({
                 ? row(
                     offered,
                     `offer ${offered.id}`,
-                    offered.href === '/contact'
+                    offered.href === '/#contact'
                       ? 'Write to Mehfooj'
                       : offered.id.startsWith('project')
                         ? `Open ${offered.label}`
                         : `Take me to ${offered.label}`,
                   )
                 : null}
-              {/* What only the bar can do. The dock already lists the sections,
-                  so they appear here once typed (owner). */}
+              {/* The sections in one row, so the bar reads as a way around the
+                  site and not only as a chat (owner). It steps aside once a
+                  chat is open; typing a name still finds them. */}
+              {lines.length ? null : (
+                <Command.Group
+                  heading="Go to"
+                  className={cn(
+                    groupStyle,
+                    '[&_[cmdk-group-items]]:flex [&_[cmdk-group-items]]:flex-wrap [&_[cmdk-group-items]]:gap-1.5 [&_[cmdk-group-items]]:px-3 [&_[cmdk-group-items]]:pt-1 [&_[cmdk-group-items]]:pb-1',
+                  )}
+                >
+                  {jumps.map((entry) => (
+                    <Command.Item
+                      key={entry.id}
+                      value={entry.id}
+                      onSelect={() => follow(entry)}
+                      className="border-border text-foreground/80 data-[selected=true]:border-foreground/30 data-[selected=true]:bg-foreground/[0.07] dark:data-[selected=true]:bg-foreground/10 data-[selected=true]:text-foreground flex min-h-9 cursor-pointer items-center rounded-lg border px-3 text-sm transition-colors max-sm:min-h-11"
+                    >
+                      {entry.label === 'GitHub activity'
+                        ? 'GitHub'
+                        : entry.label}
+                    </Command.Item>
+                  ))}
+                </Command.Group>
+              )}
               <Command.Group
                 heading={`Ask ${agents[agent].name}`}
                 className={groupStyle}
@@ -716,7 +733,7 @@ export function CommandPalette({
         </Command.List>
 
         {lines.length ? (
-          <p className="text-muted-foreground border-border border-t px-4 py-2 text-xs">
+          <p className="type-note text-muted-foreground border-border border-t px-4 py-2">
             Playful scripted replies, not the real models.
           </p>
         ) : null}

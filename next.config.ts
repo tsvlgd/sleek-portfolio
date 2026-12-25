@@ -1,19 +1,27 @@
 import type { NextConfig } from 'next';
 
+import { RESUME_HOST } from './src/config/Hosts';
+
 /**
- * The repository is deployed twice from one build: mehfooj.dev and
- * resume.mehfooj.dev. The routing difference between the two hosts is handled in
- * `src/middleware.ts`, so there is nothing host specific to configure here and
- * no environment flag that has to be set in the right dashboard and remembered.
+ * Pages that became sections of the home page. Shared and indexed links to the
+ * old addresses keep working.
+ *
+ * Redirects run before the middleware, and the same build serves the resume
+ * host, where every path must stay the resume. So the rule skips that host.
+ * The rest of the difference between the two hosts is in `src/middleware.ts`.
  */
+const moved = (source: string, destination: string) => ({
+  source,
+  destination,
+  permanent: true,
+  missing: [{ type: 'host' as const, value: RESUME_HOST }],
+});
+
 const nextConfig: NextConfig = {
-  // Removed case study; keeps shared and indexed links to it working.
   redirects: async () => [
-    {
-      source: '/projects/agentic-patterns',
-      destination: '/projects',
-      permanent: true,
-    },
+    moved('/work-experience', '/#experience'),
+    moved('/projects/:path*', '/#projects'),
+    moved('/contact', '/#contact'),
   ],
   images: {
     remotePatterns: [

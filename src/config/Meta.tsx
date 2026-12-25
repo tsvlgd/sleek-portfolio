@@ -18,7 +18,8 @@ export interface PageMeta {
 
 export const siteConfig = {
   name: heroConfig.name,
-  title: 'Mehfooj Alam · AI Engineer',
+  /** The browser tab reads the name and nothing else (owner). */
+  title: heroConfig.name,
   description: roleSummary,
   url: SITE_ORIGIN,
   author: {
@@ -51,27 +52,6 @@ export const pageMetadata: Record<string, PageMeta> = {
     title: siteConfig.title,
     description: `${about.description} Async Python services, agent runtimes and full stack AI products.`,
     twitterCard: 'summary_large_image',
-  },
-
-  '/projects': {
-    title: 'Projects · Mehfooj Alam',
-    description:
-      'Selected work: vision model assessment extraction, async intelligence pipelines, agent runtimes, RL environments and production ML systems.',
-    twitterCard: 'summary_large_image',
-  },
-
-  '/work-experience': {
-    title: 'Work · Mehfooj Alam',
-    description:
-      'AI engineering and product work across agent systems, intelligence platforms and backend services.',
-    twitterCard: 'summary_large_image',
-  },
-
-  '/contact': {
-    title: 'Contact · Mehfooj Alam',
-    description:
-      'Get in touch about backend engineering, AI applications, or agent systems.',
-    twitterCard: 'summary',
   },
 
   '/resume': {

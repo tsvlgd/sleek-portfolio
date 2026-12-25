@@ -17,10 +17,10 @@ type Variant = 'primary' | 'secondary' | 'text';
  */
 const VARIANTS: Record<Variant, string> = {
   primary:
-    'bg-primary text-primary-foreground inline-flex min-h-11 items-center gap-1.5 rounded-full px-4 py-2 text-sm font-medium transition-transform hover:-translate-y-0.5',
+    'bg-primary text-primary-foreground inline-flex min-h-11 items-center gap-1.5 rounded-full px-[1.125rem] type-ui transition-transform hover:-translate-y-0.5',
   secondary:
-    'border-border text-foreground hover:border-brand/50 hover:text-brand inline-flex min-h-11 items-center gap-1.5 rounded-full border px-4 py-2 text-sm transition-colors',
-  text: 'text-muted-foreground hover:text-brand inline-flex items-center gap-1 text-sm underline-offset-4 transition-colors hover:underline',
+    'border-border text-foreground hover:border-brand/50 hover:text-brand inline-flex min-h-11 items-center gap-1.5 rounded-full border px-[1.125rem] type-ui transition-colors',
+  text: 'text-muted-foreground hover:text-brand inline-flex items-center gap-1 type-ui underline-offset-4 transition-colors hover:underline',
 };
 
 export function ActionLink({

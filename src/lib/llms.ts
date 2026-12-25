@@ -3,8 +3,8 @@ import { contactConfig } from '@/config/Contact';
 import { education, experiences } from '@/config/Experience';
 import { heroConfig, heroEmail, socialLinks } from '@/config/Hero';
 import { RESUME_ORIGIN, SITE_ORIGIN } from '@/config/Hosts';
-import { type Project, projects } from '@/config/Projects';
-import { getProjectCaseStudyBySlug } from '@/lib/project';
+import { type Project, projectHref, projects } from '@/config/Projects';
+import { projectNotes } from '@/data/projectNotes';
 
 /**
  * llms.txt and llms-full.txt, built from the same config the pages render.
@@ -15,9 +15,7 @@ import { getProjectCaseStudyBySlug } from '@/lib/project';
  *
  * Format follows llmstxt.org: an H1, a blockquote summary, then H2 sections of
  * markdown links with a short note each. The full variant inlines everything,
- * case studies included, so an assistant can answer from one fetch.
- *
- * Server only: reads case study files from disk.
+ * project notes included, so an assistant can answer from one fetch.
  */
 
 const STATUS_LABEL: Record<Project['status'], string> = {
@@ -27,12 +25,11 @@ const STATUS_LABEL: Record<Project['status'], string> = {
   wip: 'In progress',
 };
 
-const caseStudyUrl = (slug: string) => `${SITE_ORIGIN}/projects/${slug}`;
+/** Absolute, because a text file has no origin to resolve a path against. */
+const projectUrl = (project: Project) =>
+  new URL(projectHref(project), SITE_ORIGIN).href;
 
 function projectLine(project: Project): string {
-  const url = project.details
-    ? caseStudyUrl(project.slug)
-    : (project.live ?? project.github ?? `${SITE_ORIGIN}/projects`);
   const links = [
     project.live ? `live: ${project.live}` : null,
     project.github ? `code: ${project.github}` : null,
@@ -40,7 +37,7 @@ function projectLine(project: Project): string {
     .filter(Boolean)
     .join(', ');
 
-  return `- [${project.title}](${url}): ${project.tagline}. ${project.description} (${STATUS_LABEL[project.status]}${links ? `; ${links}` : ''})`;
+  return `- [${project.title}](${projectUrl(project)}): ${project.tagline}. ${project.description} (${STATUS_LABEL[project.status]}${links ? `; ${links}` : ''})`;
 }
 
 function header(): string {
@@ -60,14 +57,12 @@ function pagesSection(): string {
     '## Pages',
     '',
     `- [Home](${SITE_ORIGIN}/): Overview with about, experience, projects, stack, GitHub activity and contact`,
-    `- [Experience on the home page](${SITE_ORIGIN}/#experience): Where ${about.name} has worked`,
-    `- [Projects on the home page](${SITE_ORIGIN}/#projects): Featured work, grouped by area`,
+    `- [Experience](${SITE_ORIGIN}/#experience): Where ${about.name} has worked`,
+    `- [Projects](${SITE_ORIGIN}/#projects): Featured work, grouped by area`,
     `- [Stack](${SITE_ORIGIN}/#stack): Languages, frameworks and tools in daily use`,
     `- [GitHub activity](${SITE_ORIGIN}/#github): Recent commit rhythm`,
-    `- [All projects](${SITE_ORIGIN}/projects): The full catalogue with status and links`,
-    `- [Work](${SITE_ORIGIN}/work-experience): Every role with the actual work done`,
     `- [Resume](${RESUME_ORIGIN}): One page resume, also at ${SITE_ORIGIN}/resume`,
-    `- [Contact](${SITE_ORIGIN}/contact): ${contactConfig.description}`,
+    `- [Contact](${SITE_ORIGIN}/#contact): ${contactConfig.description}`,
   ].join('\n');
 }
 
@@ -112,34 +107,26 @@ export function buildLlmsTxt(): string {
     [
       '## Optional',
       '',
-      `- [Full text for assistants](${SITE_ORIGIN}/llms-full.txt): Everything above plus every case study in full`,
+      `- [Full text for assistants](${SITE_ORIGIN}/llms-full.txt): Everything above plus every role in full and how the larger projects work`,
       ...rest.map(projectLine),
     ].join('\n'),
   ].join('\n\n');
 }
 
-/** Everything in one document, case study bodies included. */
+/** Everything in one document, project notes included. */
 export function buildLlmsFullTxt(): string {
-  const caseStudies = projects
-    .filter((p) => p.details)
-    .map((project) => {
-      const study = getProjectCaseStudyBySlug(project.slug);
-      if (!study) return null;
-      return [
-        `### ${study.frontmatter.title}`,
+  const notes = projects
+    .filter((project) => projectNotes[project.slug])
+    .map((project) =>
+      [
+        `### ${project.title}`,
         '',
-        `URL: ${caseStudyUrl(project.slug)}`,
         `Role: ${project.role}. Period: ${project.period}. Status: ${STATUS_LABEL[project.status]}.`,
         `Stack: ${project.stack.join(', ')}.`,
         '',
-        study.frontmatter.description,
-        '',
-        // Case studies are plain markdown, so the body is passed through as
-        // written. Headings are pushed down two levels to nest under this one.
-        study.content.trim().replace(/^(#{1,4}) /gm, '$1## '),
-      ].join('\n');
-    })
-    .filter(Boolean);
+        ...projectNotes[project.slug].map((note) => `- ${note}`),
+      ].join('\n'),
+    );
 
   return [
     header(),
@@ -147,6 +134,6 @@ export function buildLlmsFullTxt(): string {
     ['## All projects', '', ...projects.map(projectLine)].join('\n'),
     experienceSection(true),
     profilesSection(),
-    ['## Case studies', '', caseStudies.join('\n\n')].join('\n'),
+    ['## How the larger projects work', '', notes.join('\n\n')].join('\n'),
   ].join('\n\n');
 }

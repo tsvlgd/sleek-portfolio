@@ -3,11 +3,13 @@
 import { navItemsForHost } from '@/config/Navbar';
 import { type CommandBarRequest, onCommandBar } from '@/lib/commandBar';
 import { useResumeHost } from '@/lib/useResumeHost';
-import { ArrowUpRight } from 'lucide-react';
+import { cn } from '@/lib/utils';
+import { FileText, type LucideIcon, Mail } from 'lucide-react';
 import dynamic from 'next/dynamic';
 import { useCallback, useEffect, useState } from 'react';
 
 import { AskMark } from './AskMark';
+import { HeaderCaret, HeaderLight, LeavingLight } from './HeaderEffects';
 import { HostLink } from './HostLink';
 import { DesktopDock, PhoneDock } from './NavDock';
 import { ThemeToggleButton } from './ThemeSwitch';
@@ -16,15 +18,20 @@ const loadCommandBar = () =>
   import('./CommandPalette').then((m) => m.CommandPalette);
 const CommandPalette = dynamic(loadCommandBar, { ssr: false });
 
+/** The header's own links, each with the icon the docks use for it. */
+const ICONS: Record<string, LucideIcon> = {
+  '/#contact': Mail,
+  '/resume': FileText,
+};
+
 export default function Header() {
   const [bar, setBar] = useState<CommandBarRequest | null>(null);
   const onResumeHost = useResumeHost();
   // Only what a visitor may want at once. The sections are in the dock and the
   // command bar, and repeating them here was noise (owner).
   const links = navItemsForHost(onResumeHost).filter(
-    (item) => item.href === '/#contact',
+    (item) => ICONS[item.href],
   );
-  const showResume = !onResumeHost;
 
   // Navigation B: past the top of the page the desktop bar folds away and the
   // floating dock takes over (NavDock).
@@ -104,78 +111,72 @@ export default function Header() {
         data-site-chrome=""
         data-docked={docked ? 'true' : undefined}
         inert={folded}
-        className="border-border sticky top-0 z-50 w-full border-b transition-[opacity,transform] duration-300 sm:data-[docked=true]:pointer-events-none sm:data-[docked=true]:-translate-y-full sm:data-[docked=true]:opacity-0"
+        className="sticky top-0 z-50 w-full transition-[opacity,transform] duration-300 sm:data-[docked=true]:pointer-events-none sm:data-[docked=true]:-translate-y-full sm:data-[docked=true]:opacity-0"
       >
         <div className="mx-auto flex h-14 max-w-3xl items-center justify-between gap-4 px-4">
-          <div className="flex min-w-0 items-center gap-5">
-            {/*
-              Visible at every width, including mobile. It was hidden below sm
-              on the assumption that the hamburger covered it, but the hamburger
-              only appears once opened, so on a phone there was no way back to
-              the home page from any other route without opening a menu first.
-              At 390px this still fits beside the theme toggle and hamburger.
-
-              On the resume host the root is not home, it is the resume already
-              on screen, so `HostLink` sends this mark to the site instead.
-            */}
+          {/* On the resume host the root is not home, it is the resume already
+              on screen, so `HostLink` sends this mark to the site instead. */}
+          <div className="relative flex items-center">
             <HostLink
               href="/"
-              className="text-muted-foreground hover:text-foreground flex min-h-11 shrink-0 items-center gap-1 text-sm font-semibold tracking-tight transition-colors"
+              className="inline-flex min-h-11 min-w-11 items-center pb-0.5"
               aria-label="Mehfooj Alam, home"
             >
-              <span aria-hidden="true" className="font-normal opacity-60">
-                ~/
-              </span>
-              mehfooj
+              <span className="type-mark">mehfooj</span>
             </HostLink>
+            <HeaderCaret />
           </div>
 
-          <div className="flex shrink-0 items-center gap-1.5">
-            <nav aria-label="Main" className="hidden items-center md:flex">
-              {links.map((item) => (
-                <HostLink
-                  key={item.href}
-                  href={item.href}
-                  className="text-muted-foreground hover:text-foreground rounded-md px-2.5 py-1.5 text-[13px] whitespace-nowrap transition-colors"
-                >
-                  {item.label}
-                </HostLink>
-              ))}
-              {showResume ? (
-                <>
-                  <span
-                    aria-hidden="true"
-                    className="bg-border mx-2 h-4 w-px"
-                  />
+          <div className="flex shrink-0 items-center sm:gap-1">
+            <nav aria-label="Main" className="flex items-center sm:gap-1">
+              {links.map((item) => {
+                const Icon = ICONS[item.href];
+                return (
                   <HostLink
-                    href="/resume"
-                    className="text-foreground inline-flex items-center gap-1 rounded-md px-2.5 py-1.5 text-[13px] whitespace-nowrap"
+                    key={item.href}
+                    href={item.href}
+                    data-path={item.href.replace('/#', '/')}
+                    className={cn(
+                      'type-ui text-foreground/75 hover:text-foreground focus-visible:text-foreground inline-flex min-h-11 items-center gap-2 px-[13px] whitespace-nowrap transition-colors sm:px-2.5',
+                      // Phones reach Contact from the dock under the thumb.
+                      item.href === '/#contact' && 'max-sm:hidden',
+                    )}
                   >
-                    Resume
-                    <ArrowUpRight className="size-3.5" aria-hidden="true" />
+                    <Icon
+                      className="size-[18px]"
+                      strokeWidth={1.75}
+                      aria-hidden="true"
+                    />
+                    {item.label}
                   </HostLink>
-                </>
-              ) : null}
+                );
+              })}
             </nav>
             {/* The shortcut lives in the trigger, so a visitor learns the key
                 by looking at the button. Phones get the mark alone. */}
             <button
               onClick={() => setBar({})}
-              className="sm:border-border text-foreground/85 hover:text-foreground sm:hover:border-foreground/30 inline-flex h-10 min-w-10 items-center justify-center gap-2 rounded-full text-[13px] transition-colors sm:h-9 sm:border sm:pr-2 sm:pl-3"
+              data-path="/ask"
+              className="type-ui sm:border-foreground/15 text-foreground/75 hover:text-foreground focus-visible:text-foreground sm:hover:border-foreground/35 inline-flex size-11 cursor-pointer items-center justify-center gap-2 rounded-full transition-colors sm:mx-1.5 sm:h-9 sm:w-auto sm:border sm:pr-2 sm:pl-3"
               aria-label="Open the command bar"
               aria-keyshortcuts="/ Control+K Meta+K"
-              title="Jump anywhere, or say hi"
+              title="Go anywhere, ask anything"
             >
-              <AskMark className="size-[18px] sm:size-3.5" />
-              <span className="max-sm:hidden">Ask</span>
-              <kbd className="bg-muted border-border/70 rounded border px-1.5 font-mono text-xs leading-[18px] max-sm:hidden">
+              <AskMark className="size-[18px]" />
+              <span className="max-sm:hidden">Go or ask</span>
+              <kbd className="bg-foreground/[0.07] text-muted-foreground min-w-5 rounded px-1.5 text-center font-sans text-xs leading-5 max-sm:hidden">
                 /
               </kbd>
             </button>
-            <ThemeToggleButton />
+            <ThemeToggleButton
+              lined
+              className="text-foreground/75 focus-visible:text-foreground -mr-[13px] size-11 sm:-mr-[11px] sm:size-10"
+            />
           </div>
         </div>
+        <HeaderLight />
       </header>
+      <LeavingLight />
 
       <DesktopDock shown={docked} />
       <PhoneDock />

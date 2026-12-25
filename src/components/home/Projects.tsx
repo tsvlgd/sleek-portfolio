@@ -1,67 +1,51 @@
 import { projectCategories, projects } from '@/config/Projects';
-import Link from 'next/link';
 
-import { AnimateInView } from '../common/AnimateInView';
-import {
-  Section,
-  SectionLabel,
-  compactSection,
-  sectionHeading,
-} from '../common/Section';
+import { LinkArrow } from '../common/LinkArrow';
+import { Section, SectionHeading, SectionLabel } from '../common/Section';
 import { ProjectRow } from './ProjectRow';
 
+/** Everything that is not listed here. */
+const REPOSITORIES = 'https://github.com/tsvlgd?tab=repositories';
+
 /**
- * Featured work, grouped by category. A hairline separated list rather than a
- * card grid: one slim line per project, opened for more (owner: the section
- * must not outweigh the others or make the scroll long). Groups and their order come from
- * `projectCategories`; rows inside a group follow the array order in the
- * config.
+ * The featured projects, in place, set like the contents of a book: each
+ * category is a chapter with a hairline thread running down its entries. The
+ * list ends in one link to everything else on GitHub. Chapters follow
+ * `projectCategories`; entries follow the config's order.
  */
 export function Projects() {
-  const groups = projectCategories
-    .map((category) => ({
-      category,
-      items: projects.filter(
-        (project) => project.featured && project.category === category,
-      ),
-    }))
-    .filter((group) => group.items.length > 0);
-
   return (
-    <Section id="projects" className={compactSection}>
+    <Section id="projects">
       <SectionLabel index="03" label="Selected work" jp="作品" />
-      <div className="flex items-baseline justify-between gap-4">
-        <h2 className={sectionHeading}>Things I have built</h2>
-        <Link
-          href="/projects"
-          aria-label={`See all ${projects.length} projects`}
-          className="text-muted-foreground hover:text-foreground relative shrink-0 font-mono text-[13px] transition-colors after:absolute after:-inset-x-2 after:-inset-y-3"
-        >
-          all {projects.length} →
-        </Link>
-      </div>
+      <SectionHeading>Things I have built</SectionHeading>
 
-      {groups.map((group) => (
-        <div key={group.category} className="mt-7">
-          <p
-            aria-hidden="true"
-            className="text-muted-foreground font-accent text-lg leading-none"
-          >
-            {group.category}
-          </p>
-          <ul className="mt-2.5" aria-label={group.category}>
-            {group.items.map((project, index) => (
-              <AnimateInView
-                as="li"
-                key={project.slug}
-                style={{ ['--i' as string]: index }}
-              >
-                <ProjectRow project={project} />
-              </AnimateInView>
-            ))}
-          </ul>
-        </div>
-      ))}
+      <div className="mt-6 sm:mt-7">
+        {projectCategories.map((name) => (
+          <div key={name} className="chapter">
+            <h3 className="type-chapter">{name}</h3>
+            <ol className="thread">
+              {projects
+                .filter(
+                  (project) => project.featured && project.category === name,
+                )
+                .map((project) => (
+                  <ProjectRow key={project.slug} project={project} />
+                ))}
+            </ol>
+          </div>
+        ))}
+
+        <a
+          href={REPOSITORIES}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="chapter-end type-ui text-muted-foreground hover:text-foreground inline-flex min-h-11 items-center gap-1 transition-colors"
+        >
+          More on GitHub
+          <LinkArrow />
+          <span className="sr-only">, opens in a new tab</span>
+        </a>
+      </div>
     </Section>
   );
 }

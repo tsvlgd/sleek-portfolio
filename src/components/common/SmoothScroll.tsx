@@ -8,19 +8,16 @@ import {
   useCallback,
   useContext,
   useEffect,
+  useMemo,
   useRef,
-  useState,
 } from 'react';
 
 type ScrollContextValue = {
-  /** 0 at the top of the document, 1 at the bottom. */
-  progress: number;
   scrollToId: (id: string) => void;
   scrollToTop: () => void;
 };
 
 const ScrollContext = createContext<ScrollContextValue>({
-  progress: 0,
   scrollToId: () => {},
   scrollToTop: () => {},
 });
@@ -40,6 +37,12 @@ type Motion = {
  */
 const HEADER_OFFSET = -72;
 
+/** The site's curve, cubic-bezier(0.22, 1, 0.36, 1), as a function. */
+const easeOut = (t: number) => 1 - (1 - t) ** 5;
+
+/** A jump of any length takes the same time, so a far section never drags. */
+const JUMP = { duration: 1, easing: easeOut };
+
 /**
  * Smooth scrolling with Lenis and scroll reveals with GSAP ScrollTrigger.
  *
@@ -51,40 +54,12 @@ const HEADER_OFFSET = -72;
  * wheel event but nothing drove its frame loop, so the scroll was never
  * applied. Here GSAP's ticker drives `lenis.raf` on every frame, which is the
  * integration the Lenis docs give for ScrollTrigger, and the native scroll
- * position stays the source of truth (Lenis writes to it), so `scroll` events,
- * anchors and the progress value below keep working.
+ * position stays the source of truth (Lenis writes to it), so `scroll` events
+ * and anchors keep working.
  */
 export function SmoothScroll({ children }: { children: ReactNode }) {
-  const [progress, setProgress] = useState(0);
   const motion = useRef<Motion | null>(null);
   const pathname = usePathname();
-
-  useEffect(() => {
-    let frame = 0;
-
-    const update = () => {
-      frame = 0;
-      const max = document.documentElement.scrollHeight - window.innerHeight;
-      setProgress(max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0);
-    };
-
-    // Passive listener, coalesced into one rAF so a scroll never queues more
-    // than a single React update per frame.
-    const onScroll = () => {
-      if (frame) return;
-      frame = requestAnimationFrame(update);
-    };
-
-    update();
-    window.addEventListener('scroll', onScroll, { passive: true });
-    window.addEventListener('resize', onScroll, { passive: true });
-
-    return () => {
-      if (frame) cancelAnimationFrame(frame);
-      window.removeEventListener('scroll', onScroll);
-      window.removeEventListener('resize', onScroll);
-    };
-  }, []);
 
   // Load the motion layer once, when idle.
   useEffect(() => {
@@ -106,7 +81,7 @@ export function SmoothScroll({ children }: { children: ReactNode }) {
       const lenis = new Lenis({
         // No offset: Lenis honours each section's `scroll-mt-20`, which
         // already clears the header. Adding one here doubled the gap.
-        anchors: true,
+        anchors: JUMP,
         // Wheel and trackpad are smoothed; touch keeps the platform's own
         // momentum, which is what phones already do well.
         syncTouch: false,
@@ -153,7 +128,7 @@ export function SmoothScroll({ children }: { children: ReactNode }) {
     const target = document.getElementById(id);
     if (!target) return;
     if (motion.current) {
-      motion.current.lenis.scrollTo(target);
+      motion.current.lenis.scrollTo(target, JUMP);
       return;
     }
     const top =
@@ -163,7 +138,7 @@ export function SmoothScroll({ children }: { children: ReactNode }) {
 
   const scrollToTop = useCallback(() => {
     if (motion.current) {
-      motion.current.lenis.scrollTo(0);
+      motion.current.lenis.scrollTo(0, JUMP);
       return;
     }
     // No `behavior` here or above: the stylesheet decides, and it turns smooth
@@ -171,10 +146,14 @@ export function SmoothScroll({ children }: { children: ReactNode }) {
     window.scrollTo({ top: 0 });
   }, []);
 
+  // Stable, so scrolling never renders anything that only wants to jump.
+  const value = useMemo(
+    () => ({ scrollToId, scrollToTop }),
+    [scrollToId, scrollToTop],
+  );
+
   return (
-    <ScrollContext.Provider value={{ progress, scrollToId, scrollToTop }}>
-      {children}
-    </ScrollContext.Provider>
+    <ScrollContext.Provider value={value}>{children}</ScrollContext.Provider>
   );
 }
 
@@ -203,8 +182,8 @@ function reveal({ gsap, ScrollTrigger }: Motion) {
       gsap.to(batch, {
         opacity: 1,
         y: 0,
-        duration: 0.7,
-        ease: 'power3.out',
+        duration: 0.5,
+        ease: easeOut,
         stagger: 0.06,
         overwrite: true,
       }),

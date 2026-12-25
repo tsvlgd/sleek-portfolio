@@ -7,10 +7,9 @@
 
   if (isReducedMotion) return;
 
-  // The site scales the page with CSS zoom on wide screens (globals.css).
-  // Pointer positions are in screen pixels, but left and top on an element
-  // inside the zoomed page are multiplied by the zoom, so divide it back out
-  // or the cat trails short of the cursor.
+  // The page is not zoomed today, so this is 1. If `zoom` ever returns to the
+  // html element, pointer positions stay in screen pixels while left and top
+  // are multiplied by it, and without this the cat trails short of the cursor.
   const pageZoom = () =>
     parseFloat(getComputedStyle(document.documentElement).zoom) || 1;
 

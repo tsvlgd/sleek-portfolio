@@ -4,10 +4,21 @@ import { heroConfig, socialLinks } from '@/config/Hero';
 import { cn } from '@/lib/utils';
 import { ArrowUpRight, Check, Mail } from 'lucide-react';
 import Image from 'next/image';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 
 import { ActionLink } from '../common/ActionLink';
+import { LinkArrow } from '../common/LinkArrow';
+import { useCopyEmail } from '../common/useCopyEmail';
 import { useHalftone } from './useHalftone';
+
+/** The photo, cut out again from the original with a soft edge, light denoise
+ * and nothing redrawn. Its mask, edge ring and dot map share the same name. */
+const PORTRAIT = '/assets/me2-portrait.webp';
+
+/** Largest turn, in degrees, and slide, in px. */
+const TURN = { x: 6, y: 12, slide: 7 };
+/** Seconds for the head to close about two thirds of the way to its target. */
+const EASE_TIME = 0.2;
 
 /**
  * The portrait turns toward the cursor, or toward the finger on a phone.
@@ -21,17 +32,16 @@ import { useHalftone } from './useHalftone';
  *    it looks like the neck turning and not the whole card tipping
  *  - the image slides a few pixels toward the pointer, which is what sells the
  *    illusion, since a pure rotation reads as a tilt of a flat object
- *  - the magnitude eases off with distance, so a cursor at the far edge of a
- *    wide screen does not slam it into an extreme angle
+ *  - the response is soft in the middle and levels off far away, so small
+ *    movements near the face barely register and none pins it at an extreme
  *  - it is built in layers in real 3D space: a soft shadow of the silhouette
  *    set back behind it, and a light that follows the pointer across the face,
  *    so the depth and the shading both move with the turn
  *
- * On touch screens there is no hover, so the face follows the finger while it
- * is on the screen (including while scrolling) and settles back on release.
- *
- * Driven from ONE rAF. Writing a style per pointermove event would schedule work
- * faster than the display can paint.
+ * The pointer only sets a target. One loop eases toward it and stops when it
+ * arrives, so the turn has weight whatever the rate of the events, and it costs
+ * nothing at rest. On touch screens the face follows the finger at a third of
+ * the strength, with passive listeners, so it never holds up a scroll.
  */
 function Portrait({
   className,
@@ -56,77 +66,73 @@ function Portrait({
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
     if (reduced.matches) return;
 
-    const apply = (x: number, y: number) => {
-      frame.current = 0;
-      const rect = node.getBoundingClientRect();
-      const cx = rect.left + rect.width / 2;
-      const cy = rect.top + rect.height / 2;
+    /** Where the head is, and where it is going: -1 to 1 on each axis. */
+    const at = { x: 0, y: 0 };
+    const to = { x: 0, y: 0 };
+    let last = 0;
 
-      const clamp = (n: number) => Math.max(-1, Math.min(1, n));
-      // Saturates one portrait width out, so a cursor anywhere near the face
-      // reaches full deflection and the turn is actually visible. Past that the
-      // direction stops changing and only the weight term below fades it back.
-      const dx = clamp((x - cx) / rect.width);
-      const dy = clamp((y - cy) / rect.height);
-
-      // Magnitude, scaled by how close the cursor is. Without this the portrait
-      // pins at its extreme angle for most of a wide screen and the effect reads
-      // as broken rather than responsive. Close is full strength; far is a third
-      // of it, which still points the head at the cursor.
-      const reach = rect.width * 9;
-      const near = Math.hypot(x - cx, y - cy) / reach;
-      const weight = 0.35 + 0.65 * (1 - clamp(near));
-
-      const ex = dx * weight;
-      const ey = dy * weight;
-
-      // Strong enough to read as the head turning at the portrait's new size;
-      // the earlier 13 degrees and 5px went unnoticed.
-      node.style.setProperty('--rx', `${-ey * 12}deg`);
-      node.style.setProperty('--ry', `${ex * 22}deg`);
-      // The lean. Rotation alone reads as tipping a flat photograph.
-      node.style.setProperty('--lx', `${ex * 12}px`);
-      node.style.setProperty('--ly', `${ey * 6}px`);
-      // Where the light falls on the face: it comes from the pointer, so the
-      // lit side and the shadow side swap as the head turns.
-      node.style.setProperty('--sx', `${50 + ex * 38}%`);
-      node.style.setProperty('--sy', `${26 + ey * 26}%`);
+    const draw = () => {
+      const set = (name: string, value: string) =>
+        node.style.setProperty(name, value);
+      set('--rx', `${(-at.y * TURN.x).toFixed(3)}deg`);
+      set('--ry', `${(at.x * TURN.y).toFixed(3)}deg`);
+      set('--lx', `${(at.x * TURN.slide).toFixed(2)}px`);
+      set('--ly', `${((at.y * TURN.slide) / 2).toFixed(2)}px`);
+      // The light comes from the pointer, so the lit side and the shaded side
+      // trade places as the head turns.
+      set('--sx', `${(42 + at.x * 26).toFixed(2)}%`);
+      set('--sy', `${(24 + at.y * 16).toFixed(2)}%`);
     };
 
-    const reset = () => {
-      frame.current = 0;
-      node.style.setProperty('--rx', '0deg');
-      node.style.setProperty('--ry', '0deg');
-      node.style.setProperty('--lx', '0px');
-      node.style.setProperty('--ly', '0px');
-      node.style.setProperty('--sx', '42%');
-      node.style.setProperty('--sy', '22%');
+    const step = (now: number) => {
+      const dt = Math.min(0.05, (now - last) / 1000);
+      last = now;
+      const share = 1 - Math.exp(-dt / EASE_TIME);
+      at.x += (to.x - at.x) * share;
+      at.y += (to.y - at.y) * share;
+      const left = Math.hypot(to.x - at.x, to.y - at.y);
+      if (left < 0.002) Object.assign(at, to);
+      draw();
+      frame.current = left < 0.002 ? 0 : requestAnimationFrame(step);
+    };
+
+    const aim = (x: number, y: number) => {
+      to.x = x;
+      to.y = y;
+      if (frame.current) return;
+      last = performance.now();
+      frame.current = requestAnimationFrame(step);
+    };
+
+    const follow = (x: number, y: number, strength: number) => {
+      const rect = node.getBoundingClientRect();
+      // Off screen there is nothing to turn.
+      if (rect.bottom < 0) return;
+      // Soft in the middle, level at the ends.
+      const curve = (distance: number) => {
+        const t = Math.tanh(distance / (rect.width * 1.6));
+        return Math.sign(t) * Math.abs(t) ** 1.35 * strength;
+      };
+      aim(
+        curve(x - rect.left - rect.width / 2),
+        curve(y - rect.top - rect.height * 0.4),
+      );
     };
 
     const onMove = (event: PointerEvent) => {
-      if (frame.current) return;
-      frame.current = requestAnimationFrame(() =>
-        apply(event.clientX, event.clientY),
-      );
+      if (event.pointerType === 'mouse')
+        follow(event.clientX, event.clientY, 1);
     };
-
-    const onLeave = () => {
-      if (frame.current) cancelAnimationFrame(frame.current);
-      reset();
-    };
-
-    // Touch: follow the finger. Touch events keep firing while the page
-    // scrolls, where pointer events are cancelled as soon as a scroll starts.
+    const onLeave = () => aim(0, 0);
+    // Touch events keep firing while the page scrolls, where pointer events are
+    // cancelled as soon as a scroll starts.
     const onTouch = (event: TouchEvent) => {
       const touch = event.touches[0];
-      if (!touch || frame.current) return;
-      frame.current = requestAnimationFrame(() =>
-        apply(touch.clientX, touch.clientY),
-      );
+      if (touch) follow(touch.clientX, touch.clientY, 0.35);
     };
 
     window.addEventListener('pointermove', onMove, { passive: true });
-    window.addEventListener('pointerleave', onLeave);
+    document.documentElement.addEventListener('pointerleave', onLeave);
     window.addEventListener('touchstart', onTouch, { passive: true });
     window.addEventListener('touchmove', onTouch, { passive: true });
     window.addEventListener('touchend', onLeave);
@@ -134,8 +140,9 @@ function Portrait({
 
     return () => {
       if (frame.current) cancelAnimationFrame(frame.current);
+      frame.current = 0;
       window.removeEventListener('pointermove', onMove);
-      window.removeEventListener('pointerleave', onLeave);
+      document.documentElement.removeEventListener('pointerleave', onLeave);
       window.removeEventListener('touchstart', onTouch);
       window.removeEventListener('touchmove', onTouch);
       window.removeEventListener('touchend', onLeave);
@@ -154,7 +161,7 @@ function Portrait({
           '--lx': '0px',
           '--ly': '0px',
           '--sx': '42%',
-          '--sy': '22%',
+          '--sy': '24%',
         } as React.CSSProperties
       }
     >
@@ -167,7 +174,7 @@ function Portrait({
         </span>
         <div className="portrait-face absolute inset-0">
           <Image
-            src={heroConfig.avatar}
+            src={PORTRAIT}
             alt={heroConfig.name}
             fill
             priority
@@ -201,23 +208,15 @@ const profiles = socialLinks.filter((link) => link.href.startsWith('http'));
 
 /** One size for every contact icon, so the gaps between them are equal. */
 const contactIcon =
-  'text-muted-foreground hover:text-foreground inline-flex min-h-11 min-w-8 items-center justify-center transition-colors sm:min-w-11 [&>svg]:size-4 sm:[&>svg]:size-[18px]';
+  'text-foreground/70 hover:text-foreground inline-flex min-h-11 min-w-8 cursor-pointer items-center justify-center transition-colors sm:min-w-10 [&_svg]:size-[17px]';
 
 /** Copies the address; the icon turns into a tick for two seconds. */
 function CopyEmail() {
-  const [copied, setCopied] = useState(false);
+  const { copied, copy } = useCopyEmail();
 
   return (
     <button
-      onClick={async () => {
-        try {
-          await navigator.clipboard.writeText(heroConfig.email);
-          setCopied(true);
-          setTimeout(() => setCopied(false), 2000);
-        } catch {
-          window.location.href = `mailto:${heroConfig.email}`;
-        }
-      }}
+      onClick={copy}
       className={contactIcon}
       title={`Copy ${heroConfig.email}`}
       aria-label={`Copy email address ${heroConfig.email}`}
@@ -233,12 +232,7 @@ function CopyEmail() {
 
 function Status({ className }: { className?: string }) {
   return (
-    <p
-      className={cn(
-        'text-foreground flex items-center gap-2 text-sm leading-5',
-        className,
-      )}
-    >
+    <p className={cn('type-ui flex items-center gap-2 font-normal', className)}>
       <span
         aria-hidden="true"
         className="size-1.5 shrink-0 rounded-full bg-emerald-500"
@@ -251,7 +245,7 @@ function Status({ className }: { className?: string }) {
 function SeeTheWork({ className }: { className?: string }) {
   return (
     <ActionLink
-      href="/projects"
+      href="/#projects"
       className={cn('shrink-0 whitespace-nowrap', className)}
       icon={<ArrowUpRight className="size-3.5" aria-hidden="true" />}
     >
@@ -273,7 +267,7 @@ function ContactIcons({ className }: { className?: string }) {
           className={contactIcon}
           aria-label={link.name === 'Twitter' ? 'X' : link.name}
         >
-          {link.icon}
+          <LinkArrow className="size-[17px]">{link.icon}</LinkArrow>
         </a>
       ))}
     </div>
@@ -304,11 +298,11 @@ export function Hero() {
   const { line } = heroConfig;
 
   return (
-    <section className="relative mx-auto w-full max-w-3xl px-4 pt-7 pb-4 sm:pt-14 sm:pb-12">
-      <p className="text-muted-foreground font-accent absolute top-1.5 right-4 text-[15px] leading-5 sm:hidden">
+    <section className="relative mx-auto w-full max-w-3xl px-4 pt-6 pb-4 sm:pt-[3.25rem] sm:pb-11">
+      <p className="type-accent text-muted-foreground absolute top-1 right-4 text-base sm:hidden">
         {heroConfig.title}
       </p>
-      <div className="border-border relative isolate grid border-b sm:grid-cols-[minmax(0,1fr)_14.5rem] sm:grid-rows-[auto_auto_1fr_auto] sm:gap-x-11 sm:border-b-0">
+      <div className="border-border relative isolate grid border-b sm:grid-cols-[minmax(0,1fr)_13.375rem] sm:grid-rows-[auto_auto_1fr_auto] sm:gap-x-10 sm:border-b-0">
         {/* Phones: the dot grid that spreads from the shoulders behind the
             words and fades out at this block's hairline. */}
         <canvas
@@ -326,14 +320,14 @@ export function Hero() {
             so it always fits in three. */}
         <div
           ref={textRef}
-          className="relative col-start-1 row-start-1 self-end pb-3 max-sm:@container max-sm:ml-[calc(min(9rem,36%)_+_1rem)] sm:contents"
+          className="relative col-start-1 row-start-1 self-end pb-3 max-sm:@container max-sm:ml-[calc(min(9rem,36%)_+_0.875rem)] sm:contents"
         >
           {/* From sm the negative line height puts the capitals level with
               the hair. */}
-          <h1 className="text-foreground pt-5 text-[min(2.25rem,15cqw)] leading-none font-bold tracking-[-0.05em] sm:col-start-1 sm:row-start-1 sm:pt-0 sm:text-[4.4375rem] sm:leading-[0.82] sm:whitespace-nowrap">
+          <h1 className="text-foreground pt-5 text-[min(2.125rem,15.4cqw)] leading-none font-bold tracking-[-0.05em] sm:col-start-1 sm:row-start-1 sm:pt-0 sm:text-[4.125rem] sm:leading-[0.82] sm:whitespace-nowrap">
             {heroConfig.name}
           </h1>
-          <p className="mt-3 text-[clamp(12px,5.95cqw,15px)] leading-relaxed font-medium tracking-tight sm:col-start-1 sm:row-start-2 sm:mt-8 sm:text-2xl sm:leading-[1.45] sm:text-pretty">
+          <p className="mt-3 text-[clamp(12px,6.05cqw,15px)] leading-relaxed font-medium tracking-tight sm:col-start-1 sm:row-start-2 sm:mt-[1.875rem] sm:text-[1.375rem] sm:leading-[1.45] sm:text-pretty">
             <span className="font-accent text-ember text-[1.24em] leading-none">
               {line.accent}
             </span>{' '}
@@ -348,7 +342,7 @@ export function Hero() {
           </p>
         </div>
 
-        <Status className="col-start-1 row-start-3 mt-6 mb-5 self-end max-sm:hidden" />
+        <Status className="col-start-1 row-start-3 mt-5 mb-[1.125rem] self-end max-sm:hidden" />
         <div className="col-start-1 row-start-4 flex items-center max-sm:hidden">
           <SeeTheWork />
         </div>
