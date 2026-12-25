@@ -50,13 +50,13 @@ export const siteConfig = {
 export const pageMetadata: Record<string, PageMeta> = {
   '/': {
     title: siteConfig.title,
-    description: `${about.description} Async Python services, agent runtimes and full stack AI products.`,
+    description: `${roleSummary} Async Python services, agent runtimes and full stack AI products.`,
     twitterCard: 'summary_large_image',
   },
 
   '/resume': {
     title: 'Resume · Mehfooj Alam',
-    description: `One page resume for ${about.name}, AI Engineer: agent runtimes, backend systems, and the work behind them.`,
+    description: `One page resume for ${about.name}: agent runtimes, backend systems, and the work behind them.`,
     twitterCard: 'summary',
     // The resume has its own address, the one that goes in emails and on
     // applications. Both hosts render the same page, so both name the
