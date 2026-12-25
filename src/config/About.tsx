@@ -19,4 +19,4 @@ export const about = {
 
 /** The one line positioning used in metadata and the footer colophon. */
 export const roleSummary =
-  'AI Engineer. Builds AI products and the systems that keep them reliable.';
+  'Builds AI products and the systems that keep them reliable.';

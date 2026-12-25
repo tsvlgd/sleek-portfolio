@@ -170,7 +170,7 @@ under it is `SectionHeading`.
 
 ### Hero
 
-Phones keep the earlier layout (owner): title at the top right, photo at the
+Phones keep the earlier layout (owner), without the job title: photo at the
 left beside the words with the dot grid behind them, then the status and the
 actions as one centred block. Everything below describes `sm` and up.
 

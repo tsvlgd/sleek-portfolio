@@ -299,9 +299,6 @@ export function Hero() {
 
   return (
     <section className="relative mx-auto w-full max-w-3xl px-4 pt-6 pb-4 sm:pt-[3.25rem] sm:pb-11">
-      <p className="type-accent text-muted-foreground absolute top-1 right-4 text-base sm:hidden">
-        {heroConfig.title}
-      </p>
       <div className="border-border relative isolate grid border-b sm:grid-cols-[minmax(0,1fr)_13.375rem] sm:grid-rows-[auto_auto_1fr_auto] sm:gap-x-10 sm:border-b-0">
         {/* Phones: the dot grid that spreads from the shoulders behind the
             words and fades out at this block's hairline. */}
