@@ -311,8 +311,8 @@ back, then closes. The single keys do nothing while someone is typing in a form.
 
 A line that names no place goes to the chosen agent, Claude by default. Replies
 are written by hand in `src/lib/agentReplies.ts` and matched in the browser: no
-model is called and nothing typed leaves the page. The bar says so under every
-chat, and that line stays. Facts in replies come from the config files.
+model is called and nothing typed leaves the page. The bar carries no note
+about it (owner, 2026-12-25); an agent that is asked says so. Facts in replies come from the config files.
 
 It opens on both of its jobs, so nobody takes it for a chat only (owner,
 2026-12-25): one row of sections under "Go to", then questions about Mehfooj, a

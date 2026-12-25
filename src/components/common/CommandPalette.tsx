@@ -731,12 +731,6 @@ export function CommandPalette({
             </>
           )}
         </Command.List>
-
-        {lines.length ? (
-          <p className="type-note text-muted-foreground border-border border-t px-4 py-2">
-            Playful scripted replies, not the real models.
-          </p>
-        ) : null}
       </Command>
     </div>
   );
