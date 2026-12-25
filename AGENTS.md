@@ -36,10 +36,16 @@ CI (`.github/workflows/lint.yml`) on PRs to `main`: `bun install` → `lint` →
 
 ### Server-only modules
 
-`src/lib/project.ts` uses `fs`/`path` — never import from a `'use client'` component. Same for `src/lib/github.ts`, which reads `GITHUB_TOKEN` (server-only, never `NEXT_PUBLIC_`).
+`src/lib/github.ts` reads `GITHUB_TOKEN` (server only, never `NEXT_PUBLIC_`), so never import it from a `'use client'` component. `src/lib/og.tsx` reads the portrait from disk and has the same limit.
 
-- **Projects** — catalogue lives in `src/config/Projects.tsx`; case-study prose lives in `src/data/projects/<slug>.mdx`. A project needs both: `details: true` to get a `/projects/<slug>` route, and an MDX file for the body. Case-study prev/next follows the **array order in `Projects.tsx`**.
-- Case studies render with `next-mdx-remote/rsc` (server-rendered, no client fetch). Custom JSX in MDX only works if mapped in `src/components/projects/ProjectComponents.tsx`.
+### One page
+
+The site is the home page plus the resume. Experience, projects and contact are sections of `/`, addressed as `/#experience`, `/#projects` and `/#contact`.
+
+- `next.config.ts` permanently redirects the removed pages (`/work-experience`, `/projects/*`, `/contact`) to those sections. Redirects run before the middleware, so each one skips the resume host. Add any future redirect through the same `moved` helper.
+- **Projects**: the catalogue is `src/config/Projects.tsx`. `projectHref` decides where a project opens: live link, else source, else `/#projects`. Do not repeat that choice elsewhere.
+- `src/data/projectNotes.ts` holds deeper facts about the larger projects. Only `llms-full.txt` prints them. Keep them out of `Projects.tsx`, which ships to the browser.
+- Removing or renaming a section id breaks the redirects, the command bar, the agents' answers and `llms.txt`. Search for `/#` before changing one.
 
 ### GitHub activity
 
@@ -53,7 +59,7 @@ CI (`.github/workflows/lint.yml`) on PRs to `main`: `bun install` → `lint` →
 
 `src/middleware.ts` rewrites every page route on `resume.mehfooj.dev` to `/resume`, so that host serves the resume and nothing else. The same route also exists at `mehfooj.dev/resume`, and navigation points there rather than at the subdomain.
 
-The consequence for links: on the resume host, `next/link` to `/`, `/projects` or any site path is a dead control, because the rewrite hands the visitor the page they are already on. Use `HostLink` (`src/components/common/HostLink.tsx`) instead of `Link` anywhere a site path can appear in shared chrome or in the resume page itself; it prefixes the main origin when the resume host is serving. `navItemsForHost` in `src/config/Navbar.tsx` drops the Resume entry there.
+The consequence for links: on the resume host, `next/link` to `/`, `/#projects` or any site path is a dead control, because the rewrite hands the visitor the page they are already on. Use `HostLink` (`src/components/common/HostLink.tsx`) instead of `Link` anywhere a site path can appear in shared chrome or in the resume page itself; it prefixes the main origin when the resume host is serving. `navItemsForHost` in `src/config/Navbar.tsx` drops the Resume entry there.
 
 ## Agent workflow
 

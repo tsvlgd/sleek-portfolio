@@ -18,18 +18,18 @@ import { ScrollLitText } from './ScrollLitText';
  */
 export function About() {
   return (
-    <Section id="about" className="pb-7 sm:pb-7">
+    <Section id="about" className="pb-7 sm:pb-8">
       <SectionLabel index="01" label="About" jp="紹介" />
       {/* The label above is decorative mono text, not a heading. Without this
           the document outline jumps from the name straight to "Where I have
           worked", and crawlers and screen readers lose the About section. */}
       <h2 className="sr-only">About {about.name}</h2>
-      <AnimateInView className="mt-6 grid items-center gap-x-10 gap-y-7 sm:mt-7 sm:grid-cols-[minmax(0,1fr)_20.5rem]">
+      <AnimateInView className="mt-6 grid items-center gap-x-10 gap-y-7 sm:mt-7 sm:grid-cols-[minmax(0,1fr)_18rem] md:grid-cols-[minmax(0,1fr)_21rem]">
         <ScrollLitText
           lead={about.lead}
           tail={` ${about.rest}`}
           accents={about.accents}
-          className="text-[17px] leading-relaxed tracking-tight max-sm:text-center max-sm:text-balance sm:text-[21px] sm:leading-[1.5]"
+          className="type-lead max-sm:text-center max-sm:text-balance"
         />
         <AgentChat className="max-sm:mx-auto" />
       </AnimateInView>

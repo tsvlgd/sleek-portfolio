@@ -8,9 +8,20 @@
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
-  --font-mono:
-    var(--font-jetbrains), ui-monospace, SFMono-Regular, Menlo, monospace;
+  /* The site has two voices, Inter and the thin italic. The mono that used to
+     carry dates and links read as another site's font (owner), so the utility
+     resolves to Inter and digits use tabular figures. JetBrains Mono is left in
+     one place, the header's caret, which names it directly. */
+  --font-mono: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
   --font-accent: var(--font-instrument), ui-serif, Georgia, serif;
+
+  /* One curve for the whole site: quick to answer, long to settle. Three
+     durations go with it. 160ms (the default) for colour under a pointer,
+     300ms for anything that opens, folds or changes places, 500ms for what
+     travels a distance. `gsap` and Lenis use the same curve in SmoothScroll. */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --default-transition-duration: 160ms;
+  --default-transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
 
   --color-ring: var(--ring);
   --color-input: var(--input);
@@ -46,9 +57,8 @@
  * it is budgeted to section numerals, link hovers and focus rings. It is not a
  * third colour between ink and paper, it is a mark on top of them.
  *
- * Surfaces are flat tints, not glass. A permanent backdrop filter on the sticky
- * header costs a compositor layer and a continuous readback for a look a tinted
- * background gets without any paint cost.
+ * Page surfaces are flat. Glass is kept for the few things that float over the
+ * page (see Glass).
  */
 :root {
   --radius: 0.5rem;
@@ -67,7 +77,7 @@
   --secondary: oklch(0.96 0 0);
   --secondary-foreground: oklch(0.16 0 0);
   --muted: oklch(0.965 0 0);
-  --muted-foreground: oklch(0.52 0 0);
+  --muted-foreground: oklch(0.5 0 0);
 
   --accent: oklch(0.16 0 0);
   --accent-foreground: oklch(0.99 0 0);
@@ -98,7 +108,7 @@
   --secondary: oklch(0.2 0 0);
   --secondary-foreground: oklch(0.97 0 0);
   --muted: oklch(0.19 0 0);
-  --muted-foreground: oklch(0.66 0 0);
+  --muted-foreground: oklch(0.68 0 0);
 
   --accent: oklch(0.97 0 0);
   --accent-foreground: oklch(0.135 0 0);
@@ -137,71 +147,181 @@
   }
 }
 
-/* ── Glass surfaces ──────────────────────────────────────────────────── */
+/* ── Glass ───────────────────────────────────────────────────────────── */
 
 /*
- * Bounded, small panels only. The header, the hero panel, project rows and
- * the palette. Never a full width fixed overlay: a permanent backdrop filter
- * spanning the viewport forces a composited layer and a continuous readback of
- * everything behind it, which is the most expensive thing on the page.
+ * Neutral glass for what floats: the header, the docks, the command bar, the
+ * contact panel and the round buttons. Four parts, the same in both themes:
+ * the page's own tone at part strength, a blur that lets shapes through, a
+ * bright line along the top edge where light catches it, and a soft shadow
+ * underneath. A faint white sheen falls from that edge. No hue anywhere.
+ *
+ * Glass only shows with something behind it. The header, docks and command bar
+ * have the page; a pane on the page has the light that moves with the scroll.
+ *
+ * Never on a section or a row, and nothing wider than the column except the
+ * 56px header: a backdrop filter is paid for on every scrolled frame.
  */
-.glass-strong {
-  background: color-mix(in oklab, var(--background) 97%, transparent);
-  border: 1px solid var(--border);
+:root {
+  --glass-tint: oklch(0.985 0 0 / 0.6);
+  --glass-solid: oklch(0.985 0 0 / 0.97);
+  --glass-sheen: oklch(1 0 0 / 0.75);
+  --glass-line: oklch(0.16 0 0 / 0.13);
+  --glass-edge: oklch(1 0 0);
+  --glass-shadow:
+    0 1px 2px oklch(0.16 0 0 / 0.06), 0 16px 36px -18px oklch(0.16 0 0 / 0.3);
+}
+.dark {
+  --glass-tint: oklch(0.2 0 0 / 0.58);
+  --glass-solid: oklch(0.19 0 0 / 0.97);
+  --glass-sheen: oklch(1 0 0 / 0.07);
+  --glass-line: oklch(1 0 0 / 0.13);
+  --glass-edge: oklch(1 0 0 / 0.24);
+  --glass-shadow:
+    0 1px 2px oklch(0 0 0 / 0.4), 0 20px 44px -18px oklch(0 0 0 / 0.9);
 }
 
-.glass-button {
-  background: color-mix(in oklab, var(--background) 80%, transparent);
-  border: 1px solid var(--border);
+.glass {
+  border: 1px solid var(--glass-line);
+  background: var(--glass-solid);
+  box-shadow:
+    inset 0 1px 0 var(--glass-edge),
+    var(--glass-shadow);
 }
 
-/*
- * The sticky header is the one frosted surface: the page's own background at
- * 72%, blurred and slightly saturated, so text scrolling under it softens into
- * the tint instead of colliding with the nav. Same neutral colour as the page,
- * so it reads as transparency, not as a new colour. Browsers without backdrop
- * filter fall back to a near opaque tint.
- */
+/* The same glass for things that never stop moving (the agents and their
+   bubbles): line, edge and tint, no filter, since a blur would be recomputed on
+   every frame of the drift. */
+.glass-still {
+  border-color: var(--glass-line);
+  background: var(--glass-solid);
+  box-shadow:
+    inset 0 1px 0 var(--glass-edge),
+    0 6px 16px -10px oklch(0 0 0 / 0.3);
+}
+
+/* The header, edge to edge. Its blur is lighter than the other glass so shapes
+   are seen going under it. */
 [data-site-chrome] {
-  background: color-mix(in oklab, var(--background) 97%, transparent);
+  border-bottom: 1px solid var(--glass-line);
+  background: var(--glass-solid);
 }
+
 @supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+  .glass {
+    background:
+      linear-gradient(to bottom, var(--glass-sheen), transparent 60%),
+      var(--glass-tint);
+    -webkit-backdrop-filter: saturate(1.4) blur(12px);
+    backdrop-filter: saturate(1.4) blur(12px);
+  }
   [data-site-chrome] {
-    background: color-mix(in oklab, var(--background) 72%, transparent);
-    -webkit-backdrop-filter: saturate(1.4) blur(14px);
-    backdrop-filter: saturate(1.4) blur(14px);
+    background:
+      linear-gradient(to bottom, var(--glass-sheen), transparent 70%),
+      color-mix(in oklab, var(--background) 72%, transparent);
+    box-shadow:
+      inset 0 1px 0 var(--glass-edge),
+      0 10px 28px -20px oklch(0 0 0 / 0.35);
+    -webkit-backdrop-filter: saturate(1.4) blur(9px);
+    backdrop-filter: saturate(1.4) blur(9px);
   }
-  .glass-button {
-    background: color-mix(in oklab, var(--background) 60%, transparent);
-    -webkit-backdrop-filter: blur(10px);
-    backdrop-filter: blur(10px);
+  /* A pane laid on paper: clear, so the light passing under it is what shows.
+     The blur is wide enough to dissolve the page's grid (owner). */
+  .glass-pane {
+    -webkit-backdrop-filter: saturate(1.5) blur(10px);
+    backdrop-filter: saturate(1.5) blur(10px);
+  }
+}
+:root {
+  --pane-tint: oklch(1 0 0 / 0.26);
+  --pane-sheen: oklch(1 0 0 / 0.35);
+  --pane-shadow:
+    0 1px 2px oklch(0.16 0 0 / 0.04), 0 18px 32px -24px oklch(0.16 0 0 / 0.2);
+}
+.dark {
+  --pane-tint: oklch(1 0 0 / 0.025);
+  --pane-sheen: oklch(1 0 0 / 0.045);
+  --pane-shadow: 0 18px 36px -22px oklch(0 0 0 / 0.8);
+}
+.glass-pane {
+  background:
+    linear-gradient(to bottom, var(--pane-sheen), transparent 55%),
+    var(--pane-tint);
+  box-shadow:
+    inset 0 1px 0 var(--glass-edge),
+    var(--pane-shadow);
+}
+
+/* Someone who asks the system for less transparency gets the solid tint. */
+@media (prefers-reduced-transparency: reduce) {
+  .glass,
+  .glass-pane,
+  [data-site-chrome] {
+    background: var(--glass-solid);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
   }
 }
 
-/* Cursor spotlight. The position is a CSS variable written from one shared rAF,
-   so a grid of cards costs a single transform per hovered card, not one
-   listener per card.
+/* ── Header ──────────────────────────────────────────────────────────── */
 
-   This is the hover treatment for every list row on the site. The sliding top
-   hairline it replaced drew a hard line that read as a divider sliding across
-   the page, competing with the static borders it sat on; a soft pool of light
-   under the cursor says "this one" without adding a mark. */
-.spotlight::before {
-  content: '';
+/* Beside the name, out of the flow, so typing moves nothing. */
+.header-caret {
   position: absolute;
-  inset: 0;
-  border-radius: inherit;
+  left: calc(100% + 0.375rem);
+  display: flex;
+  align-items: center;
+  gap: 1px;
   pointer-events: none;
-  opacity: 0;
-  background: radial-gradient(
-    220px circle at var(--spot-x, 50%) var(--spot-y, 50%),
-    color-mix(in oklab, var(--foreground) 7%, transparent),
-    transparent 70%
-  );
-  transition: opacity 0.35s ease;
+  font-family: var(--font-jetbrains), ui-monospace, monospace;
+  font-size: 0.75rem;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+  color: color-mix(in oklab, var(--foreground) 62%, transparent);
 }
-.spotlight:hover::before {
-  opacity: 1;
+.header-caret-bar {
+  width: 0.375rem;
+  height: 0.8125rem;
+  background: currentColor;
+  opacity: 0.75;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .header-caret-bar {
+    animation: header-caret 1.4s steps(1) infinite;
+  }
+  /* Nothing blinks where nobody can see it. */
+  header[inert] .header-caret-bar {
+    animation: none;
+  }
+}
+@keyframes header-caret {
+  55%,
+  100% {
+    opacity: 0;
+  }
+}
+
+/* A neutral light on the lower hairline, under the pointer. */
+.header-light-track {
+  position: absolute;
+  inset: auto 0 -1px;
+  height: 1px;
+  overflow: hidden;
+  pointer-events: none;
+}
+.header-light {
+  position: absolute;
+  inset: 0 auto 0 -9rem;
+  width: 18rem;
+  opacity: 0;
+  background: linear-gradient(
+    to right,
+    transparent,
+    color-mix(in oklab, var(--foreground) 65%, transparent),
+    transparent
+  );
+  transition: opacity 300ms var(--ease-out);
 }
 
 /* ── Motion ──────────────────────────────────────────────────────────── */
@@ -211,59 +331,6 @@
  * paint and never under reduced motion. There is no CSS hidden state, so
  * without JS every element is simply visible.
  */
-
-@keyframes caret-blink {
-  0%,
-  49% {
-    opacity: 1;
-  }
-  50%,
-  100% {
-    opacity: 0;
-  }
-}
-.caret {
-  animation: caret-blink 1.1s steps(1) infinite;
-}
-
-/* One shot typewriter for a single hero line. Uses steps so it never animates
-   a layout property, and it finishes and stays put. */
-@keyframes type-in {
-  from {
-    width: 0;
-  }
-  to {
-    width: var(--chars, 30ch);
-  }
-}
-.type-in {
-  overflow: hidden;
-  white-space: nowrap;
-  animation: type-in 1.1s cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-
-@keyframes float {
-  0%,
-  100% {
-    transform: translateY(0);
-  }
-  50% {
-    transform: translateY(-5px);
-  }
-}
-.float {
-  animation: float 4.5s ease-in-out infinite;
-  /*
-   * Own compositor layer. The bob animates transform continuously, and without
-   * this the browser repaints the sprite on every frame.
-   */
-  will-change: transform;
-}
-
-/* Pixel art must not be smoothed when it scales. */
-.mascot {
-  image-rendering: pixelated;
-}
 
 /* ── Cursor tracking portrait ───────────────────────────────────────── */
 
@@ -287,37 +354,14 @@ body {
 }
 
 /*
- * Page scale. The whole site renders at 90% at every width, the size the owner
- * reads it best at, the same as the browser's own 90% zoom (CSS zoom scales px
- * values too, which a smaller root font size would not). Media queries still
- * see the real screen width, so breakpoints do not move. Scripts that place
- * things at pointer positions must divide by the zoom (see
- * public/oneko/oneko.js). The smallest text on the experience timeline is
- * raised 1 to 2px so it stays readable after the scale (ExperienceTimeline).
+ * Page scale: none. The whole site used to render at 90% (`zoom: 0.9` on html)
+ * and read as shrunk once it became one page (owner), so sizes are now the
+ * sizes in the code. The hero alone keeps close to its old rendered size: its
+ * own values were reduced to match (Hero.tsx).
  */
-html {
-  zoom: 0.9;
-}
-
-@property --sx {
-  syntax: '<percentage>';
-  inherits: true;
-  initial-value: 42%;
-}
-
-@property --sy {
-  syntax: '<percentage>';
-  inherits: true;
-  initial-value: 22%;
-}
 
 .portrait {
   perspective: 900px;
-  /* The light position is registered, so it eases with the same curve as the
-     turn instead of jumping. */
-  transition:
-    --sx 0.5s cubic-bezier(0.22, 1, 0.36, 1),
-    --sy 0.5s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .portrait-inner {
@@ -327,7 +371,7 @@ html {
   transform-origin: 50% 22%;
   transform: translate3d(var(--lx, 0px), var(--ly, 0px), 0)
     rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) scale(1.04);
-  transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+  /* No transition: Hero.tsx eases the values itself, frame by frame. */
   will-change: transform;
   /* The layers below sit at different depths, so the turn moves them against
      each other. Nothing on this element may flatten it: no filter, mask,
@@ -336,7 +380,7 @@ html {
 }
 
 /*
- * The 3D layers share one silhouette, `me2-cutout-mask.png`, a small alpha
+ * The 3D layers share one silhouette, `me2-portrait-mask.png`, a small alpha
  * mask made from the cutout. Masks are fetched as CSS images, outside the
  * image optimiser, so they must stay small; the photo itself is never used as
  * a mask. Each layer fades at the feet with the photo.
@@ -351,15 +395,23 @@ html {
 .portrait-shadow > span,
 .portrait-sheen {
   -webkit-mask-image:
-    url('/assets/me2-cutout-mask.png'),
+    url('/assets/me2-portrait-mask.png'),
     linear-gradient(to bottom, #000 60%, transparent 100%);
   mask-image:
-    url('/assets/me2-cutout-mask.png'),
+    url('/assets/me2-portrait-mask.png'),
     linear-gradient(to bottom, #000 60%, transparent 100%);
-  -webkit-mask-size: contain, 100% 100%;
-  mask-size: contain, 100% 100%;
-  -webkit-mask-position: center bottom, center;
-  mask-position: center bottom, center;
+  -webkit-mask-size:
+    contain,
+    100% 100%;
+  mask-size:
+    contain,
+    100% 100%;
+  -webkit-mask-position:
+    center bottom,
+    center;
+  mask-position:
+    center bottom,
+    center;
   -webkit-mask-repeat: no-repeat;
   mask-repeat: no-repeat;
   -webkit-mask-composite: source-in;
@@ -375,8 +427,8 @@ html {
       -60px
     )
     scale(1.02);
-  filter: blur(14px);
-  opacity: 0.32;
+  filter: blur(20px);
+  opacity: 0.26;
 }
 
 .portrait-shadow > span {
@@ -404,10 +456,10 @@ html {
 .portrait-sheen {
   background: radial-gradient(
     circle at var(--sx) var(--sy),
-    rgb(255 255 255 / 0.55) 0%,
-    rgb(255 255 255 / 0.12) 28%,
-    transparent 48%,
-    rgb(0 0 0 / 0.38) 100%
+    rgb(255 255 255 / 0.3) 0%,
+    rgb(255 255 255 / 0.1) 26%,
+    rgb(0 0 0 / 0.06) 50%,
+    rgb(0 0 0 / 0.42) 100%
   );
   mix-blend-mode: soft-light;
 }
@@ -433,9 +485,9 @@ html {
 
 :where(.dark) .portrait-cutout {
   filter: drop-shadow(
-      0 0 1px color-mix(in oklab, var(--foreground) 45%, transparent)
+      0 0 1.5px color-mix(in oklab, var(--foreground) 30%, transparent)
     )
-    drop-shadow(0 0 10px color-mix(in oklab, var(--foreground) 8%, transparent));
+    drop-shadow(0 0 14px color-mix(in oklab, var(--foreground) 9%, transparent));
 }
 
 /*
@@ -443,20 +495,16 @@ html {
  * edge, and a brighter glint travels along it from the left shoulder, over the
  * head, to the right shoulder, then rests and repeats.
  *
- * The outline is `me2-cutout-edge.png`, a thin ring generated from the
- * cutout's own alpha. The glint is a conic gradient centred just below the
- * shoulders: as its angle turns from left to right, the bright wedge crosses
- * the ring in path order, so it reads as light running along the edge. Only
- * `--glint` animates; it is registered so the angle interpolates.
+ * The outline is `me2-portrait-edge.png`, a thin ring generated from the
+ * cutout's own alpha. The glint is a wedge of light pivoted just below the
+ * shoulders: as it turns from left to right it crosses the ring in path order,
+ * so it reads as light running along the edge. The wedge is one element that
+ * rotates under a still mask, which the compositor does alone; animating the
+ * angle inside the gradient recalculated styles on every frame. It stops while
+ * the portrait is off screen (`data-offscreen`, useHalftone).
  *
  * Reduced motion keeps the faint outline and parks the glint off the path.
  */
-@property --glint {
-  syntax: '<angle>';
-  inherits: false;
-  initial-value: -120deg;
-}
-
 .portrait-glint {
   display: none;
 }
@@ -472,44 +520,66 @@ html {
 .portrait-glint > span {
   position: absolute;
   inset: 0;
-  background:
-    conic-gradient(
-      from calc(var(--glint) - 14deg) at 50% 102%,
-      transparent 0deg,
-      rgb(240 241 244) 14deg,
-      transparent 28deg,
-      transparent 360deg
-    ),
-    linear-gradient(rgb(220 222 226 / 0.16), rgb(220 222 226 / 0.16));
+  overflow: hidden;
+  background: rgb(220 222 226 / 0.16);
   -webkit-mask-image:
-    url('/assets/me2-cutout-edge.png'),
+    url('/assets/me2-portrait-edge.png'),
     linear-gradient(to bottom, #000 72%, transparent 100%);
   mask-image:
-    url('/assets/me2-cutout-edge.png'),
+    url('/assets/me2-portrait-edge.png'),
     linear-gradient(to bottom, #000 72%, transparent 100%);
-  -webkit-mask-size: contain, 100% 100%;
-  mask-size: contain, 100% 100%;
-  -webkit-mask-position: center bottom, center;
-  mask-position: center bottom, center;
+  -webkit-mask-size:
+    contain,
+    100% 100%;
+  mask-size:
+    contain,
+    100% 100%;
+  -webkit-mask-position:
+    center bottom,
+    center;
+  mask-position:
+    center bottom,
+    center;
   -webkit-mask-repeat: no-repeat;
   mask-repeat: no-repeat;
   -webkit-mask-composite: source-in;
   mask-composite: intersect;
+}
+
+.portrait-glint > span::before {
+  content: '';
+  position: absolute;
+  top: 102%;
+  left: 50%;
+  width: 260%;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  rotate: -120deg;
+  background: conic-gradient(
+    from -14deg,
+    transparent 0deg,
+    rgb(240 241 244) 14deg,
+    transparent 28deg
+  );
   animation: portrait-glint 2.2s cubic-bezier(0.45, 0, 0.55, 1) infinite;
 }
 
 @keyframes portrait-glint {
   0% {
-    --glint: -120deg;
+    rotate: -120deg;
   }
   75%,
   100% {
-    --glint: 120deg;
+    rotate: 120deg;
   }
 }
 
+[data-offscreen] .portrait-glint > span::before {
+  animation-play-state: paused;
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .portrait-glint > span {
+  .portrait-glint > span::before {
     animation: none;
   }
 }
@@ -568,63 +638,325 @@ html {
   pointer-events: none;
 }
 
-@keyframes breathe {
-  0%,
-  100% {
-    opacity: 1;
-    transform: scale(1);
-  }
-  50% {
-    opacity: 0.55;
-    transform: scale(0.82);
-  }
-}
-.breathe {
-  animation: breathe 2.4s ease-in-out infinite;
-}
-
-@keyframes marquee {
-  from {
-    transform: translateX(0);
-  }
-  to {
-    transform: translateX(-50%);
-  }
-}
-.marquee-track {
-  animation: marquee 38s linear infinite;
-  will-change: transform;
-}
-.marquee:hover .marquee-track {
-  animation-play-state: paused;
-}
-
 /* ── Type ────────────────────────────────────────────────────────────── */
 
-.micro-label {
-  font-family: var(--font-jetbrains), ui-monospace, monospace;
-  font-size: 0.75rem;
-  line-height: 1rem;
-  text-transform: uppercase;
-  letter-spacing: 0.14em;
-  color: var(--muted-foreground);
+/*
+ * Every text role on the site. A component picks one of these instead of
+ * naming its own size, weight and tracking; DESIGN.md holds the same table.
+ * Colour is separate: ink, `muted-foreground`, or a link's own hover.
+ *
+ * Two faces only. Inter carries everything a visitor reads; the thin italic
+ * marks a name or a phrase, never a sentence.
+ */
+@utility type-heading {
+  font-size: 1.25rem;
+  line-height: 1.3;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+  @variant sm {
+    font-size: 1.4375rem;
+  }
+}
+@utility type-lead {
+  font-size: 1.0625rem;
+  line-height: 1.6;
+  letter-spacing: -0.02em;
+  text-wrap: pretty;
+  @variant sm {
+    font-size: 1.3125rem;
+    line-height: 1.5;
+  }
+}
+@utility type-row {
+  font-size: 1rem;
+  line-height: 1.5rem;
+  font-weight: 500;
+  letter-spacing: -0.012em;
+}
+@utility type-entry {
+  font-size: 1.0625rem;
+  line-height: 1.75rem;
+  font-weight: 500;
+  letter-spacing: -0.015em;
+}
+@utility type-body {
+  font-size: 0.9375rem;
+  line-height: 1.5rem;
+  text-wrap: pretty;
+}
+@utility type-ui {
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  font-weight: 500;
+  letter-spacing: -0.005em;
+}
+@utility type-note {
+  font-size: 0.875rem;
+  line-height: 1.375rem;
+  font-variant-numeric: tabular-nums;
+}
+@utility type-accent {
+  font-family: var(--font-instrument), ui-serif, Georgia, serif;
+  font-weight: 400;
+  font-size: 1.125rem;
+  line-height: 1.25;
 }
 
-.micro-label-jp {
+@utility type-chapter {
+  font-family: var(--font-instrument), ui-serif, Georgia, serif;
+  font-weight: 400;
+  font-size: 1.5rem;
+  line-height: 1.75rem;
+}
+/* One line lifted out of a project. Not below 20px: the thin italic was turned
+   down at body size. */
+@utility type-quote {
+  font-family: var(--font-instrument), ui-serif, Georgia, serif;
+  font-weight: 400;
+  font-size: 1.3125rem;
+  line-height: 1.75rem;
+  text-wrap: pretty;
+}
+
+/* The site's name in the header, in the accent voice: a soft grey that fades a
+   little toward the foot, a step brighter than the links beside it, and full
+   ink when pointed at or focused. The padding gives the tail of the j and the
+   tops of the h and f room, or the clipped fill would cut them. */
+@utility type-mark {
+  margin: -0.25em -0.15em;
+  padding: 0.25em 0.15em;
+  font-family: var(--font-instrument), ui-serif, Georgia, serif;
+  font-weight: 400;
+  font-size: 1.5rem;
+  line-height: 1;
+  letter-spacing: -0.005em;
+  color: transparent;
+  background: linear-gradient(
+      to bottom,
+      color-mix(in oklab, var(--foreground) 94%, transparent) 30%,
+      color-mix(in oklab, var(--foreground) 80%, transparent) 80%
+    )
+    text;
+  transition: color 160ms var(--ease-out);
+  :where(a:hover, a:focus-visible) > & {
+    color: var(--foreground);
+  }
+}
+
+.label-jp {
   font-family: 'Hiragino Sans', 'Yu Gothic', 'Noto Sans JP', Meiryo, sans-serif;
-  letter-spacing: 0.22em;
+  font-size: 0.75rem;
+  letter-spacing: 0.18em;
+}
+
+/* ── Leaving ─────────────────────────────────────────────────────────── */
+
+/* A glyph and its twin in a clipped box. The link never waits for them. */
+.link-arrow {
+  position: relative;
+  display: inline-block;
+  flex: none;
+  overflow: hidden;
+}
+.link-arrow > span {
+  display: block;
+  transition: transform 250ms var(--ease-out);
+}
+.link-arrow > span + span {
+  position: absolute;
+  inset: 0;
+  transform: translate(-105%, 105%);
+}
+a:focus-visible > .link-arrow > span {
+  transform: translate(105%, -105%);
+}
+a:focus-visible > .link-arrow > span + span {
+  transform: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  a:hover > .link-arrow > span {
+    transform: translate(105%, -105%);
+  }
+  a:hover > .link-arrow > span + span {
+    transform: none;
+  }
+}
+
+/* On the way to the resume and back: one light along the header's lower edge,
+   or the top of the window once the header has folded away. */
+.leaving-light {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 60;
+  width: 40vw;
+  max-width: 26rem;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    to right,
+    transparent,
+    var(--wire-light),
+    transparent
+  );
+}
+
+/* ── Projects ────────────────────────────────────────────────────────── */
+
+/*
+ * The list reads like the contents of a book. The chapter's name stands in its
+ * own column, and above the list on phones. One straight hairline runs down
+ * each list with a short branch to every entry, and fades out at the end.
+ *
+ * At rest nothing here moves. The wire is only for a project that opens
+ * (owner).
+ */
+.chapter {
+  margin-bottom: 1.75rem;
+  @variant sm {
+    display: grid;
+    grid-template-columns: 9.25rem minmax(0, 1fr);
+  }
+}
+.chapter > h3 {
+  margin-bottom: 0.625rem;
+  @variant sm {
+    margin-bottom: 0;
+  }
+}
+/* Under the titles, clear of the last chapter. */
+.chapter-end {
+  margin: -0.75rem 0 -0.5rem 1.5rem;
+  @variant sm {
+    margin-left: 11.25rem;
+  }
+}
+
+:root {
+  --thread: color-mix(in oklab, var(--foreground) 27%, var(--background));
+  --wire: color-mix(in oklab, var(--ember) 62%, var(--background));
+  --wire-light: var(--ember);
+}
+.dark {
+  --wire: color-mix(in oklab, var(--ember) 48%, var(--background));
+  --wire-light: color-mix(in oklab, var(--ember) 78%, var(--background));
+}
+.thread {
+  --indent: 1.5rem;
+  position: relative;
+  padding-left: var(--indent);
+  @variant sm {
+    --indent: 2rem;
+  }
+}
+.thread::before {
+  content: '';
+  position: absolute;
+  top: 0.875rem;
+  bottom: 0;
+  left: 0;
+  width: 1px;
+  background: linear-gradient(var(--thread) calc(100% - 1.5rem), transparent);
+}
+.thread > li {
+  position: relative;
+  padding-bottom: 1.125rem;
+}
+.thread > li:last-child {
+  padding-bottom: 0;
+}
+.thread > li::before {
+  content: '';
+  position: absolute;
+  top: 0.875rem;
+  left: calc(var(--indent) * -1);
+  width: calc(var(--indent) - 0.625rem);
+  height: 1px;
+  background: var(--thread);
+  transition: background-color 200ms var(--ease-out);
+}
+.thread > li[data-open]::before {
+  background: var(--wire);
+}
+
+/* A wire draws by its stroke, a named exception to the transform and opacity
+   rule: a few pixels wide, and only on a press. */
+.wire {
+  fill: none;
+  stroke: var(--wire);
+  stroke-dasharray: 1.02 2;
+  stroke-dashoffset: 1.03;
+  transition: stroke-dashoffset 200ms var(--ease-out);
+}
+.panel-wire {
+  position: absolute;
+  top: 0;
+  left: calc(var(--indent) * -1);
+  width: var(--indent);
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+li[data-open] > .panel-wire .wire {
+  stroke-dashoffset: 0;
+  transition-duration: 520ms;
+}
+li[data-open] > .panel-wire .wire-branch {
+  transition-delay: 200ms;
+  transition-duration: 260ms;
+}
+li[data-open] > .panel-wire .wire-branch + .wire-branch {
+  transition-delay: 280ms;
+}
+.wire-pulse {
+  fill: none;
+  stroke: var(--wire-light);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-dasharray: 0.16 2;
+  opacity: 0;
+}
+li[data-open] > .panel-wire .wire-pulse {
+  animation: wire-pulse 760ms cubic-bezier(0.35, 0, 0.3, 1) 180ms;
+}
+@keyframes wire-pulse {
+  from {
+    stroke-dashoffset: 0.16;
+    opacity: 0;
+  }
+  20%,
+  80% {
+    opacity: 1;
+  }
+  to {
+    stroke-dashoffset: -1;
+    opacity: 0;
+  }
+}
+
+/* The faint line from a title to its plus, as in a table of contents. */
+.thread-leader {
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--border) 25%);
 }
 
 /* ── Controls ────────────────────────────────────────────────────────── */
 
-/* 3px, because the page zoom turns 2px into 1.8 and Chrome rounds an outline
-   down to whole pixels, which left a single one. In the base layer, so a round
-   button keeps its own radius when it takes focus. */
+/* In the base layer, so a round button keeps its own radius when it takes
+   focus. */
 @layer base {
   :where(a, button, [role='button'], [tabindex='0']):focus-visible {
-    outline: 3px solid var(--ring);
+    outline: 2px solid var(--ring);
     outline-offset: 2px;
     border-radius: 4px;
+  }
+  /* The docks render at 90%, where 2px falls to 1.8 and Chrome rounds an
+     outline down to a single pixel. */
+  nav[aria-label='Site'] :where(a, button):focus-visible {
+    outline-width: 3px;
   }
 }
 
@@ -656,27 +988,19 @@ html {
   --field-line: color-mix(in oklab, var(--foreground) 4%, transparent);
 }
 
-/* Stack and work page tool icons: brand colours in light mode, greyed in dark
+/* Stack icons: brand colours in light mode, greyed in dark
    mode until hovered. */
 .dark .stack-icon {
   filter: grayscale(1) brightness(1.15);
   opacity: 0.75;
-  transition: filter 0.3s ease, opacity 0.3s ease;
+  transition:
+    filter 0.3s var(--ease-out),
+    opacity 0.3s var(--ease-out);
 }
 .dark .group:hover .stack-icon,
 .dark .stack-icon:hover {
   filter: none;
   opacity: 1;
-}
-
-@keyframes caret {
-  0%,
-  100% {
-    opacity: 1;
-  }
-  50% {
-    opacity: 0;
-  }
 }
 
 /* A very quiet blueprint field. Fixed, transform only, no repaint per scroll. */
@@ -686,16 +1010,8 @@ html {
   z-index: -1;
   pointer-events: none;
   background-image:
-    linear-gradient(
-      to right,
-      var(--field-line) 1px,
-      transparent 1px
-    ),
-    linear-gradient(
-      to bottom,
-      var(--field-line) 1px,
-      transparent 1px
-    );
+    linear-gradient(to right, var(--field-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--field-line) 1px, transparent 1px);
   background-size: 56px 56px;
   mask-image: radial-gradient(
     ellipse 90% 60% at 50% 0%,
@@ -709,9 +1025,107 @@ html {
   );
 }
 
-@media (pointer: coarse) {
-  .marquee-track {
-    animation: none;
+/* The two lights behind the page (FieldLight). One set of tokens per theme;
+   only colour and strength differ, so both change with the theme at once.
+
+   `light` is neutral and follows the pointer and the section. The grid is drawn
+   once more inside it, so the lines come up a little where it falls; that layer
+   slides the other way to stay on the page's own lines.
+
+   `wash` is the scroll effect: one wide soft disc of light, absent
+   over the hero, shifting a little with each section. Blue on paper, the
+   contribution graph's own; on black a warm grey from the brand's amber, at a
+   third of the strength, smaller and slower in its moves. Brighter than this
+   it hurt the eyes in a dark room (owner). When unsure, go weaker. */
+:root {
+  --light: oklch(0.16 0 0 / 0.036);
+  --wash: oklch(0.69 0.145 256);
+  --wash-strength: 0.206;
+  --wash-shift: 9vw;
+  --wash-time: 1.2s;
+}
+.dark {
+  --light: oklch(1 0 0 / 0.038);
+  --wash: oklch(0.72 0.07 65);
+  --wash-strength: 0.05;
+  --wash-shift: 4vw;
+  --wash-time: 2.2s;
+}
+.field-light {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: -1;
+  width: 46rem;
+  height: 46rem;
+  margin: -23rem 0 0 -23rem;
+  overflow: hidden;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 500ms var(--ease-out);
+  background: radial-gradient(closest-side, var(--light), transparent);
+  -webkit-mask-image: radial-gradient(closest-side, #000, transparent);
+  mask-image: radial-gradient(closest-side, #000, transparent);
+}
+.field-light > span {
+  position: absolute;
+  inset: -56px;
+  background-image:
+    linear-gradient(to right, var(--field-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--field-line) 1px, transparent 1px);
+  background-size: 56px 56px;
+}
+@media (max-width: 40rem) {
+  .field-light {
+    width: 30rem;
+    height: 30rem;
+    margin: -15rem 0 0 -15rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .field-light {
+    display: none;
+  }
+}
+
+.field-wash {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  z-index: -1;
+  width: max(110vh, 60rem);
+  aspect-ratio: 1;
+  margin: calc(max(110vh, 60rem) / -2) 0 0 calc(max(110vh, 60rem) / -2);
+  pointer-events: none;
+  opacity: 0;
+  /* Painted at full strength and faded as a layer: at a few percent of alpha
+     the gradient itself would break into rings. */
+  background: radial-gradient(
+    closest-side,
+    var(--wash),
+    color-mix(in oklab, var(--wash) 84%, transparent) 17%,
+    color-mix(in oklab, var(--wash) 68%, transparent) 34%,
+    color-mix(in oklab, var(--wash) 49%, transparent) 48%,
+    color-mix(in oklab, var(--wash) 30%, transparent) 62%,
+    color-mix(in oklab, var(--wash) 13%, transparent) 80%,
+    transparent
+  );
+  transition:
+    transform var(--wash-time) var(--ease-out),
+    opacity var(--wash-time) var(--ease-out);
+}
+.field-wash[data-on] {
+  opacity: var(--wash-strength);
+}
+@media (max-width: 40rem) {
+  .field-wash {
+    width: 44rem;
+    margin: -22rem 0 0 -22rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .field-wash {
+    display: none;
   }
 }
 
@@ -725,9 +1139,6 @@ html {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
-  }
-  .type-in {
-    width: auto;
   }
 }
 
@@ -800,5 +1211,69 @@ html {
   }
   65% {
     transform: translateY(-3px) rotate(-12deg);
+  }
+}
+
+/* ── Footer ──────────────────────────────────────────────────────────── */
+
+/* The big name's colour, top to foot: the contribution graph's blue on paper,
+   grey on black. Change it here and nowhere else. */
+:root {
+  --footer-name-top: oklch(0.7 0.12 256);
+  --footer-name-foot: oklch(0.86 0.06 254);
+}
+.dark {
+  --footer-name-top: oklch(0.42 0 0);
+  --footer-name-foot: oklch(0.42 0 0 / 0.42);
+}
+
+/* The name in the hero's bold, centred by its letters, not by its box. The
+   tone falls off toward the foot and stops at `foot`, which still shows the end
+   of the j: the letters sink, none is cut. */
+.footer-name {
+  position: relative;
+  left: -0.026em;
+  text-align: center;
+  padding-bottom: 0.1em;
+  font-size: 12cqw;
+  @variant sm {
+    font-size: 13.5cqw;
+  }
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.05em;
+  white-space: nowrap;
+  user-select: none;
+  color: transparent;
+  background: linear-gradient(
+    to bottom,
+    var(--footer-name-top) 25%,
+    var(--footer-name-foot) 82%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+
+/* ── Year countdown (footer) ─────────────────────────────────────────── */
+
+/* One beat of light on the footer's rule, from the middle outward. */
+.year-beat {
+  background: linear-gradient(
+    to right,
+    transparent,
+    var(--wash) 35%,
+    var(--wash) 65%,
+    transparent
+  );
+  animation: year-beat 1s var(--ease-out) infinite;
+}
+@keyframes year-beat {
+  from {
+    transform: scaleX(0.25);
+    opacity: 1;
+  }
+  to {
+    transform: scaleX(1);
+    opacity: 0.15;
   }
 }

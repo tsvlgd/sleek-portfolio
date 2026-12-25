@@ -11,21 +11,14 @@ export interface NavItem {
 const RESUME_ROUTE = '/resume';
 
 /**
- * Single source of truth for site navigation.
- *
- * The header, the footer, the command palette and the home section rail all
- * map over this one array. Previously the navbar and the command palette each
- * hardcoded their own list and they drifted apart — a route that existed in one
- * but not the other was invisible until someone noticed.
+ * Single source of truth for site navigation: the header and the footer map
+ * over this one array. The docks have their own list, because each entry there
+ * needs an icon (NavDock).
  */
 export const navbarConfig = {
-  logo: {
-    src: '/assets/me2.jpeg',
-    alt: 'Mehfooj Alam',
-  },
   /**
-   * No "Home" entry: the `~/ mehfooj` mark on the left already links to the
-   * root, so a Home item next to it would be a second control for one target.
+   * No "Home" entry: the name on the left already links to the root, so a Home
+   * item next to it would be a second control for one target.
    *
    * Resume is a route on this site, not the subdomain. `resume.mehfooj.dev`
    * exists so the bare address renders a resume for a recruiter who types it

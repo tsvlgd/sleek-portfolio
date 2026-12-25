@@ -1,5 +1,5 @@
 export const contactConfig = {
-  title: 'Contact',
+  /** Quoted by llms.txt. */
   description:
     'Tell me what you are building. If it has a backend, an LLM in the loop, or both, I would like to hear about it.',
   form: {
@@ -16,6 +16,10 @@ export const contactConfig = {
     submitIdle: 'Send message',
     submitPending: 'Sending…',
     successMessage: 'Got it. I will reply shortly.',
-    errorMessage: 'Something went wrong. Email me directly instead.',
+    errorMessage: 'That did not go through. Please email me instead.',
+  },
+  email: {
+    copy: 'Copy email address',
+    copied: 'Email address copied',
   },
 };

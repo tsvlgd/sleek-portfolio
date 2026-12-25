@@ -1,13 +1,7 @@
-import { experiences } from '@/config/Experience';
-import Link from 'next/link';
+import { Experience, experiences } from '@/config/Experience';
 
 import { AnimateInView } from '../common/AnimateInView';
-import {
-  Section,
-  SectionLabel,
-  compactSection,
-  sectionHeading,
-} from '../common/Section';
+import { Section, SectionHeading, SectionLabel } from '../common/Section';
 import { JobRow } from './JobRow';
 
 /** "Chicago, Illinois, United States (Remote)" reads "Chicago (Remote)". */
@@ -16,56 +10,61 @@ function shortPlace(place: string) {
   return place.endsWith('(Remote)') ? `${city} (Remote)` : city;
 }
 
-/** Counts both end months, as LinkedIn does: Jul to Oct is 4 months. */
-function duration(from: string, to: string) {
-  const month = (date: string) => {
-    const [name, year] = date.split(' ');
-    return (
-      Number(year) * 12 +
-      'JanFebMarAprMayJunJulAugSepOctNovDec'.indexOf(name) / 3
-    );
-  };
-  const months = month(to) - month(from) + 1;
-  return months === 1 ? '1 month' : `${months} months`;
-}
+const rowProps = (job: Experience) => ({
+  headline: job.headline,
+  company: job.company,
+  website: job.website,
+  place: shortPlace(job.location),
+  dates: job.isCurrent
+    ? `since ${job.startDate}`
+    : `${job.startDate} to ${job.endDate}`,
+  logo: job.logo,
+  logoOnWhite: job.logoOnWhite,
+  doing: job.doing,
+  highlights: job.highlights,
+});
 
 /**
- * Experience on the home page, kept casual: what the work was, how long it
- * lasted, and the company and city under it; a press opens the rest. Exact titles, dates, highlights
- * and tools are on the work page, one link away. A thin rail joins the dots,
- * which sit on the same line as the project rows' dots.
+ * Experience: the job held now on its own glass panel, then the earlier ones as
+ * a smaller list whose logos are joined by one line. A press on either opens
+ * what got done. With no current job the list simply stands alone.
  */
 export function Work() {
-  return (
-    <Section id="experience" className={compactSection}>
-      <SectionLabel index="02" label="Experience" jp="経歴" />
-      <div className="flex items-baseline justify-between gap-4">
-        <h2 className={sectionHeading}>Where I have worked</h2>
-        <Link
-          href="/work-experience"
-          aria-label="Show all work experiences"
-          className="text-muted-foreground hover:text-foreground relative shrink-0 font-mono text-[13px] transition-colors after:absolute after:-inset-x-2 after:-inset-y-3"
-        >
-          all details →
-        </Link>
-      </div>
+  const now = experiences.filter((job) => job.isCurrent);
+  const earlier = experiences.filter((job) => !job.isCurrent);
 
-      <ol className="group/list mt-6">
-        {experiences.map((job, i) => (
-          <AnimateInView as="li" key={job.company}>
-            <JobRow
-              headline={job.headline}
-              company={job.company}
-              place={shortPlace(job.location)}
-              length={
-                job.isCurrent ? 'current' : duration(job.startDate, job.endDate)
-              }
-              logo={job.logo}
-              isCurrent={job.isCurrent}
-              isLast={i === experiences.length - 1}
-              doing={job.doing}
-              highlights={job.highlights}
-            />
+  return (
+    <Section id="experience">
+      <SectionLabel index="02" label="Experience" jp="経歴" />
+      <SectionHeading>Where I have worked</SectionHeading>
+
+      {now.map((job) => (
+        <AnimateInView key={job.company} className="mt-5">
+          <div className="glass glass-pane overflow-hidden rounded-2xl">
+            <JobRow {...rowProps(job)} lead />
+          </div>
+        </AnimateInView>
+      ))}
+
+      {now.length && earlier.length ? (
+        <p className="type-accent text-muted-foreground mt-4">Before that</p>
+      ) : null}
+
+      <ol
+        className={
+          now.length ? 'mt-0.5 px-[0.9375rem] sm:px-[1.4375rem]' : 'mt-4'
+        }
+        aria-label={now.length ? 'Earlier jobs' : undefined}
+      >
+        {earlier.map((job) => (
+          <AnimateInView
+            as="li"
+            key={job.company}
+            // The line runs from under this logo to the top of the next, so it
+            // grows with the row when it opens.
+            className="not-last:after:bg-foreground/20 relative not-last:after:absolute not-last:after:top-[48px] not-last:after:-bottom-2.5 not-last:after:left-[18px] not-last:after:w-px"
+          >
+            <JobRow {...rowProps(job)} />
           </AnimateInView>
         ))}
       </ol>

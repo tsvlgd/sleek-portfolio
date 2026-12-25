@@ -22,9 +22,11 @@ export interface Project {
   featured: boolean;
   /** The home page group a featured project is listed under. */
   category?: ProjectCategory;
-  /** Gives the project a case study route at /projects/<slug>. */
-  details: boolean;
 }
+
+/** The one place a project opens: live, else its code, else the home list. */
+export const projectHref = (project: Project) =>
+  project.live ?? project.github ?? '/#projects';
 
 /**
  * The catalogue, synced with the resume at `src/data/resume/main.tex`.
@@ -53,7 +55,6 @@ export const projects: Project[] = [
     github: 'https://github.com/tsvlgd/coding-agent',
     featured: true,
     category: 'AI Engineering',
-    details: true,
   },
   {
     slug: 'glance-agent',
@@ -66,25 +67,10 @@ export const projects: Project[] = [
     stack: ['JavaScript', 'GNOME Shell', 'Developer tools'],
     highlight: 'Five states per agent, from idle to error',
     status: 'active',
+    github: 'https://github.com/tsvlgd/glanceagent',
+    live: 'https://tsvlgd.github.io/glanceagent/',
     featured: true,
     category: 'AI Engineering',
-    details: false,
-  },
-  {
-    slug: 'ctxtree',
-    title: 'ctxtree',
-    tagline: 'One memory tree for every coding agent',
-    description:
-      'A shared, git tracked memory tree for Claude Code, OpenCode, Codex and Antigravity. Each agent reads the same project context and writes back to it, so switching tools no longer means relearning the project from scratch.',
-    period: '2026',
-    role: 'Author',
-    stack: ['Node.js', 'CLI', 'Agent memory'],
-    highlight: 'One loader, one save standard, every agent',
-    status: 'active',
-    github: 'https://github.com/tsvlgd/ctxtree',
-    featured: true,
-    category: 'AI Engineering',
-    details: false,
   },
   {
     slug: 'testproof',
@@ -100,7 +86,6 @@ export const projects: Project[] = [
     github: 'https://github.com/tsvlgd/testproof',
     featured: true,
     category: 'AI Engineering',
-    details: false,
   },
   {
     slug: 'rl-code-review-agent',
@@ -117,7 +102,6 @@ export const projects: Project[] = [
     live: 'https://huggingface.co/spaces/imsavvylegend/rl-code-review-agent',
     featured: true,
     category: 'AI Engineering',
-    details: true,
   },
   {
     slug: 'veda-ai',
@@ -134,23 +118,6 @@ export const projects: Project[] = [
     live: 'https://veda-ai-eagu.onrender.com',
     featured: true,
     category: 'Full Stack',
-    details: true,
-  },
-  {
-    slug: 'coupon-api',
-    title: 'Coupon API',
-    tagline: 'Discount coupons, served with a test for every error case',
-    description:
-      'A REST API in Node, Express and TypeScript that creates, lists and applies discount coupons. Request validation, clear error responses and one error handler, plus a React page served by the same process. Storage sits behind one interface, so it runs on MongoDB or in memory with zero setup.',
-    period: '2026',
-    role: 'Author',
-    stack: ['TypeScript', 'Node.js', 'Express', 'MongoDB', 'Jest'],
-    highlight: 'Jest and Supertest across every error path',
-    status: 'active',
-    github: 'https://github.com/tsvlgd/coupon-api',
-    featured: true,
-    category: 'Full Stack',
-    details: false,
   },
   {
     slug: 'osint-engine',
@@ -167,7 +134,6 @@ export const projects: Project[] = [
     live: 'https://osint-prototype.streamlit.app/',
     featured: true,
     category: 'Full Stack',
-    details: true,
   },
   {
     slug: 'flyrank-backend',
@@ -182,7 +148,6 @@ export const projects: Project[] = [
     status: 'active',
     github: 'https://github.com/tsvlgd/flyrank-backend',
     featured: false,
-    details: true,
   },
   {
     slug: 'fullstack-ml',
@@ -198,7 +163,6 @@ export const projects: Project[] = [
     github: 'https://github.com/tsvlgd/fullstack-ML',
     live: 'https://huggingface.co/spaces/imsavvylegend/TelcoChurn-ML-Demo',
     featured: false,
-    details: true,
   },
   {
     slug: 'gpt-from-scratch',
@@ -213,7 +177,6 @@ export const projects: Project[] = [
     status: 'active',
     github: 'https://github.com/tsvlgd/gpt-from-scratch',
     featured: false,
-    details: false,
   },
   {
     slug: 'micrograd',
@@ -228,7 +191,6 @@ export const projects: Project[] = [
     status: 'active',
     github: 'https://github.com/tsvlgd/micrograd',
     featured: false,
-    details: false,
   },
   {
     slug: 'mle',
@@ -243,6 +205,5 @@ export const projects: Project[] = [
     status: 'active',
     github: 'https://github.com/tsvlgd/MLE',
     featured: false,
-    details: false,
   },
 ];

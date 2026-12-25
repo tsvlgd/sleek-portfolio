@@ -6,9 +6,9 @@
  * what makes a bare `resume.mehfooj.dev` address in an email render as a resume.
  *
  * The consequence, and the reason this file exists, is that a site path is not
- * a safe link on the resume host. `/` and `/projects` are not shorter routes to
- * the same page, they are links that go nowhere: the rewrite turns both back into
- * the resume. Anything pointing at the site has to leave the host.
+ * a safe link on the resume host. `/` and `/#projects` are not shorter routes
+ * to the same page, they are links that go nowhere: the rewrite turns both back
+ * into the resume. Anything pointing at the site has to leave the host.
  */
 export const SITE_ORIGIN = 'https://www.mehfooj.dev';
 

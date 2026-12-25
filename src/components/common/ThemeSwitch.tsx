@@ -2,16 +2,20 @@
 
 import { useUmami } from '@/hooks/use-umami';
 import { cn } from '@/lib/utils';
+import { Moon as MoonLine, Sun as SunLine } from 'lucide-react';
 import { useTheme } from 'next-themes';
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 
 import Moon from '../svgs/Moon';
 import Sun from '../svgs/Sun';
 
 export const ThemeToggleButton = ({
   className = '',
+  lined = false,
 }: {
   className?: string;
+  /** The header's icon set (18px, 1.75 stroke). The dock keeps its own. */
+  lined?: boolean;
 }) => {
   const { setTheme, resolvedTheme } = useTheme();
   const { trackEvent } = useUmami();
@@ -32,7 +36,7 @@ export const ThemeToggleButton = ({
       data: { from, to, location: 'navbar' },
     });
 
-    setTheme(isDark ? 'light' : 'dark');
+    setTheme(to);
   };
 
   if (!mounted) {
@@ -46,7 +50,7 @@ export const ThemeToggleButton = ({
         aria-label="Toggle theme"
       >
         <span className="sr-only">Toggle theme</span>
-        <div className="size-4" />
+        <div className="size-[18px]" />
       </button>
     );
   }
@@ -62,7 +66,17 @@ export const ThemeToggleButton = ({
       aria-label="Toggle theme"
     >
       <span className="sr-only">Toggle theme</span>
-      {isDark ? <Moon className="size-4" /> : <Sun className="size-4" />}
+      {lined ? (
+        isDark ? (
+          <MoonLine className="size-[18px]" strokeWidth={1.75} />
+        ) : (
+          <SunLine className="size-[18px]" strokeWidth={1.75} />
+        )
+      ) : isDark ? (
+        <Moon className="size-4" />
+      ) : (
+        <Sun className="size-4" />
+      )}
     </button>
   );
 };

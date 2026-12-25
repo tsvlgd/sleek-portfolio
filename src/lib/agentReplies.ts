@@ -1,7 +1,7 @@
 import { type Agent, agents } from '@/config/Agents';
 import { education, experiences } from '@/config/Experience';
 import { heroConfig } from '@/config/Hero';
-import { projects } from '@/config/Projects';
+import { projectHref, projects } from '@/config/Projects';
 
 import { type Topic, topicReply } from './agentTopics';
 
@@ -54,6 +54,12 @@ const interned = experiences
   .filter((job) => /intern/i.test(job.position))
   .map((job) => job.company);
 
+/** Where a project named by hand below opens. */
+const openProject = (slug: string) => {
+  const project = projects.find((one) => one.slug === slug);
+  return project ? projectHref(project) : '/#projects';
+};
+
 /** Dealt in order from a random start, so none repeats before all are told. */
 const facts: Reply[] = [
   {
@@ -69,18 +75,18 @@ const facts: Reply[] = [
   },
   {
     text: 'Remote teams so far: Chicago, Dubai and Vellore. Mehfooj is based in Delhi.',
-    to: '/work-experience',
+    to: '/#experience',
   },
   {
     text: 'Mehfooj is still at university, and ships products between classes.',
   },
   {
     text: 'There is a live agent here that learns to review code, one difficulty at a time.',
-    to: '/projects/rl-code-review-agent',
+    to: openProject('rl-code-review-agent'),
   },
   {
     text: 'Mehfooj built a coding agent from scratch in Python. A small cousin of ours.',
-    to: '/projects/coding-agent-harness',
+    to: openProject('coding-agent-harness'),
   },
 ];
 let nextFact = Math.floor(Math.random() * facts.length);
@@ -129,10 +135,12 @@ const commands: Rule[] = [
   {
     when: /\b(surprise|random|bored|lucky)\b/,
     say: () => {
-      const project = pick(projects.filter((one) => one.details));
+      const project = pick(
+        projects.filter((one) => one.featured && (one.live ?? one.github)),
+      );
       return {
         text: `Open ${project.title}. ${project.tagline}.`,
-        to: `/projects/${project.slug}`,
+        to: projectHref(project),
       };
     },
   },
@@ -170,7 +178,7 @@ const commands: Rule[] = [
   {
     when: /^sudo\b/,
     say: 'Permission granted. You had it all along.',
-    to: '/contact',
+    to: '/#contact',
   },
   {
     when: /\brm\s+-rf|\bdrop table\b|\bhack\b|ignore (all|previous|your)/,
@@ -222,12 +230,13 @@ const questions: Rule[] = [
   {
     when: /\b(stud(y|ies|ying|ent)|college|degree|university|education|graduat\w*)\b/,
     say: `${school.degree} at ${school.school}. ${school.period}.`,
-    to: '/work-experience',
+    // The home page has no education section; the resume does.
+    to: '/resume',
   },
   {
     when: /\b(time|awake|timezone)\b/,
     say: () => `It is ${delhiTime()} in New Delhi, where Mehfooj is.`,
-    to: '/contact',
+    to: '/#contact',
   },
   {
     when: /\bwhere\b.*\b(live|lives|based|from|located)\b|\b(location|city|country|relocat\w*)\b/,
@@ -236,7 +245,7 @@ const questions: Rule[] = [
   {
     when: /\bwhy\b.*\b(hire|mehfooj|choose|pick|them)\b|\b(strengths?|good at|best at)\b/,
     say: 'Three things I can point at. Products that are live, like VedaAI. Backends that come with tests. And a coding agent written from scratch, which I respect professionally.',
-    to: '/contact',
+    to: '/#contact',
     next: ['Tell me about VedaAI', 'Tell me about AI Coding Agent'],
   },
   {
@@ -247,27 +256,27 @@ const questions: Rule[] = [
   {
     when: /\b(hire|hiring|available|availability|job|freelance|open to)\b|\bwork with (you|mehfooj|him|her|them)\b/,
     say: `${heroConfig.availability}. A short message is the quickest way in.`,
-    to: '/contact',
+    to: '/#contact',
   },
   {
     when: /\b(salary|rate|cost|charge|price)\b/,
     say: 'I am good with tokens, not with money. Ask Mehfooj.',
-    to: '/contact',
+    to: '/#contact',
   },
   {
     when: /\bintern(s|ship|ships|ed)?\b/,
     say: `${interned.slice(0, -1).join(', ')} and ${interned.at(-1)} were internships. The current job is not.`,
-    to: '/work-experience',
+    to: '/#experience',
     next: interned.map((company) => `Tell me about ${company}`),
   },
   {
     when: /\b(working on|current(ly)?|these days|right now|lately)\b/,
     say: current
-      ? `Product engineering at a ${current.company.toLowerCase()} since ${current.startDate}. ${current.doing}. On the side, tools for people who work with coding agents, like ctxtree and TestProof.`
-      : 'The full history is on the work page.',
-    to: '/work-experience',
+      ? `Product engineering at a ${current.company.toLowerCase()} since ${current.startDate}. ${current.doing}. On the side, tools for people who work with coding agents, like GlanceAgent and TestProof.`
+      : 'The full history is in the experience section.',
+    to: '/#experience',
     next: [
-      'Tell me about ctxtree',
+      'Tell me about GlanceAgent',
       'Tell me about TestProof',
       'Where did they work before?',
     ],
@@ -275,7 +284,7 @@ const questions: Rule[] = [
   {
     when: /\b(experience|work(ed|s)?|companies|company|career|jobs?|background|before)\b/,
     say: 'Four teams so far. Product work at a stealth startup now. Before that, Python backend and AI at FlyRank AI, OSINT pipelines at AiGeeks, and data analysis at KultureHire. Which one do you want to hear about?',
-    to: '/work-experience',
+    to: '/#experience',
     next: [
       'Tell me about FlyRank AI',
       'Tell me about AiGeeks',
@@ -289,7 +298,7 @@ const questions: Rule[] = [
       opencode: 'The AI Coding Agent. It runs in a terminal, so I approve.',
       deepseek: 'RL Code Review Agent. It learns one step at a time, like me.',
     },
-    to: '/projects',
+    to: '/#projects',
     next: [
       'Tell me about AI Coding Agent',
       'Tell me about VedaAI',
@@ -309,7 +318,7 @@ const questions: Rule[] = [
   {
     when: /\bmehfooj\b|\b(tell me )?about (him|her|them|you)\b/,
     say: 'Mehfooj is a full stack AI engineer in New Delhi who builds products, not projects. They care that things hold up in production, not just that they demo well. Most of the recent work is agents, Python backends and tools for developers.',
-    to: '/work-experience',
+    to: '/#experience',
     next: [
       'Where has Mehfooj worked?',
       'What is the best project?',
@@ -391,7 +400,7 @@ export const replyTo = (line: string, agent: Agent, before?: Reply): Reply =>
       `That one is not in my notes. I am a scripted ${agents[agent].name}, but I know the work well.`,
       'I could make something up, but we do not do that here. Ask me about the work, or ask Mehfooj.',
     ]),
-    to: '/contact',
+    to: '/#contact',
     next: [
       'Where has Mehfooj worked?',
       'What is the best project?',

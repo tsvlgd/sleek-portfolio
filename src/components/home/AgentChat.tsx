@@ -43,13 +43,13 @@ const parts = {
     moved: '[transform:rotateY(180deg)]',
   },
   claude: {
-    home: 'top-[3.375rem] right-1',
+    home: 'top-[3.75rem] right-1',
     card: 'top-full pt-2.5',
     move: 'transition-transform duration-[1400ms] ease-[cubic-bezier(0.22,1,0.36,1)]',
     moved: '[transform:rotate(180deg)]',
   },
   deepseek: {
-    home: 'top-[6.625rem] left-1',
+    home: 'top-[7.375rem] left-1',
     card: 'bottom-full pb-2.5',
     move: '',
     moved: 'agent-dive',
@@ -122,7 +122,7 @@ const isQuiet = (beat: Beat) => Object.keys(beat.lines).length === 0;
  * faster than they arrive, so two lines never sit on top of each other.
  */
 const bubble =
-  'bg-background border-border text-foreground rounded-2xl border px-3 text-[13px] leading-[1.4] whitespace-nowrap transition-[opacity,scale,translate] ease-[cubic-bezier(0.22,1,0.36,1)]';
+  'glass-still text-foreground rounded-2xl border px-3.5 text-sm leading-[1.4] whitespace-nowrap transition-[opacity,scale,translate] ease-[cubic-bezier(0.22,1,0.36,1)]';
 /** A mouse resting on an agent this long opens the chat: the ring's own time. */
 const REST_MS = 1100;
 
@@ -489,7 +489,7 @@ export function AgentChat({ className }: { className?: string }) {
     <div
       ref={stage}
       className={cn(
-        'relative h-[9.5rem] w-full max-w-[20.5rem] select-none',
+        'relative h-[10.5rem] w-full max-w-[21rem] select-none',
         className,
       )}
     >
@@ -505,7 +505,7 @@ export function AgentChat({ className }: { className?: string }) {
             ref={(node) => {
               seats.current[id] = node;
             }}
-            className={cn('absolute size-11', agent.home, isPicked && 'z-10')}
+            className={cn('absolute size-12', agent.home, isPicked && 'z-10')}
           >
             <button
               type="button"
@@ -541,7 +541,7 @@ export function AgentChat({ className }: { className?: string }) {
               >
                 <span
                   className={cn(
-                    'bg-background relative flex size-full items-center justify-center rounded-full border transition-[color,border-color,scale] duration-700 ease-[cubic-bezier(0.22,1,0.36,1)]',
+                    'glass-still relative flex size-full items-center justify-center rounded-full border transition-[color,border-color,scale] duration-700 ease-[cubic-bezier(0.22,1,0.36,1)]',
                     isPicked
                       ? cn(agent.tint, 'border-border scale-110')
                       : // Their own colours on light, grey on dark until picked.
@@ -586,7 +586,7 @@ export function AgentChat({ className }: { className?: string }) {
                   <AgentMark
                     agent={id}
                     className={cn(
-                      'size-5',
+                      'size-[22px]',
                       agent.move,
                       isPicked && agent.moved,
                     )}
@@ -612,7 +612,7 @@ export function AgentChat({ className }: { className?: string }) {
                     key={i}
                     className={cn(
                       'absolute inset-y-0 flex items-center',
-                      fromLeft ? 'left-[3.5rem]' : 'right-[3.5rem]',
+                      fromLeft ? 'left-[3.75rem]' : 'right-[3.75rem]',
                     )}
                   >
                     <span

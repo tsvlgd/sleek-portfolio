@@ -65,14 +65,11 @@ export default function ResumePage() {
         <a href={`mailto:${heroEmail}`} className="text-brand hover:underline">
           email
         </a>
-        . A longer account of the work lives on the{' '}
-        <HostLink
-          href="/work-experience"
-          className="text-brand hover:underline"
-        >
-          work page
-        </HostLink>
-        .
+        . There is more about each role in the{' '}
+        <HostLink href="/#experience" className="text-brand hover:underline">
+          experience section
+        </HostLink>{' '}
+        of the site.
       </p>
     </div>
   );

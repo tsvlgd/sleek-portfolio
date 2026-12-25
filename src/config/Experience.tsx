@@ -16,7 +16,7 @@ export interface Technology {
 
 export interface Experience {
   company: string;
-  /** The exact title, for the work page and the resume. */
+  /** The exact title, as on the resume. */
   position: string;
   /** What the work was, in casual words, for the home page (owner). */
   headline: string;
@@ -25,25 +25,26 @@ export interface Experience {
   location: string;
   description: string[];
   /**
-   * The same work, one line per point, for the work page. `description` stays
+   * The same work, one line per point, for the home page. `description` stays
    * the full record for the resume and llms-full.txt.
    */
   highlights: string[];
   startDate: string;
   endDate: string;
+  /** The site the company's LinkedIn page gives. Opened and checked. */
   website?: string;
   x?: string;
   linkedin?: string;
   github?: string;
   technologies: Technology[];
   isCurrent: boolean;
+  /** The logo on the company's own LinkedIn page, square, 200px. */
+  logo: string;
   /**
-   * A transparent alpha mask of the company mark, not a picture. It is drawn
-   * with CSS `mask-image` in the current text colour, so all four marks read as
-   * one greyscale set in both themes, whatever background the source logo had.
-   * Generated from the original files in `public/companies/`.
+   * The logo sits on white. In dark mode it is inverted, so the four tiles
+   * read as one grey set instead of two white squares beside two black ones.
    */
-  logo?: string;
+  logoOnWhite?: boolean;
 }
 
 export const experiences: Experience[] = [
@@ -62,7 +63,7 @@ export const experiences: Experience[] = [
       { name: 'React', icon: <ReactIcon /> },
     ],
     isCurrent: true,
-    logo: '/companies/mark/stealth.png',
+    logo: '/companies/stealth.webp',
   },
   {
     company: 'FlyRank AI',
@@ -93,7 +94,8 @@ export const experiences: Experience[] = [
       { name: 'Docker', icon: <Docker /> },
     ],
     isCurrent: false,
-    logo: '/companies/mark/flyrank.png',
+    website: 'https://flyrank.ai',
+    logo: '/companies/flyrank.webp',
   },
   {
     company: 'AiGeeks',
@@ -131,7 +133,9 @@ export const experiences: Experience[] = [
       { name: 'Docker', icon: <Docker /> },
     ],
     isCurrent: false,
-    logo: '/companies/mark/aigeeks.png',
+    website: 'https://aigeeks.ae',
+    logo: '/companies/aigeeks.webp',
+    logoOnWhite: true,
   },
   {
     company: 'KultureHire',
@@ -156,7 +160,9 @@ export const experiences: Experience[] = [
       { name: 'PostgreSQL', icon: <PostgreSQL /> },
     ],
     isCurrent: false,
-    logo: '/companies/mark/kulturehire.png',
+    website: 'https://www.kulturehire.com',
+    logo: '/companies/kulturehire.webp',
+    logoOnWhite: true,
   },
 ];
 

@@ -1,5 +1,5 @@
 import { type Experience, experiences } from '@/config/Experience';
-import { type Project, projects } from '@/config/Projects';
+import { type Project, projectHref, projects } from '@/config/Projects';
 
 import type { Reply } from './agentReplies';
 
@@ -23,7 +23,6 @@ const alsoCalled: Record<string, string[]> = {
   'glance-agent': ['glance'],
   'rl-code-review-agent': ['code review agent', 'rl agent', 'review agent'],
   'veda-ai': ['veda'],
-  'coupon-api': ['coupon'],
   'fullstack-ml': ['fullstack ml', 'churn'],
   'gpt-from-scratch': ['gpt', 'language model'],
   mle: ['first principles'],
@@ -113,7 +112,7 @@ function aboutJob(job: Experience, ask: Ask): Reply {
   const later = experiences[at - 1];
   const earlier = experiences[at + 1];
   const remote = job.location.includes('(Remote)');
-  const base = { topic: { kind: 'job', job } as Topic, to: '/work-experience' };
+  const base = { topic: { kind: 'job', job } as Topic, to: '/#experience' };
   const other = earlier ?? later;
   const questions = {
     built: 'What did they build there?',
@@ -167,12 +166,9 @@ function aboutProject(project: Project, ask: Ask): Reply {
   const featured = projects.filter((one) => one.featured);
   const at = featured.indexOf(project);
   const other = featured[(at + 1) % featured.length];
-  const page = project.details
-    ? `/projects/${project.slug}`
-    : (project.live ?? project.github ?? '/projects');
   const base = {
     topic: { kind: 'project', project } as Topic,
-    to: page,
+    to: projectHref(project),
   };
   const questions = {
     tools: 'What is it built with?',
@@ -206,7 +202,7 @@ function aboutProject(project: Project, ask: Ask): Reply {
     return {
       ...base,
       text: project.live
-        ? `It is live${project.github ? ', and the code is public' : ''}. Press Enter to open it.`
+        ? `${project.status === 'live' ? 'It is live' : 'It has a website'}${project.github ? ', and the code is public' : ''}. Press Enter to open it.`
         : project.github
           ? 'The code is public. Press Enter to open it.'
           : 'There is no public link for that one yet.',

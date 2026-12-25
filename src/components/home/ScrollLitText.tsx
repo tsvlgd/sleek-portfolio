@@ -27,7 +27,10 @@ export function ScrollLitText({
   className?: string;
 }) {
   const ref = useRef<HTMLParagraphElement>(null);
-  const [lit, setLit] = useState(1);
+  const count = `${lead}${tail}`.split(' ').length;
+  /** How many words are lit. A whole number, so most scroll frames render
+   * nothing. */
+  const [lit, setLit] = useState(count);
 
   useEffect(() => {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -41,7 +44,8 @@ export function ScrollLitText({
       const vh = window.innerHeight;
       // Fully lit within 12% of the viewport's middle, dark by 50% away.
       const distance = Math.abs(r.top + r.height / 2 - vh / 2) / vh;
-      setLit(Math.min(1, Math.max(0, 1 - (distance - 0.12) / 0.38)));
+      const share = Math.min(1, Math.max(0, 1 - (distance - 0.12) / 0.38));
+      setLit(Math.round(share * count));
     };
     const onScroll = () => {
       if (!frame) frame = requestAnimationFrame(update);
@@ -55,7 +59,7 @@ export function ScrollLitText({
       window.removeEventListener('scroll', onScroll);
       window.removeEventListener('resize', onScroll);
     };
-  }, []);
+  }, [count]);
 
   // Split once over the whole sentence, so the comma that opens `tail` stays
   // attached to the word before it; tone is decided by position.
@@ -79,7 +83,7 @@ export function ScrollLitText({
   return (
     <p ref={ref} className={className}>
       {words.map(({ w, lead: isLead, accent }, i) => {
-        const on = (i + 0.5) / words.length <= lit;
+        const on = i < lit;
         return (
           <span
             key={i}
